@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+google-services.json
+*.keystore
+*.jks
+
+# Generated and build output
+node_modules/
+mobile/android/
+.expo/
+.wrangler/
+dist/
+build/
+*.apk
+*.aab
+
+.DS_Store

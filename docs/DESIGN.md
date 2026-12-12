@@ -1,0 +1,233 @@
+# Exit — Design Spec
+
+> How the app looks, reads and behaves. Built with **HeroUI Native** on **Uniwind** (Tailwind v4).
+> Product behaviour is defined in `PRODUCT.md`; this file never overrides it.
+> Android only, portrait only, dark only, English only.
+
+## 1. Design idea
+
+**Two numbers, one gap.** Every screen that shows money shows *paper* and *exit* together, and the visual
+weight goes to **exit**. Paper is the quiet number; exit is the loud one. The gap between them is the story.
+
+The brand borrows from the emergency exit sign: a calm dark room, one clear green sign. Green means
+"the way out is open". Amber and red appear only when the door is closing.
+
+Tone: a calm, precise instrument. Not a casino, not a trading terminal. No hype words, no emoji, no confetti.
+
+## 2. Theme tokens
+
+Defined once in `src/global.css` by overriding HeroUI's built-in **dark** theme (oklch). The light variant
+repeats the same values so a wrong first frame is still dark. Do not hard-code colours in components.
+
+```css
+@layer theme {
+  :root {
+    @variant dark {
+      --background: oklch(0.145 0.008 250);        /* app background, near-black, slightly cool */
+      --foreground: oklch(0.97 0.004 250);         /* primary text and the EXIT number */
+      --surface: oklch(0.195 0.010 250);           /* cards, list rows */
+      --surface-secondary: oklch(0.235 0.012 250); /* nested blocks, input fills */
+      --surface-tertiary: oklch(0.275 0.012 250);
+      --muted: oklch(0.68 0.012 250);              /* secondary text and the PAPER number */
+      --border: oklch(0.30 0.012 250);
+      --separator: oklch(0.26 0.010 250);
+      --accent: oklch(0.80 0.19 152);              /* exit-sign green: primary actions, Liquid */
+      --accent-foreground: oklch(0.17 0.03 152);
+      --success: oklch(0.80 0.19 152);
+      --warning: oklch(0.82 0.16 78);              /* Tight */
+      --danger: oklch(0.66 0.22 25);               /* Trapped, No exit, alarms */
+      --info: oklch(0.76 0.10 235);                /* Thin */
+      --radius: 0.875rem;
+    }
+    @variant light { /* identical values — the app is dark only */ }
+  }
+}
+@theme inline { --color-info: var(--info); }
+```
+
+Rules:
+- If a token HeroUI needs is missing after this override, keep HeroUI's default; never invent a new token
+  without adding it here first.
+- Read colours in JS (charts, icons) with `useThemeColor('accent')`, never with hex literals.
+- These values are a starting point. Phase 1.2 checks contrast on the real phone; adjust **here only**.
+
+### Grade colours (the only place status colour is allowed)
+
+| Grade | Exit gap | Chip | Token |
+|---|---|---|---|
+| Liquid | < 1 % | `soft` + `success` | `--success` |
+| Thin | 1–5 % | `soft` + `default` | `--info` text |
+| Tight | 5–20 % | `soft` + `warning` | `--warning` |
+| Trapped | ≥ 20 % | `soft` + `danger` | `--danger` |
+| No exit | no usable pool | `primary` + `danger` (solid) | `--danger` |
+| Unpriced (not a grade) | no price | `soft` + `default` | `--muted` text |
+
+`GradeChip` renders all six values of the `Grade` type in `DATA.md` §6. Exact boundaries are in `DATA.md` §3.
+
+Colour is never the only signal: every chip has its label, and gaps always carry a sign and a percent.
+
+## 3. Typography
+
+- Font: **Inter** (Regular 400, Medium 500, SemiBold 600, Bold 700) loaded with `expo-font`, mapped to
+  `--font-normal/-medium/-semibold/-bold`. If the font fails to load, the system font is acceptable.
+- All numbers use tabular figures: `style={{ fontVariant: ['tabular-nums'] }}` through the shared `<Money>` and
+  `<Percent>` components — never format money inline.
+- Scale (Tailwind classes): hero number `text-5xl font-bold`, section number `text-2xl font-semibold`,
+  title `text-lg font-semibold`, body `text-base`, secondary `text-sm text-muted`, caption `text-xs text-muted`.
+- Headings in Sentence case. Buttons are verbs: "Connect wallet", "Exit position", "Send test alarm".
+
+### Number formatting (single source: `src/lib/format.ts`)
+
+| Kind | Rule | Example |
+|---|---|---|
+| USD ≥ 1,000 | no decimals | `$4,210` |
+| USD 1 – 999.99 | two decimals | `$84.20` |
+| USD < 1 | up to 4 significant digits | `$0.004213` |
+| Tiny prices | subscript-zero notation | `$0.0₅4213` |
+| Percent | one decimal, always signed for changes | `−12.4 %`, `+3.0 %` |
+| Exit gap | one decimal, no sign, "gap" label | `27.6 % gap` |
+| Token amounts | compact above 10,000 | `57.8M WIF` |
+| Time | relative under 24 h, else date | `2 min ago` |
+| Unknown / null | an en dash, never `0`, `NaN` or `null` | `–` |
+
+## 4. Layout
+
+- 4-pt spacing grid. Screen padding `px-4`. Card padding `p-4`. Vertical rhythm between sections `gap-6`.
+- One column. Minimum touch target 48 × 48 dp. Primary action sits at the bottom, within thumb reach.
+- Respect safe areas (provider already includes the listener). Edge-to-edge with a dark system bar.
+- No nested cards. Use `Surface` once, then `Separator` or spacing inside it.
+- Lists: `FlatList` with fixed row height 72 dp. Skeleton rows while loading (never a spinner for lists).
+
+## 5. Components
+
+Use HeroUI Native components first, with **granular imports** (`heroui-native/button`, `heroui-native/card`),
+matching the template. Shared app components live in `src/components/` and wrap HeroUI; features never restyle
+HeroUI primitives ad hoc.
+
+| Need | HeroUI Native | App wrapper (in `src/components/`) |
+|---|---|---|
+| Buttons | `Button` (`primary`, `secondary`, `ghost`, `danger`) | — |
+| Cards / blocks | `Card`, `Surface` | `TwoNumberCard` (paper vs exit) |
+| Status | `Chip` | `GradeChip` |
+| Rows | `ListGroup` | `HoldingRow`, `SignalRow`, `SettingRow` |
+| Tabs in a screen | `Tabs` | chart range switch |
+| Inputs | `TextField`, `SearchField`, `Slider`, `Switch`, `ControlField`, `Select` | `PercentPicker` (25/50/100) |
+| Overlays | `BottomSheet`, `Dialog` | `ConfirmDialog` |
+| Feedback | `Toast` (`useToast`), `Alert`, `Skeleton`, `Spinner` | `EmptyState`, `ErrorState`, `OfflineBanner` |
+| Identity | `Avatar` | `TokenIcon` (image with letter fallback) |
+| Money | `Typography` | `Money`, `Percent`, `TokenAmount`, `TimeAgo` |
+| Attribution | — | `CoinGeckoAttribution` |
+
+Not in HeroUI Native (free): icons → `@expo/vector-icons` (Ionicons, already in the template);
+price chart → `react-native-wagmi-charts`; pull to refresh → RN `RefreshControl`.
+Do **not** install `heroui-native-pro` (paid).
+
+Conventions:
+- Styling by `className`; merge with `cn` from `heroui-native`. `style` only for dynamic values and `fontVariant`.
+- `onPress`, never `onClick`. Compound components (`<Button><Button.Label>…`).
+- Variants for wrappers with `tv()` from `tailwind-variants`.
+- Fields inside a `Card`/`Surface` set `variant="secondary"` explicitly (HeroUI 1.1.2 behaviour).
+
+## 6. Screens
+
+Navigation: three bottom tabs — **Portfolio**, **Alarms**, **Settings**. Token detail and Exit are pushed
+screens. The alarm screen is a full-screen modal route reachable from a notification.
+
+### 6.1 Welcome
+Logo, one sentence ("See what your tokens are really worth if you sell now."), a static two-number
+illustration, then: **Connect wallet** (primary), **Explore a sample wallet** (secondary), "Watch an address"
+(ghost). Footer: CoinGecko attribution.
+States: connecting, wallet declined (toast, stay here), no wallet app found (dialog explaining what to install,
+with sample wallet as the escape).
+
+### 6.2 Sign in
+One screen after connect: what signing does ("Proves this wallet is yours so alarms can reach this phone.
+It costs nothing and moves nothing."), **Sign in** button, "Skip — view only" link (enters watch mode on the
+connected address).
+
+### 6.3 Portfolio (tab 1)
+- Header block: wallet chip (`.skr` name or short address, Seeker badge), then `TwoNumberCard`:
+  **Exit value** (hero), paper value (muted, smaller, above it), gap line "You would leave $1,150 (27.6 %) behind".
+- Mode banner when in a sample wallet or watch mode ("Viewing a sample wallet — read only").
+- Holdings list (`HoldingRow`): `TokenIcon`, symbol + balance, right side exit value over paper value,
+  `GradeChip`, bell icon when an alarm is armed (owner mode only; from the alarms list, not the portfolio response).
+- Footer: last updated, `CoinGeckoAttribution`.
+- States: loading (6 skeleton rows), empty (explain + sample wallet button), error (retry), offline (cached data + banner).
+
+### 6.4 Token detail
+Order, top to bottom: title bar (icon, name, symbol) → `TwoNumberCard` for the position → `GradeChip` with a
+one-line summary → **Why** list (`SignalRow` × up to 7: icon, plain sentence, value, tone) → chart with 24 h / 7 d
+tabs → pools list → your PnL → alarm rule editor (level `Select`, threshold `Slider`) → attribution.
+Sticky footer: **Exit position** (primary; replaced by an explanation in read-only modes).
+
+`SignalRow` sentences (exact templates live in `src/features/token/signal-copy.ts`):
+- "Pools hold **$41,200** on the sell side, down **18 %** in the last hour."
+- "**74** sells vs **12** buys in the last hour."
+- "Top 10 wallets hold **61 %**. You are holder **#37**."
+- "The creator can still mint new tokens." / "Minting is disabled."
+- "Accounts can be frozen by the issuer." / "Freezing is disabled."
+
+### 6.5 Exit
+Step 1 — amount (`PercentPicker` 25 / 50 / 100) and output (USDC / SOL).
+Step 2 — exact quote card: You receive (hero), vs paper value, price impact, minimum received, fees (network
+and the aggregator's, as one clear total), route. Impact above 15 % shows a `danger` `Alert` with "Sell 25 % instead".
+Step 3 — **Confirm in wallet** → signing state (the wallet app is on top) → sending → result:
+success (received amount, "View on explorer") or failure (reason + **Try again**).
+Never auto-advance past a quote older than 20 seconds: refresh it and show that it changed.
+
+### 6.6 Alarms (tab 2)
+Segmented `Tabs`: **Armed** (list of rules: token, rule sentence, level chip, switch) and **History**
+(fired alarms, newest first). Slot counter "2 of 3 slots used" with the Seeker upgrade line.
+A `Surface` at the top: **Send test alarm** button and delivery-health summary (green tick or "2 things to fix").
+
+### 6.7 Alarm (full screen)
+Background `--danger` at low chroma, pulsing icon, token, headline ("Liquidity fell 34 % in 6 minutes"),
+`TwoNumberCard`, and three large buttons stacked: **Exit now** (primary), **Snooze 15 min**, **Dismiss**.
+Sound and speech stop on any button. Readable at arm's length: headline `text-3xl`.
+
+### 6.8 Settings (tab 3)
+`ListGroup` sections: Wallet · Seeker · Alarm delivery (health check rows with a fix action each) ·
+Sound and voice · Display (hide dust) · Sample wallets · About (attribution, version, licences, privacy).
+
+### 6.9 Widget (Android home screen)
+Size 2 × 2 and 4 × 2. Dark surface, "EXIT" label, exit value (large), paper value (muted), gap, worst holding
+with its grade, updated time. No interactive controls. Text only — it must be legible at a glance.
+
+## 7. States, motion, feedback
+
+- Every data view implements four states: **loading** (skeleton), **empty**, **error** (what failed + retry),
+  **offline/stale** (cached data + age). A screen is not done until all four exist.
+- Stale data: values older than 2 minutes show their age; older than 15 minutes are dimmed.
+- Motion: HeroUI defaults only; numbers do not count up; the single custom animation is the alarm pulse.
+  Honour Reduce Motion.
+- Haptics: light on primary actions, notification-warning on the alarm, success on a completed exit.
+- Toasts for transient results; dialogs only for destructive or irreversible confirmations.
+
+## 8. Copy rules
+
+- Plain words: "sell side liquidity", not "quote reserve depth". Explain jargon once, in a bottom sheet from an ⓘ icon.
+- Exit value is always **estimated**. Use "about", "estimated", "based on pool liquidity". Never "real", "true", "guaranteed".
+- Never give advice: no "you should sell". State facts and offer the action.
+- Errors say what happened and what to do: "The wallet did not respond. Open your wallet app and try again."
+- All user-facing strings live in `src/lib/copy.ts` or a feature's `*-copy.ts` file — not inline in JSX.
+
+## 9. Attribution (hackathon requirement)
+
+`<CoinGeckoAttribution />` renders **"Data by Coingecko API"**, linking to
+`https://www.coingecko.com/en/api/?utm_source=exit&utm_medium=referral`, in `text-xs text-muted`.
+It appears at the bottom of every screen that shows CoinGecko data (Welcome, Portfolio, Token detail, Exit,
+Alarm, widget footer where space allows) and in Settings → About. Do not alter the CoinGecko logo if one is used,
+and do not imply partnership or endorsement.
+
+## 10. Accessibility
+
+- Text contrast ≥ 4.5:1 on its surface; chips ≥ 3:1.
+- `maxFontSizeMultiplier: 1.5` (provider config); layouts must survive it.
+- Every icon-only control has an `accessibilityLabel`. Rows read as one sentence
+  ("WIF, exit value 1,240 dollars, paper value 1,900 dollars, Trapped").
+
+## 11. Brand assets (created in Phase 6.2)
+
+App icon 512 × 512 (no transparency), adaptive icon foreground/background, notification small icon
+(monochrome), splash, dApp Store banner 1200 × 600, 4–8 screenshots at ≥ 1080 px wide.
+Mark: a door ajar / exit-sign glyph in accent green on the app background.

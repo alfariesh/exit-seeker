@@ -1,0 +1,116 @@
+# Exit — Progress
+
+> The single source of truth for "where are we". Claude updates this file at the end of **every** session,
+> before the final commit. Keep entries short and factual. Newest log entry first.
+
+## Current state
+
+- **Next phase:** 0.1 — Prepare the Mac and the phone (the owner renames the folder first, see below)
+- **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
+  2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
+- **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
+  (D-019, the owner's decision).
+- **Cloudflare plan:** Workers Paid, as stated by the owner (D-018); confirm at the first deploy in 0.4.
+- **App on the phone:** not built yet
+- **Backend URL:** not deployed yet
+- **Open blockers:** see "Waiting on the owner"
+
+## Phase status
+
+Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks passed) · ⏭ skipped (reason in the log)
+
+| Phase | Title | Status | Date | Notes |
+|---|---|---|---|---|
+| — | Planning docs | ✅ | 2026-12-12 | PRODUCT, DESIGN, DATA, ARCHITECTURE, ROADMAP, SUBMISSION, DECISIONS, CLAUDE.md |
+| 0.1 | Prepare the Mac and the phone | ⬜ | | |
+| 0.2 | Scaffold the app from the template | ⬜ | | |
+| 0.3 | Wallet on the phone, connect and sign | ⬜ | | |
+| 0.4 | Backend skeleton, deployed | ⬜ | | |
+| 0.5 | App talks to the backend | ⬜ | | |
+| 1.1 | Theme and base setup | ⬜ | | |
+| 1.2 | Shared components and gallery | ⬜ | | |
+| 1.3 | Navigation shell with mock screens | ⬜ | | |
+| 2.1 | Portfolio API | ⬜ | | |
+| 2.2 | Portfolio screen, live | ⬜ | | |
+| 2.3 | Token detail API | ⬜ | | |
+| 2.4 | Token detail screen, live | ⬜ | | |
+| 2.5 | Sample wallets and first-run polish | ⬜ | | |
+| 3.1 | Sign-in API | ⬜ | | |
+| 3.2 | Connect and sign in from the app | ⬜ | | |
+| 3.3 | Exit API | ⬜ | | |
+| 3.4 | Exit screen and signing | ⬜ | | |
+| 3.5 | Real exit and release-mode rehearsal | ⬜ | | |
+| 4.1 | Alarm rules API and push sending | ⬜ | | |
+| 4.2 | Notifications in the app (baseline alarm) | ⬜ | | |
+| 4.3 | The poller | ⬜ | | |
+| 4.4 | Alarms tab and rule editor | ⬜ | | |
+| 4.5 | Alarm-grade delivery | ⬜ | | |
+| 5.1 | Home-screen widget | ⬜ | | |
+| 5.2 | Seeker features | ⬜ | | |
+| 5.3 | Settings and quality pass | ⬜ | | |
+| 6.1 | Signed release APK | ⬜ | | |
+| 6.2 | Brand assets and screenshots | ⬜ | | |
+| 6.3 | README and public repository | ⬜ | | |
+| 6.4 | Demo video | ⬜ | | |
+| 6.5 | Final check and submission | ⬜ | | |
+
+## Waiting on the owner
+
+| # | What | Needed for | Status |
+|---|---|---|---|
+| 1 | Rename the project folder to a path without spaces, then open a new session there | before 0.1 | open |
+| 2 | Approve freeing disk space to ≥ 15 GB (12 GB free on 2026-12-13) | 0.1 | open |
+| 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | open |
+| 4 | Install Solflare or Phantom on the Redmi 10C and create a new, empty test wallet | 3.2 at the latest (0.3 uses the Fake Wallet) | open |
+| 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | open |
+| 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | open |
+| 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` | 3.3 | open |
+| 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | open |
+| 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | open |
+| 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | open |
+| 11 | Release keystore password and backup | 6.1 | open |
+| 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
+| 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
+
+## Facts discovered during the build
+
+Record here anything a later session must know and that is not obvious from the code
+(a wallet quirk, a device setting, a library workaround). One line each, with the phase number.
+
+- (planning) The Redmi 10C runs MIUI 14 / Android 13: full-screen-intent permission prompts (Android 14+) cannot
+  be tested on it; MIUI battery and autostart settings affect push delivery.
+- (planning) No Solana wallet app is installed on the Redmi 10C yet (still true on 2026-12-13) — use this state
+  in 0.3 to record the "no wallet" error before installing the Fake Wallet.
+- (review) `npx solana-mobile@latest device install fakewallet` puts the organisers' test wallet on a connected
+  phone; `npx solana-mobile@latest playground` tests wallet actions without our code.
+- (review) Workers Paid (D-018): 30 s CPU, 10,000 subrequests and 1,000 D1 queries per invocation;
+  `db.batch()` counts as one query. (Free would be 10 ms, 50 and 50.)
+- (review) `gh` and `wrangler` are already logged in on this Mac. The CoinGecko account behind the `coingecko`
+  MCP has 500,000 credits/month at 500 requests/min.
+- (review) Renaming the folder starts a fresh Claude project memory; everything a session needs is in `docs/`.
+
+## Ideas parked for later (not in any phase)
+
+- Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
+- Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
+
+## Session log
+
+### 2026-12-13 — Owner's corrections after the review
+- The owner is on Workers Paid: limits, the watched-pool cap (60 → 150) and the credit budget updated (D-018).
+- The owner does not want features cut for the deadline: cut time removed, every phase is built in full, the
+  "Exit or alarms first" question is closed — both are built, in number order (D-019).
+- Still no code and nothing committed. Next: the owner renames the folder, then Phase 0.1.
+
+### 2026-12-13 — Pre-build review of the docs
+- Read every document and cross-checked them; checked the listing, the CoinGecko key, Cloudflare limits and the
+  Solana Mobile CLI against live sources. No code yet, nothing committed (git starts in Phase 0.1).
+- Fixed contradictions and gaps; reasons in D-015, D-016, D-017. Main changes: build order inside M1, Fake
+  Wallet in 0.3, release build rehearsed in 3.2, position snapshot for alarms, D1 batching, secrets handling.
+- Next: the owner renames the folder, then Phase 0.1.
+
+### 2026-12-12 — Planning
+- Researched the hackathon rules, app reviews, competitors, CoinGecko endpoints (live-tested), the Solana Mobile
+  template, HeroUI Native, Expo SDK 58 platform APIs, Jupiter, Cloudflare and FCM.
+- Wrote all planning documents. No app code exists yet.
+- Next: Phase 0.1.

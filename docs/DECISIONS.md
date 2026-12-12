@@ -1,0 +1,198 @@
+# Exit — Decision Log
+
+> Why things are the way they are. Append-only: never rewrite an old decision — add a new one that supersedes it
+> and mark the old one "Superseded by D-xxx". Every entry: context, decision, why, what would change it.
+> A session that needs to deviate from `ARCHITECTURE.md`, `DATA.md` or `DESIGN.md` must add an entry here **and**
+> update that document in the same commit.
+
+## D-001 — Product: "Exit" (paper value vs exit value, alarm-grade alerts)
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Context:** The track asks for a native Seeker app with CoinGecko data at the core. Review mining (4,961 reviews
+  of 14 crypto apps) showed recurring pain: cannot cash out / cannot sell, late or missing alerts, removed spoken
+  alerts, missing PnL. A scan of public hackathon entries showed token scanners, generic price alerts and PnL
+  widgets are crowded.
+- **Decision:** Build Exit: show what a position would really fetch if sold now, explain why, alarm loudly when the
+  exit is closing, and sell in one flow.
+- **Why:** It uses CoinGecko's on-chain liquidity data as the core of the product rather than as decoration, and
+  the alarm is a strong demo moment.
+- **Would change it:** nothing before submission. **No monetization work until after the hackathon** (owner's instruction).
+
+## D-002 — One repository, two independent npm projects (`mobile/`, `api/`), no workspaces
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Why:** Monorepo workspaces hoist dependencies and complicate Metro and native autolinking. Two plain projects
+  keep the official template untouched and are easier for a non-developer-led project to keep healthy.
+- **Consequence:** the API contract is shared by copying one generated file (`npm run sync:contract`), never by import.
+
+## D-003 — The repository path must not contain spaces
+- **Date:** 2026-12-12 · **Status:** accepted (precaution — no failure was observed, nothing has been built yet)
+- **Context:** The planning folder is `…/Documents/Long Tail`. Native Android toolchains (Gradle, CMake, ninja,
+  shell scripts in node modules) have a long history of breaking on paths with spaces.
+- **Decision:** Rename the folder (for example `long-tail`) in Phase 0.1 before scaffolding.
+- **Would change it:** nothing; it is cheap now and expensive later.
+
+## D-004 — Template `expo-kit-wallet`, plain Mobile Wallet Adapter, no Seeker Connect layer
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Context:** The hackathon requires scaffolding with `npx solana-mobile@latest create`. Of the 14 templates,
+  `expo-kit-wallet` already ships Expo 58, `@solana/kit`, wallet-ui MWA hooks, HeroUI Native + Uniwind, React Query,
+  MMKV and the Seeker Genesis Token / `.skr` packages.
+- **Decision:** Use it as is; keep its library choices (including nanostores and MMKV) instead of swapping in
+  personal preferences. Use `@solana/kit`, never `@solana/web3.js`. One wallet layer only (MWA).
+- **Unverified, to confirm in Phase 0.3:** behaviour of the wallet with our https identity URI; exact error shapes
+  for cancel / no wallet. (Phases amended by D-015: error shapes in 0.3, https identity in 3.2.)
+- **Would change it:** if MWA cannot complete sign-in on the Seeker wallet, evaluate `expo-kit-minimal` (Seeker Connect).
+
+## D-005 — Backend on Cloudflare Workers (Free plan) + D1 + one cron trigger
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Context:** The CoinGecko key must never ship in the APK, and alarms need a server that polls every minute.
+- **Decision:** One Worker (Hono) with D1 and a `* * * * *` cron. No KV (1,000 writes/day), no Durable Objects or
+  Queues in v1.
+- **Why:** Free, no server to maintain, cron and database included, wrangler already installed.
+- **Known limits:** 10 ms CPU and 50 subrequests per invocation; 100,000 D1 row writes/day. Design accounts for
+  them (change-only writes, 60 watched pools).
+- **Would change it:** CPU-limit errors or the pool cap being reached → Workers Paid (US$5/month), owner's decision.
+- **Amended by D-018 (2026-12-13):** the account is on Workers Paid. The Free limits and the 60-pool cap above
+  no longer apply; the rest of this decision stands.
+
+## D-006 — Exit swaps through Jupiter Swap API v2 (`/order` + sign-only + `/execute`), proxied by our backend
+- **Date:** 2026-12-12 · **Status:** accepted, with a fallback
+- **Why:** Jupiter lands the transaction (no RPC sending on our side), returns USD values and impact, and is the
+  deepest router for long-tail tokens. Proxying keeps the API key out of the APK.
+- **Costs:** Jupiter charges its own fee on `/order` routes (2–50 bps). Exit adds none. Keyless limit is 0.5 req/s.
+- **Unverified, to confirm in Phases 0.3 and 3.4:** sign-only support in the target wallets; decoding the base64
+  transaction with `@solana/kit` and signing it through wallet-ui (derived from type definitions, not yet run).
+- **Fallback:** `/build` instructions + `signAndSendTransaction`.
+
+## D-007 — Push: direct FCM HTTP v1 data-only messages + expo-notifications + a small local native module
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Context:** `expo-notifications` 58 has no full-screen intent. Notifee is archived. Expo's push service adds a
+  hop and needs EAS credentials. `expo-speech` plays on the media stream and is not reliable from the background.
+- **Decision:** Two stages. Baseline with `expo-notifications` only (alarm-usage channel, actions, works when
+  killed). Then a local Expo module `exit-alarm` (Kotlin) for full-screen intent and native text-to-speech.
+- **Fallback:** `react-native-notify-kit` `fullScreenAction` if the module is unstable.
+- **Unverified:** FCM delivery on a real Seeker (inferred from its Google Mobile Services support); Do-Not-Disturb
+  bypass without policy access.
+
+## D-008 — Widget with `react-native-android-widget`, not `expo-widgets`
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Why:** `expo-widgets` Android support is new in SDK 58, has no periodic refresh (`updatePeriodMillis` fixed
+  at 0) and no documented tap deep link. `react-native-android-widget` 0.26 has both.
+
+## D-009 — Charts with `react-native-wagmi-charts`
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Why:** No extra native code (uses Reanimated, gesture-handler and SVG already in the template).
+- **Unverified:** runtime behaviour on Reanimated 4.7 / gesture-handler 3. **Fallback:** `react-native-gifted-charts`
+  (SVG only) or `victory-native` (adds Skia).
+
+## D-010 — Exit value estimated from CoinGecko reserves; exact quote only on the Exit screen
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Verified live:** wallet balances return `total_reserve_in_usd`, which is the **token side** of liquidity summed
+  over all pools. So the list-level estimate is `V × R / (R + V)` with no extra API calls.
+- **Decision:** Level 0 from balances (list), Level 1 from pool composition (token screen), Level 2 exact
+  aggregator quote (Exit screen). Estimates are always labelled as estimates, with a confidence level.
+- **Known weakness:** concentrated-liquidity pools (Orca, Raydium CLMM, Meteora DLMM) have no tick data on
+  CoinGecko; the estimate is capped at the quote-side balance and marked low confidence.
+
+## D-011 — Alarms detected by polling pool state every minute, not by event streams
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Verified live:** the liquidity-events endpoint works on Solana only for `pumpswap` and `meteora-damm-v2`
+  (19–59 s delay); other DEXes return 400. There is no liquidity channel on the WebSocket.
+- **Decision:** One batched `pools/multi` call per 50 pools per minute for all DEXes; liquidity events are fetched
+  once, after a detection, to enrich the alarm where supported.
+- **Budget:** 500,000 credits/month; the poller uses ≤ 86,400 at the 60-pool cap
+  (≤ 129,600 at the 150-pool cap since D-018).
+- **Would change it:** a paid Worker plan and proven WebSocket stability → streaming prices for faster detection.
+
+## D-012 — Dark-only UI, English only, USD only, Android only
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Why:** One theme and one locale halve the design and testing surface; the audience is global. Revisit after the hackathon.
+
+## D-013 — Real trades and wallet approvals are performed by the owner, never by Claude
+- **Date:** 2026-12-12 · **Status:** accepted
+- **Decision:** Claude builds and tests every path up to the wallet prompt. Anything that moves real funds (the
+  mainnet exit in Phase 3.5, funding the test wallet) is tapped and approved by the owner on the phone.
+  The test wallet is a new wallet holding only small amounts.
+
+## D-014 — CoinGecko access ends 2026-12-31 on the hackathon plan
+- **Date:** 2026-12-12 · **Status:** noted
+- **Context:** Wallet balances, wallet PnL, top holders, OHLCV and liquidity events need the Analyst plan or higher.
+- **Consequence:** After that date the deployed backend degrades unless a paid plan is bought. This is a
+  post-hackathon decision for the owner and is out of scope now.
+- **Checked 2026-12-13:** the CoinGecko account that the `coingecko` MCP is signed in to has Analyst-level limits
+  (`GET /key`: 500 requests/min, 500,000 credits/month, 54 used), and the Analyst-only endpoints answered during
+  planning. Phase 0.4 must confirm that the key the owner puts into the Worker belongs to the same account
+  (`/v1/health` → `creditsRemaining`).
+
+## D-015 — The Fake Wallet is the first test wallet; a real wallet is added by Phase 3.2
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Context:** The organisers recommend connecting and signing with the Fake Wallet before writing feature code,
+  and judges without a Seeker are likely to use it. The Solana Mobile CLI installs it on a connected phone
+  (`npx solana-mobile@latest device install fakewallet`). The first plan waited for the owner to install a real
+  wallet before Phase 0.3 could start, and never tested the Fake Wallet at all.
+- **Decision:** Phase 0.3 runs with the Fake Wallet. Because it holds no funds, Claude may tap its approve and
+  decline buttons. A real wallet (Solflare or Phantom, new and empty) is tested as soon as the owner has installed
+  one, at the latest in Phase 3.2, where both wallets must pass. D-013 is unchanged: in a real wallet, every
+  approval is the owner's.
+- **Consequence:** the https-identity check from D-004 moves to Phase 3.2, because the Worker that serves the
+  identity does not exist in Phase 0.3.
+
+## D-016 — Build order inside M1 puts the hard requirements first; release build rehearsed in Phase 3.2
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Context:** About 77 hours remained when development started. In number order, the required connect + sign
+  flow (3.1, 3.2) was the last of 15 phases in M1, and the first release-mode build was in Phase 3.5 or 6.1.
+  Running out of time in Phase 2 would have left no valid entry; a minification problem found in Phase 6 would
+  have left no time to fix it.
+- **Decision:** Keep the phase numbers, change the order: `… 2.1 → 2.2 → 3.1 → 3.2 → 2.5 → 2.3 → 2.4`
+  (`ROADMAP.md` → Milestones). A release-variant APK is built and checked in Phase 3.2. A fixed cut time
+  (2026-12-15 00:00 UTC) replaces "about one day".
+- **Would change it:** nothing before submission. After the hackathon, number order applies again.
+- **Amended by D-019 (2026-12-13):** the cut time is withdrawn. The build order and the release build in
+  Phase 3.2 stay.
+
+## D-017 — Corrections from the pre-build review (2026-12-13)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Position snapshot.** The poller could not evaluate `exit_gap` or put paper/exit value into an alarm, because
+  nothing told it the size of the position. `alarm_rules.balance` now holds a snapshot, refreshed on every
+  portfolio fetch and once more just before firing (`ARCHITECTURE.md` §4.2).
+- **No alarm state in the public portfolio.** `Holding.hasAlarm` is removed: the portfolio response is public and
+  cached per wallet, so it would have leaked who has alarms and shown a stale bell. The app marks armed holdings
+  from `GET /alarms`.
+- **Token side is not always CoinGecko's base token.** The exit-value maths decides the side per pool (`DATA.md` §3).
+- **`price_drop` uses our stored samples** (drop from the highest sample in the window), not only CoinGecko's
+  window change, and the product no longer claims to catch brief wicks.
+- **D1 on the Free plan allows 50 queries per invocation** (a `db.batch()` counts as one). The poller and the
+  routes batch their statements (`ARCHITECTURE.md` §4.4). (On Workers Paid the limit is 1,000 — D-018;
+  batching stays.)
+- **Real keys exist only in Worker secrets.** `api/.dev.vars` holds placeholders; values are piped into
+  `wrangler secret put`; secret files live in `~/keys/` (`ARCHITECTURE.md` §4.5).
+- **Simulated alarms** carry a `simulated` flag in the database, the contract and the push payload.
+
+## D-018 — The backend runs on the owner's Workers Paid plan
+- **Date:** 2026-12-13 · **Status:** accepted (the owner's statement; confirmed at the first deploy in Phase 0.4)
+- **Context:** D-005 and the review designed around the Workers Free limits (10 ms CPU, 50 subrequests and 50 D1
+  queries per invocation). The owner said on 2026-12-13 that their Cloudflare account has the Workers Paid plan.
+- **Decision:** Design for the Paid limits, read from the Cloudflare docs the same day: 30 s CPU per invocation by
+  default (requests and the every-minute cron), 10,000 subrequests and 1,000 D1 queries per invocation, no daily
+  request cap. `MAX_WATCHED_POOLS` is 150 (poller: 3 CoinGecko calls per minute, 129,600 credits/month, 150,400
+  credits of headroom). The "stop at 40 subrequests" rule is removed. D1 statements are still batched, now for
+  speed rather than to stay under a wall.
+- **Not changed:** no KV, Durable Objects or Queues in v1. The streaming idea in D-011 stays parked: it needs
+  Durable Objects and a redesign, and is in no phase.
+- **Cost:** the US$5/month subscription the owner already pays. Expected usage sits inside the included amounts
+  (the cron is 43,200 invocations a month against 10 million included requests; at most about 6.5 million D1 rows
+  written a month against 50 million). Usage above the included amounts is billed, so the poller stays bounded;
+  a Workers spending limit in the dashboard is the owner's option.
+- **Would change it:** the first deploy shows the account is on Free → stop, tell the owner; D-005's limits apply
+  again until it is sorted out.
+
+## D-019 — No feature is cut because of the deadline
+- **Date:** 2026-12-13 · **Status:** accepted (the owner's instruction)
+- **Context:** D-016 set a cut time after which unfinished features would be skipped, and the review suggested
+  that only M1 plus the release was realistic. The owner rejected that: the deadline must not make us cut features.
+- **Decision:** Every phase in `ROADMAP.md` is built in full, in the build order. No phase is skipped or shrunk and
+  no "Done when" check is lowered to save time. The cut time is withdrawn. The open question "Exit (M2) or alarms
+  (M3) first" is closed: both are built, in number order.
+- **Kept from D-016:** the build order inside M1 and the release build in Phase 3.2 — they reorder work, they cut
+  nothing.
+- **Honesty:** the submission date is still a fact (`SUBMISSION.md`), and hard rule 11 still applies: nothing is
+  reported as done or shown as working unless it is. What is submitted, and when, is the owner's decision.
+- **Would change it:** only the owner.
