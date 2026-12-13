@@ -551,7 +551,7 @@
   layout, including `Chain ID: solana:mainnet`; if one differs, relax only the formatting, never a field check.
 
 ## D-031 — Connect and sign in from the app (Phase 3.2)
-- **Date:** 2026-12-13 · **Status:** accepted (Fake Wallet part); the real-wallet check is still open (owner item 4)
+- **Date:** 2026-12-13 · **Status:** accepted; real wallets checked in D-035 (Phantom, Solflare)
 - **Identity and cluster:** the wallet identity is `{ name: 'Exit', uri: EXPO_PUBLIC_API_URL, icon: 'favicon.ico' }`
   — the same https origin the server writes into the sign-in message (D-030), so no second variable. The app runs
   on `solana:mainnet` through `<API>/v1/rpc`. The cluster store moved to a new MMKV key (`exit:cluster`): the

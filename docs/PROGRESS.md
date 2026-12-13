@@ -5,8 +5,8 @@
 
 ## Current state
 
-- **Next phase:** 3.3 (Exit API). 3.2 still waits for the owner's real-wallet check (~10 min, owner item 4);
-  everything else in 3.2 passed with the Fake Wallet.
+- **Next phase:** 3.3 (Exit API). 3.2 is done: real-wallet sign-in passed with Phantom and Solflare on the
+  owner's Galaxy S23+ (D-035).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -16,7 +16,9 @@
   the 3.2 native modules, installed 2026-12-13 — runs without Metro. Signed out, in sample mode (the owner's
   real-wallet check starts from Welcome → Leave or Settings → Sign out).
   A debug build installs over it (same signer) with `npm run android`.
-- **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
+- **Wallets on the phone:** Redmi 10C — Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13).
+  Galaxy S23+ (`RRCW3043Z7L`) — Phantom and Solflare (the owner's, empty wallets), and Exit's release APK with the
+  D-035 fix, signed out.
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
 
@@ -41,7 +43,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 2.4 | Token detail screen, live | ✅ | 2026-12-13 | D-034; live detail + chart (wagmi cursor, static line), block states, info sheets; `docs/evidence/phase-2.4-*.png` |
 | 2.5 | Sample wallets and first-run polish | ✅ | 2026-12-13 | D-032; 3 live sample wallets, 5 grades, first run 20.5 s on the Redmi; `docs/evidence/phase-2.5-*` |
 | 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
-| 3.2 | Connect and sign in from the app | 🟨 | 2026-12-13 | D-031; all done with the Fake Wallet, debug and release variant; waiting for the owner's real-wallet check; `docs/evidence/phase-3.2-*.png` |
+| 3.2 | Connect and sign in from the app | ✅ | 2026-12-13 | D-031, D-035; Fake Wallet (Redmi) and Phantom + Solflare (S23+), debug and release variant; `docs/evidence/phase-3.2-*.png` |
 | 3.3 | Exit API | ⬜ | | |
 | 3.4 | Exit screen and signing | ⬜ | | |
 | 3.5 | Real exit and release-mode rehearsal | ⬜ | | |
@@ -66,7 +68,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 1 | Rename the project folder to a path without spaces, then open a new session there | before 0.1 | done 2026-12-13 |
 | 2 | Approve freeing disk space to ≥ 15 GB (12 GB free on 2026-12-13) | 0.1 | done 2026-12-13 (23 GB free) |
 | 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | done 2026-12-13 — confirmed `com.exitapp.mobile` |
-| 4 | Install Solflare or Phantom on the Redmi 10C, create a new, empty test wallet, then in Exit: Connect → approve, Sign in → approve, close and reopen Exit, Settings → Sign out (steps in the 3.2 log) | 3.2 (last open check) | open |
+| 4 | Install Solflare or Phantom on the Redmi 10C, create a new, empty test wallet, then in Exit: Connect → approve, Sign in → approve, close and reopen Exit, Settings → Sign out (steps in the 3.2 log) | 3.2 (last open check) | done 2026-12-13 — on the Galaxy S23+ with Phantom and Solflare |
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | done 2026-12-13 |
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` | 3.3 | open |
@@ -296,9 +298,11 @@ Record here anything a later session must know and that is not obvious from the 
 - 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
   `creditLevelFor()` to slow down above 80 % of the daily budget.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
-- 6.1: serve `/.well-known/assetlinks.json` from the Worker with the release key's SHA-256 so wallets show
-  "Verification successful" for our identity (the Fake Wallet shows "Verification failed" today, D-031).
-- Report the wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug upstream once the repository is public (D-031).
+- 6.1 (or sooner — judges will see it): serve `/.well-known/assetlinks.json` from the Worker with the signing
+  key's SHA-256 so wallets verify our identity. Today the Fake Wallet shows "Verification failed" and Phantom a red
+  "This app's identity could not be verified. It may be impersonating another app." on Connect (D-031, D-035).
+- Report upstream once the repository is public: wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug, and
+  `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
 
@@ -349,6 +353,24 @@ Record here anything a later session must know and that is not obvious from the 
   Settings) — five grades. Evidence: `docs/evidence/phase-2.5-*`.
 - Checks: `npm run check` green in `api/` (118 tests, 3 new) and `mobile/` (169 tests, 1 new); `check-secrets.sh`
   clean.
+
+### 2026-12-13 — Phase 3.2 done: real-wallet check with Phantom and Solflare (Galaxy S23+)
+- The owner connected the Galaxy S23+ (`RRCW3043Z7L`) with Phantom and Solflare installed. Claude installed Exit,
+  tapped only Exit's own buttons; the owner approved every wallet request.
+- Phantom failed at first, for two reasons found with the debugger: it ignores a sign-in sent with the cached auth
+  token (no `sign_in_result`), and it sends the signed message as unpadded base64, which the API refuses. Fixed in
+  the app (D-035, commit `8fcd562`): fresh authorization through `connectAnd`, padded standard base64.
+- After the fix: Phantom sign-in → owner mode, session to 2027-01-12, `/v1/me` answers (debug build). Solflare
+  sign-in → same (debug build); its native SIWS text matches ours line for line, `Chain ID: solana:mainnet`
+  included (closes the D-030 open point). Release APK rebuilt with the fix: close and reopen → still signed in;
+  Sign out → Welcome, still there after a restart; a fresh Solflare sign-in on the release build → owner mode
+  (nonce used 09:46:16 UTC).
+- One earlier Solflare attempt on the release build (09:40 UTC) left its nonce unused with no error in the logs;
+  the phone had lost DNS for a moment shortly before. Not reproduced since.
+- Still open: Phantom's red "identity could not be verified" warning (asset links, parked idea above).
+- Checks: `npm run check` (mobile) green — 171 tests; `scripts/check-secrets.sh` nothing found (repo and release
+  APK). Evidence: `docs/evidence/phase-3.2-phantom-*.png`, `phase-3.2-solflare-signed-in.png`,
+  `phase-3.2-release-solflare-*.png`.
 
 ### 2026-12-13 — Phase 3.2 built and checked with the Fake Wallet (real wallet pending)
 - Welcome → Connect (wallet shows "Exit", our https origin, mainnet) → Sign in (server nonce → wallet signs →
