@@ -13,7 +13,10 @@ export const apiErrorCopy: Record<ApiErrorKind | 'unknown', string> = {
 
 export const commonCopy = {
   retry: 'Try again',
+  back: 'Back',
   offlineTitle: 'You are offline',
+  updated: (time: string) => `Updated ${time}`,
+  fixtureNote: 'Example data. Live values arrive in a later build.',
 }
 
 // Grade labels (DESIGN.md §2 "Grade colours"). Every chip carries its label: colour is never the only signal.
@@ -32,6 +35,7 @@ export const valueCopy = {
   estimated: 'Estimated from pool liquidity',
   leaveBehind: (usd: string, percent: string) => `You would leave ${usd} (${percent}) behind`,
   leaveBehindPercent: (percent: string) => `You would leave ${percent} behind`,
+  leaveNothing: 'You would leave almost nothing behind',
   noExit: 'No pool can buy this token right now.',
   unpriced: 'No price is available for this token.',
   a11yTwoNumbers: (exit: string, paper: string, gap: string) =>

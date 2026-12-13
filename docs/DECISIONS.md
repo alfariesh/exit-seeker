@@ -397,3 +397,58 @@
   the same box so both columns keep their second lines level.
 - **HeroUI Pro considered, not used.** The owner asked to consider it; CLAUDE.md rule 9 forbids the paid
   `heroui-native-pro`, and none of these corrections needs it. Open for the owner to decide.
+
+## D-027 — Navigation shell: motion, glass, route guards and what the fixtures stand for (Phase 1.3)
+- **Date:** 2026-12-13 · **Status:** accepted (the owner asked for an impressive, clean, elegant design with smooth
+  transitions that stays fast, gave Claude the designer's role, and allowed changes to 1.1 / 1.2 work)
+- **Motion replaces "HeroUI defaults only" (DESIGN §7).** The owner asked for transitions such as a row growing
+  into its detail screen. Chosen: Reanimated *shared element transitions* for the token icon and grade chip
+  between a holding row and the token screen, a staggered rise for the sections of a screen, and a one-time
+  growing exit meter. All of it animates transform and opacity only, on the UI thread, from one file
+  (`src/lib/motion.ts`). Numbers still never count up. Shared transitions need **`react-native-reanimated`
+  4.8.1 and `react-native-worklets` 0.14.1**, one minor above what Expo SDK 58 pins (4.7.1 / 0.13.0); the debug
+  build and every screen were checked on the Redmi with them. `expo install --check` will report the two
+  packages; do not "fix" them back.
+- **The shared element moves on a timed curve, not a spring** (420 ms, bezier 0.2, 0, 0, 1): a spring covers most
+  of the distance in its first frames, which are the frames a slow phone loses while the new screen draws.
+- **Glass only where it shows, one blur per screen.** The owner asked to consider blur / glassmorphism and for
+  an honest opinion. Answer given and built: frosted glass on the tab bar and on the token screen's sticky
+  action bar (`GlassBar`, `expo-blur`, real blur on Android 12+, plain translucent panel below); none on cards —
+  on a near-black page a glass card shows nothing because nothing moves behind it, and every blur costs frames.
+  Measured on the Redmi 10C while scrolling Portfolio (frame time median / 90th / 99th percentile, janky
+  frames): no blur 20 / 24 / 32 ms, 9.8 %; one blur at `blurReductionFactor` 4: 26 / 31 / 36 ms, 16.5 %; two
+  blurs at factor 2: 28 / 32 / 48 ms, 23 %. So the second blur (behind the status bar) became a solid strip.
+  The owner accepts slight stutter on the Redmi and will judge on the Galaxy S23+.
+- **Our own tab bar, drawn over the navigator.** `Tabs` from `expo-router/js-tabs` with `tabBar={() => null}`;
+  `ShellUiTabBar` is a sibling of the navigator inside `(tabs)/_layout.tsx`, because the blur must read the
+  screens as a `BlurTargetView`, not sit inside them. Screens pad their bottom with `useTabBarSpace()`.
+- **Route guards instead of `src/app/index.tsx`** (ARCHITECTURE §3.2 said "redirect: welcome or (tabs)"). Two
+  `Stack.Protected` groups keyed on `viewMode`; each needs `redirectTo`, otherwise expo-router 58 falls back to
+  the first route by file name (it opened `dev/cluster`). Verified on the phone in all four directions:
+  sample, watch, connect + sign in, leave.
+- **Token open is drawn in two steps.** The title bar, position card and "Why" list first; chart, pools, PnL and
+  alarm editor 240 ms later (`useDeferredMount`). Press-to-first-frame on the Redmi with a production JS bundle
+  fell from 215–260 ms to about 190 ms (first open 554 → 317 ms).
+- **Contract shapes added ahead of their endpoints.** `holding`, `portfolio`, `alarmLevel`, `alarmRuleType`,
+  `alarmRule` and `alarmEvent` schemas are in `api/src/contract.ts` now, copied from `DATA.md` §6, so the
+  fixtures are typed by the real contract. The token-detail shapes (signals, pools, PnL, chart) are still local
+  types in `mobile/src/lib/fixtures/tokens.ts`; they move into the contract with their endpoints in 2.3.
+- **Fixtures are labelled.** Every data screen says "Example data. Live values arrive in a later build."; the
+  Welcome card is tagged "Example"; alarm events are tagged "Simulated"; sign-in says that this build enters
+  owner mode without a signature; "Save alarm", "Confirm in wallet" and the sound / dust switches say that they
+  do nothing yet. Nothing in 1.3 pretends to be live (hard rule 11).
+- **Component changes to 1.2 work.** `TwoNumberCard` leads with the exit value and carries the new `ExitMeter`
+  (one bar: green = what comes out, coloured end = what stays behind; widths only, no money maths in the app).
+  `TokenIcon` letter fallbacks get a quiet per-token tint (`src/lib/token-tint.ts`, fixed lightness and
+  saturation, contrast about 9:1) — the one place a colour is not a theme token, because the hue is computed.
+- **Template leftovers removed.** The template's `(wallet)`, `tools` and `settings` routes and their screens are
+  gone; the sign / send tools and the cluster screen moved under `dev/`. Also removed: the client-side Seeker
+  hooks (`use-has-seeker-genesis-token`, `use-get-primary-skr-domain`) and `mainnet-rpc.ts`, which called
+  `api.mainnet-beta.solana.com` straight from the app — against hard rule 2, and Phase 5.2 does these checks on
+  the backend. Still present from the template: the developer cluster screen's public devnet / testnet URLs
+  (`cluster-store.ts`); Phase 3.2 replaces the cluster with mainnet through our RPC proxy.
+- **Open:** on the Redmi debug build the *open* transition (row → token) is close to a cut — the new screen
+  appears in one or two frames and the glide is barely visible — while *back* is smooth. Cause not pinned down
+  (the first frame of the new screen takes up to ~150 ms on this phone; debug native code is unoptimised). To be
+  judged again on a release build and on the Galaxy S23+ (Phase 3.5 / 5.3) before any more work goes into it.
+

@@ -3,40 +3,9 @@ import { useToast } from 'heroui-native/toast'
 import type { PropsWithChildren } from 'react'
 
 import { formatError } from '@/features/wallet/util/format-error'
+import { walletConnectFailure } from '@/features/wallet/util/wallet-connect-failure'
 
 const WALLET_CONNECT_TOAST_ID = 'wallet-connect-error'
-
-function getErrorCode(error: unknown) {
-  if (error !== null && typeof error === 'object' && 'code' in error) {
-    return String(error.code)
-  }
-
-  return ''
-}
-
-function getErrorMessage(error: unknown) {
-  if (error instanceof Error) {
-    return error.message
-  }
-
-  if (error !== null && typeof error === 'object' && 'message' in error) {
-    return String(error.message)
-  }
-
-  return typeof error === 'string' ? error : ''
-}
-
-function isWalletConnectionCanceled(error: unknown) {
-  const code = getErrorCode(error)
-  const message = getErrorMessage(error)
-
-  return (
-    code === 'ERROR_ASSOCIATION_CANCELLED' ||
-    code === 'Session not established: Local association cancelled by user' ||
-    message.includes('CancellationException') ||
-    message.includes('Local association cancelled by user')
-  )
-}
 
 export function WalletUiConnectButton({
   children = 'Connect Wallet',
@@ -50,7 +19,7 @@ export function WalletUiConnectButton({
       toast.hide(WALLET_CONNECT_TOAST_ID)
       await connect()
     } catch (error) {
-      const isCanceled = isWalletConnectionCanceled(error)
+      const isCanceled = walletConnectFailure(error) === 'cancelled'
 
       toast.show({
         actionLabel: 'Try again',

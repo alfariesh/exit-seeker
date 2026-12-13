@@ -111,14 +111,15 @@ HeroUI primitives ad hoc.
 | Need | HeroUI Native | App wrapper (in `src/components/`) |
 |---|---|---|
 | Buttons | `Button` (`primary`, `secondary`, `ghost`, `danger`) | — |
-| Cards / blocks | `Card`, `Surface` | `TwoNumberCard` (paper vs exit) |
+| Cards / blocks | `Card`, `Surface` | `TwoNumberCard` (paper vs exit, with `ExitMeter`: one bar, green = what comes out, coloured end = what is left behind) |
+| Floating bars | — (`expo-blur`) | `GlassBar` (tab bar, sticky action bar) · `ScreenTitle`, `BackHeader`, `SectionLabel` (`screen-header.tsx`) |
 | Status | `Chip` | `GradeChip` |
 | Rows | `ListGroup` | `HoldingRow`, `SignalRow`, `SettingRow` |
 | Tabs in a screen | `Tabs` | chart range switch |
 | Inputs | `TextField`, `SearchField`, `Slider`, `Switch`, `ControlField`, `Select` | `PercentPicker` (25/50/100) |
 | Overlays | `BottomSheet`, `Dialog` | `ConfirmDialog` |
 | Feedback | `Toast` (`useToast`), `Alert`, `Skeleton`, `Spinner` | `EmptyState`, `ErrorState`, `OfflineBanner` |
-| Identity | `Avatar` | `TokenIcon` (image with letter fallback) |
+| Identity | — | `TokenIcon` (squircle image; letter fallback on a quiet per-token tint, `src/lib/token-tint.ts`) |
 | Money | `Typography` | `Money`, `Percent`, `TokenAmount`, `TimeAgo` |
 | Attribution | — | `CoinGeckoAttribution` |
 
@@ -144,7 +145,10 @@ Conventions:
 ## 6. Screens
 
 Navigation: three bottom tabs — **Portfolio**, **Alarms**, **Settings**. Token detail and Exit are pushed
-screens. The alarm screen is a full-screen modal route reachable from a notification.
+screens. The alarm screen is a full-screen modal route reachable from a notification. The tab bar is our own
+(`ShellUiTabBar`): frosted glass over the scrolling content, the active tab marked by a soft pill behind its icon.
+Tab screens have no header bar — a large title scrolls with the content; pushed screens have a slim title bar with
+a back button. Screens scroll under the tab bar, so their bottom padding comes from `useTabBarSpace()`.
 
 ### 6.1 Welcome
 Logo, one sentence ("See what your tokens are really worth if you sell now."), a static two-number
@@ -211,8 +215,21 @@ with its grade, updated time. No interactive controls. Text only — it must be 
 - Every data view implements four states: **loading** (skeleton), **empty**, **error** (what failed + retry),
   **offline/stale** (cached data + age). A screen is not done until all four exist.
 - Stale data: values older than 2 minutes show their age; older than 15 minutes are dimmed.
-- Motion: HeroUI defaults only; numbers do not count up; the single custom animation is the alarm pulse.
-  Honour Reduce Motion.
+- Motion (D-027; all of it in `src/lib/motion.ts`, transform and opacity only, on the UI thread):
+  - *Row → token screen:* the token icon and grade chip are shared elements (Reanimated shared element
+    transitions) and travel between the row and the token screen's title bar and card, 420 ms on a long-tailed
+    curve, while the screens cross-fade. Back plays it in reverse.
+  - *Sections rise in:* blocks of a screen fade up 14 dp, 360 ms, 45 ms apart (`enterUp(index)`); footers fade
+    (`enterFade`). A container a shared element lands in is never faded — the element would fade with it.
+  - *Exit meter:* the bar grows from the left once, 700 ms.
+  - *Screens:* tabs and token cross-fade; Exit, Sign in and developer screens slide from the right; the alarm
+    rises from the bottom. Numbers never count up. The one attention-seeking animation is the alarm pulse.
+  - Honour Reduce Motion (Reanimated skips the above; the pulse and meter check it themselves).
+- Glass (D-027): frosted glass only on bars that float over scrolling content — the tab bar and the token
+  screen's sticky action bar — and at most **one blur per screen**. Never on cards (nothing moves behind them on
+  a near-black page, and each blur costs frames on slow phones). The strip behind the status bar is solid.
+- Heavy screens draw in two steps: what is visible first, the rest ~240 ms later (`useDeferredMount`), so a
+  screen opens fast and the transition is not competing with layout work.
 - Haptics: light on primary actions, notification-warning on the alarm, success on a completed exit.
 - Toasts for transient results; dialogs only for destructive or irreversible confirmations.
 

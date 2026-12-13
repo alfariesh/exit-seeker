@@ -91,13 +91,15 @@ except through `features/<name>/index.ts`.
 | Storage | `react-native-mmkv` (template) for preferences and the query cache; `expo-secure-store` for the session token | MWA auth token is cached by wallet-ui in AsyncStorage |
 | Solana | `@solana/kit ^8.5` — **not** `@solana/web3.js` | Kit RPC calls need `.send()`; lamports are `bigint` |
 | Wallet | `@wallet-ui/react-native-kit ^4.4` → `useMobileWallet()` | plain Mobile Wallet Adapter (D-004) |
-| Seeker | `@solana-mobile/skr-genesis-token`, `@solana-mobile/skr-domain` (in template) | authoritative checks run on the backend |
+| Seeker | `@solana-mobile/skr-genesis-token`, `@solana-mobile/skr-domain` (in template) | authoritative checks run on the backend (5.2); the template's client-side hooks were removed in 1.3 because they called a public mainnet RPC from the app |
 | Crypto polyfill | `react-native-quick-crypto` via `polyfill.js`, imported first in `index.js` | never reorder |
 | Validation | `zod ^4` | parse every API response with the generated contract |
 | Network state | `expo-network` → React Query `onlineManager`; `AppState` → `focusManager` | offline queries pause and resume (D-023) |
 | Cache persistence | `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister` over MMKV | opt-in per query with `meta.persist` (D-023) |
 | Charts | `react-native-wagmi-charts ^3` | no native code; fallback `react-native-gifted-charts` (D-009) |
 | Icons | Hugeicons Pro *stroke-sharp*, built by `scripts/build-icons.mjs` from the owner's licensed copy into a git-ignored file; drawn with `react-native-svg` | D-026 — never commit the generated file |
+| Motion | `react-native-reanimated 4.8.1` + `react-native-worklets 0.14.1` (above the SDK 58 pin of 4.7.1 / 0.13.0, D-027) | shared element transitions; presets in `src/lib/motion.ts` |
+| Glass | `expo-blur ~58` (`BlurView` + `BlurTargetView`, `dimezisBlurViewSdk31Plus`) | tab bar and sticky action bar only (D-027) |
 | Squircles | SVG path from `src/lib/squircle-path.ts`, drawn with `react-native-svg` | token icons; D-026 |
 | Fonts | Inter from `@expo-google-fonts/inter`, embedded by the `expo-font` config plugin | family per weight, e.g. `Inter_600SemiBold` (D-024) |
 | Notifications | `expo-notifications ~58` + local module `exit-alarm` | §7 |
@@ -110,27 +112,42 @@ Install rule: native/Expo packages with `npx expo install <pkg>` (keeps SDK-comp
 ### 3.2 Screens and routes
 
 ```
-src/app/_layout.tsx               providers: GestureHandlerRootView > HeroUINativeProvider > QueryClient > MobileWalletProvider
-src/app/index.tsx                 redirect: welcome or (tabs)
-src/app/welcome.tsx               features/auth WelcomeScreen
-src/app/sign-in.tsx               features/auth SignInScreen
-src/app/(tabs)/_layout.tsx        Portfolio · Alarms · Settings
-src/app/(tabs)/index.tsx          features/portfolio PortfolioScreen
-src/app/(tabs)/alarms.tsx         features/alarms AlarmsScreen
-src/app/(tabs)/settings.tsx       features/settings SettingsScreen
-src/app/token/[mint].tsx          features/token TokenScreen
-src/app/exit/[mint].tsx           features/exit ExitScreen
-src/app/alarm/[eventId].tsx       features/alarms AlarmRingingScreen (full-screen modal)
+src/app/_layout.tsx               providers, then one Stack with two protected groups (see below)
+src/app/welcome.tsx               features/auth AuthFeatureWelcome            (no wallet shown)
+src/app/sign-in.tsx               features/auth AuthFeatureSignIn             (no wallet shown)
+src/app/(tabs)/_layout.tsx        Portfolio · Alarms · Settings — our own tab bar drawn over the navigator
+src/app/(tabs)/index.tsx          features/portfolio PortfolioFeatureScreen
+src/app/(tabs)/alarms.tsx         features/alarms AlarmsFeatureScreen
+src/app/(tabs)/settings.tsx       features/settings SettingsFeatureScreen
+src/app/token/[mint].tsx          features/token TokenFeatureScreen
+src/app/exit/[mint].tsx           features/exit ExitFeatureScreen
+src/app/alarm/[eventId].tsx       features/alarms AlarmsFeatureRinging (full-screen modal)
 src/app/dev/gallery.tsx           component gallery (dev builds only)
 src/app/dev/diagnostics.tsx       backend health and app version (dev builds only)
+src/app/dev/wallet-actions.tsx    the template's sign / send tools (dev builds only)
+src/app/dev/cluster.tsx           the template's cluster settings (dev builds only)
 ```
+
+There is no `src/app/index.tsx` redirect (D-027). The root Stack has two `Stack.Protected` groups keyed on the
+`viewMode` atom: with a wallet shown, `(tabs)`, `token`, `exit` and `alarm` exist; without one, `welcome` and
+`sign-in`. Each group needs `redirectTo` (`/welcome` and `/`): without it the router falls back to the first
+route by file name. Entering or leaving a wallet is therefore just `setViewMode(…)`.
+
+The tab bar lives in `(tabs)/_layout.tsx` as a sibling of the navigator (`tabBar={() => null}`), because the bar
+blurs the screens behind it and `expo-blur` needs them as a `BlurTargetView` it can read, not as its parent.
 
 Deep links use scheme `exit://` — `exit://token/<mint>`, `exit://exit/<mint>`, `exit://alarm/<eventId>`.
 
 ### 3.3 App modes
 
-A single atom `viewMode`: `{ kind: 'owner', address }` (signed in), `{ kind: 'watch', address }`,
-`{ kind: 'sample', address, label }`. Screens read the address from it; **Exit** and alarm creation require `owner`.
+A single atom `viewMode` (`src/lib/view-mode.ts`, kept in MMKV): `null` (nobody yet → Welcome),
+`{ kind: 'owner', address }` (signed in), `{ kind: 'watch', address }`, `{ kind: 'sample', address, label }`.
+Screens read the address from it; **Exit** and alarm creation require `owner`.
+
+Until the live endpoints exist (2.2, 2.4, 4.4) the data hooks (`use-portfolio`, `use-token`, `use-alarms`) return
+fixtures from `src/lib/fixtures/`, shaped like `DATA.md` §6, through the same four-state view
+(`src/lib/data-view.ts`) the live hooks will use. In development builds `src/lib/dev-data-state.ts`
+(Settings → Developer → "Data screens show") forces loading, empty, error or offline.
 
 ### 3.4 Data fetching rules
 

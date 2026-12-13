@@ -23,3 +23,69 @@ export type HealthResponse = z.infer<typeof healthResponseSchema>
 // Liquidity grade of a holding (DATA.md §3 "Grades"). `unpriced` is not a grade but shares the field.
 export const gradeSchema = z.enum(['liquid', 'thin', 'tight', 'trapped', 'no_exit', 'unpriced'])
 export type Grade = z.infer<typeof gradeSchema>
+
+// One token position in a wallet (DATA.md §6). Money fields are USD numbers rounded by the backend; the balance
+// stays a decimal string so no precision is lost. No alarm state here: the response is public and cached.
+export const holdingSchema = z.object({
+  mint: z.string(),
+  symbol: z.string(),
+  name: z.string(),
+  iconUrl: z.string().nullable(),
+  decimals: z.number().int(),
+  balance: z.string(),
+  priceUsd: z.number().nullable(),
+  paperValueUsd: z.number().nullable(),
+  exitValueUsd: z.number().nullable(),
+  gapPct: z.number().nullable(),
+  gapUsd: z.number().nullable(),
+  grade: gradeSchema,
+  change24hPct: z.number().nullable(),
+})
+export type Holding = z.infer<typeof holdingSchema>
+
+export const portfolioSchema = z.object({
+  address: z.string(),
+  paperTotalUsd: z.number(),
+  exitTotalUsd: z.number(),
+  gapPct: z.number().nullable(),
+  gapUsd: z.number().nullable(),
+  holdings: z.array(holdingSchema),
+  dustHiddenCount: z.number().int(),
+  updatedAt: z.string(),
+  source: z.enum(['live', 'cache']),
+})
+export type Portfolio = z.infer<typeof portfolioSchema>
+
+export const alarmLevelSchema = z.enum(['silent', 'push', 'alarm'])
+export type AlarmLevel = z.infer<typeof alarmLevelSchema>
+
+export const alarmRuleTypeSchema = z.enum(['liquidity_drop', 'exit_gap', 'price_drop'])
+export type AlarmRuleType = z.infer<typeof alarmRuleTypeSchema>
+
+export const alarmRuleSchema = z.object({
+  id: z.string(),
+  mint: z.string(),
+  symbol: z.string(),
+  type: alarmRuleTypeSchema,
+  thresholdPct: z.number(),
+  windowMin: z.union([z.literal(5), z.literal(15), z.literal(60)]),
+  level: alarmLevelSchema,
+  enabled: z.boolean(),
+  snoozedUntil: z.string().nullable(),
+})
+export type AlarmRule = z.infer<typeof alarmRuleSchema>
+
+export const alarmEventSchema = z.object({
+  id: z.string(),
+  ruleId: z.string(),
+  mint: z.string(),
+  symbol: z.string(),
+  headline: z.string(),
+  speech: z.string(),
+  paperValueUsd: z.number().nullable(),
+  exitValueUsd: z.number().nullable(),
+  level: alarmLevelSchema,
+  simulated: z.boolean(),
+  firedAt: z.string(),
+})
+export type AlarmEvent = z.infer<typeof alarmEventSchema>

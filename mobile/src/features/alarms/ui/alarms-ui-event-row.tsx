@@ -1,0 +1,40 @@
+import { router } from 'expo-router'
+import { Chip } from 'heroui-native/chip'
+import { useThemeColor } from 'heroui-native/hooks'
+import { Typography } from 'heroui-native/text'
+import { Pressable, View } from 'react-native'
+
+import { TimeAgo } from '@/components/time-ago'
+import { TokenIcon } from '@/components/token-icon'
+import type { AlarmEvent } from '@/lib/api/contract'
+import { alarmsCopy } from '../alarms-copy'
+
+/** One fired alarm in the history. Opens the token it was about. */
+export function AlarmsUiEventRow({ event }: { event: AlarmEvent }) {
+  const ripple = useThemeColor('surface-tertiary')
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      android_ripple={{ color: ripple }}
+      className="min-h-18 flex-row items-center gap-3 px-4 py-3"
+      onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: event.mint } })}
+    >
+      <TokenIcon iconUrl={null} symbol={event.symbol} />
+      <View className="flex-1 gap-1">
+        <View className="flex-row items-center gap-2">
+          <Typography numberOfLines={1} weight="semibold">
+            {event.symbol}
+          </Typography>
+          {event.simulated ? (
+            <Chip className="rounded-full" color="default" size="sm" variant="soft">
+              <Chip.Label>{alarmsCopy.simulated}</Chip.Label>
+            </Chip>
+          ) : null}
+        </View>
+        <Typography type="body-sm">{event.headline}</Typography>
+      </View>
+      <TimeAgo color="muted" type="body-xs" value={event.firedAt} />
+    </Pressable>
+  )
+}

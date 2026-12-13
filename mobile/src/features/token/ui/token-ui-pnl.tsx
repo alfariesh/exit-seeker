@@ -1,0 +1,50 @@
+import { Separator } from 'heroui-native/separator'
+import { Typography } from 'heroui-native/text'
+import type { ReactNode } from 'react'
+import { View } from 'react-native'
+
+import { Money } from '@/components/money'
+import { Percent } from '@/components/percent'
+import type { TokenPnl } from '@/lib/fixtures/tokens'
+import { tokenCopy } from '../token-copy'
+
+/** What the wallet paid and where it stands, as the backend reports it. */
+export function TokenUiPnl({ pnl }: { pnl: TokenPnl | null }) {
+  if (!pnl) {
+    return (
+      <View className="rounded-3xl bg-surface p-4">
+        <Typography color="muted" type="body-sm">
+          {tokenCopy.pnlEmpty}
+        </Typography>
+      </View>
+    )
+  }
+
+  return (
+    <View className="rounded-3xl bg-surface px-4 py-1">
+      <Line label={tokenCopy.pnlCostBasis}>
+        <Money type="body-sm" value={pnl.costBasisUsd} weight="semibold" />
+      </Line>
+      <Separator variant="thin" />
+      <Line label={tokenCopy.pnlUnrealized}>
+        <Percent color="muted" kind="change" type="body-xs" value={pnl.unrealizedPct} />
+        <Money type="body-sm" value={pnl.unrealizedUsd} weight="semibold" />
+      </Line>
+      <Separator variant="thin" />
+      <Line label={tokenCopy.pnlRealized}>
+        <Money type="body-sm" value={pnl.realizedUsd} weight="semibold" />
+      </Line>
+    </View>
+  )
+}
+
+function Line({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <View className="min-h-12 flex-row items-center justify-between gap-3">
+      <Typography color="muted" type="body-sm">
+        {label}
+      </Typography>
+      <View className="flex-row items-baseline gap-2">{children}</View>
+    </View>
+  )
+}

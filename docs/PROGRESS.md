@@ -5,13 +5,13 @@
 
 ## Current state
 
-- **Next phase:** 1.3 — Navigation shell with mock screens
+- **Next phase:** 2.1 — Portfolio API
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 1.1 native modules (TrueSheet, Inter), installed 2026-12-13
+- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 1.3 native modules (expo-blur, Reanimated 4.8.1), installed 2026-12-13
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
@@ -30,7 +30,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 0.5 | App talks to the backend | ✅ | 2026-12-13 | D-023; Diagnostics "Backend: OK", offline and error states on the Redmi (`docs/evidence/phase-0.5-*.png`) |
 | 1.1 | Theme and base setup | ✅ | 2026-12-13 | D-024; dark tokens, Inter, TrueSheet; `docs/evidence/phase-1.1-*.png` |
 | 1.2 | Shared components and gallery | ✅ | 2026-12-13 | D-025, D-026 (owner's design corrections); 16 components, `dev/gallery`; `docs/evidence/phase-1.2-*.png` |
-| 1.3 | Navigation shell with mock screens | ⬜ | | |
+| 1.3 | Navigation shell with mock screens | ✅ | 2026-12-13 | D-027; all routes on fixtures, four states for Portfolio and Token, shared-element transition, glass tab bar; `docs/evidence/phase-1.3-*.png` |
 | 2.1 | Portfolio API | ⬜ | | |
 | 2.2 | Portfolio screen, live | ⬜ | | |
 | 2.3 | Token detail API | ⬜ | | |
@@ -77,6 +77,24 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (1.3) expo-router 58 `Stack.Protected` needs `redirectTo`; without it a failed guard lands on the first route
+  by file name (here `dev/cluster`), not on the other group (D-027).
+- (1.3) Reanimated CSS-style animations reject the string `'cubic-bezier(…)'` ("Invalid predefined timing
+  function"); use the `cubicBezier()` helper from `react-native-reanimated`.
+- (1.3) A shared element takes on the opacity of the ancestors of where it lands: never put an entering fade on
+  a container that holds a `sharedTransitionTag`.
+- (1.3) react-native-screens 4.30 on Android ignores `animationDuration`; `fade` is a fixed 150 ms cross-fade.
+- (1.3) Redmi 10C is Android 13 (SDK 33), 720 × 1650, 60 Hz: `expo-blur` blurs for real there. Each blur costs
+  about 4–6 ms a frame while scrolling (numbers in D-027) — one blur per screen.
+- (1.3) Row → token on the Redmi debug build is nearly a cut; token → back is smooth. Re-check on a release
+  build and on the S23+ (D-027, open item).
+- (1.3) HeroUI Native 1.1.2 `Slider` reports through `onChange`, not `onValueChange`.
+- (1.3) `adb shell input tap` starts 0.5–1 s late; time transitions from logs or from the ripple frame in a
+  recording, not from when the command was sent.
+- (1.3) To test with a production-mode JS bundle on the debug build: `npx expo start --dev-client --no-dev
+  --minify` on a free port, `adb reverse`, then open
+  `exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A<port>`.
 
 Record here anything a later session must know and that is not obvious from the code
 (a wallet quirk, a device setting, a library workaround). One line each, with the phase number.
@@ -170,13 +188,36 @@ Record here anything a later session must know and that is not obvious from the 
 
 ## Ideas parked for later (not in any phase)
 
-- Portfolio header (1.3/2.2): the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
+- Settings switches (hide dust, alarm sound, speak the alarm) are saved but nothing reads them yet: hide dust is
+  wired in 2.2, sound and voice in 4.5. Each says so on screen.
+- Sign in (1.3) enters owner mode without a signature and says so; the real SIWS flow is 3.1 / 3.2.
+- Token-detail fixture types (`mobile/src/lib/fixtures/tokens.ts`) move into `api/src/contract.ts` in 2.3.
+- `@solana-mobile/skr-genesis-token` and `@solana-mobile/skr-domain` are still installed but unused after the
+  template hooks were removed (D-027); 5.2 decides whether the app needs them at all.
+
+- Portfolio header (2.2): the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
   zero gap.
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
-- The template's Settings footer reads `mobile/package.json` ("Exit v0.0.0"); use `src/lib/app-info.ts` (0.1.0) when Settings is rebuilt (5.3).
 
 ## Session log
+
+### 2026-12-13 — Phase 1.3 done
+- Routes from ARCHITECTURE §3.2: Welcome, Sign in, three tabs (Portfolio, Alarms, Settings), Token, Exit, the
+  full-screen alarm, and the developer area (gallery, diagnostics, wallet tools, cluster). Guards on `viewMode`
+  move between "no wallet" and "wallet shown" (D-027); the template's own routes and screens are removed.
+- Screens are built from the shared components on fixtures shaped like `DATA.md` §6 (`src/lib/fixtures/`), every
+  one labelled as example data. Settings → Developer → "Data screens show" forces loading / empty / error /
+  offline for Portfolio and Token; "Open the example token" reaches the Token screen in each state.
+- Design (the owner made Claude the designer): glass tab bar, large titles, exit meter in the two-number card,
+  per-token tints, shared-element transition from a row to its token screen, staggered section entrances.
+- Checked on the Redmi: Welcome → sample → Portfolio → Token → back; tabs; four states on both data screens;
+  watch an address (bad address refused); connect with the Fake Wallet → Sign in → owner mode (alarm editor,
+  Exit shell, armed and history lists); test alarm screen; leave / sign out; attribution on Welcome, Portfolio,
+  Token, Exit, Alarms, the alarm screen and Settings. 22 screenshots `docs/evidence/phase-1.3-*.png`.
+- Checks: `npm run check` green in `mobile/` (142 tests) and `api/` (4 tests); `check-secrets.sh` clean.
+- Honest notes: the open transition is nearly a cut on the Redmi debug build (back is smooth); one blur costs
+  about 6 ms a frame there. Both are written up in D-027 for a re-check on the S23+ / a release build.
 
 ### 2026-12-13 — Phase 1.2 design corrections (owner review, D-026)
 - Icons: every Ionicons use and HeroUI's built-in list/alert icons replaced by Hugeicons Pro stroke-sharp through

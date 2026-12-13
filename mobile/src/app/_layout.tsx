@@ -1,59 +1,45 @@
 import '../global.css'
 
-import { Icon } from '@/components/icon/icon'
-import { Tabs } from 'expo-router/js-tabs'
+import { Stack } from 'expo-router/stack'
+
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { useViewMode } from '@/lib/view-mode'
 
 export default function Layout() {
   return (
     <AppProviders>
-      <AppTabs />
+      <RootStack />
     </AppProviders>
   )
 }
 
-function AppTabs() {
-  const { backgroundColor, borderColor, mutedColor, tintColor } = useTheme()
+// Which screens exist depends on whether a wallet is being shown (ARCHITECTURE.md §3.2–3.3): without one only
+// Welcome and Sign in can open, with one everything else can. The router moves to the first allowed screen when
+// the mode changes, so entering and leaving a wallet needs no navigation code. `redirectTo` names that screen:
+// without it the router falls back to the first route by file name, which is the developer area.
+function RootStack() {
+  const mode = useViewMode()
+  const { backgroundColor } = useTheme()
+  const hasWallet = mode !== null
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
-        tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
-        tabBarStyle: {
-          backgroundColor,
-          borderTopColor: borderColor,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="(wallet)"
-        options={{
-          tabBarIcon: ({ color, size }) => <Icon color={color as string} name="wallet" size={size} />,
-          title: 'Wallet',
-        }}
-      />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          tabBarIcon: ({ color, size }) => <Icon color={color as string} name="tools" size={size} />,
-          title: 'Tools',
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          tabBarIcon: ({ color, size }) => <Icon color={color as string} name="settings" size={size} />,
-          title: 'Settings',
-        }}
-      />
-      {/* Dev-only screens: reachable from Settings and by deep link, without a tab button. Not `href: null`:
-          in Expo Router 58 that marks the tab hidden, and hidden tabs redirect away instead of opening. */}
-      <Tabs.Screen name="dev" options={{ tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }} />
-    </Tabs>
+    <Stack screenOptions={{ animation: 'fade', contentStyle: { backgroundColor }, headerShown: false }}>
+      <Stack.Protected guard={hasWallet} redirectTo="/welcome">
+        <Stack.Screen name="(tabs)" />
+        {/* Fades in while the token icon and grade chip travel from the row (lib/motion.ts). */}
+        <Stack.Screen name="token/[mint]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="exit/[mint]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen
+          name="alarm/[eventId]"
+          options={{ animation: 'slide_from_bottom', presentation: 'fullScreenModal' }}
+        />
+      </Stack.Protected>
+      <Stack.Protected guard={!hasWallet} redirectTo="/">
+        <Stack.Screen name="welcome" />
+        <Stack.Screen name="sign-in" options={{ animation: 'slide_from_right' }} />
+      </Stack.Protected>
+      <Stack.Screen name="dev" options={{ animation: 'slide_from_right' }} />
+    </Stack>
   )
 }

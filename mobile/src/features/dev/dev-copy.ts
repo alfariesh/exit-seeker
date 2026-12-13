@@ -31,6 +31,8 @@ export const devCopy = {
   entryTitle: 'Diagnostics',
   entryDescription: 'Backend health and app version. Development builds only.',
   galleryTitle: 'Gallery',
+  walletToolsTitle: 'Wallet tools',
+  clusterTitle: 'Cluster',
   galleryEntryDescription: 'Every shared component with mock values. Development builds only.',
   galleryNote: 'Mock values. Nothing on this screen is live data.',
   sectionNumbers: 'Numbers',
