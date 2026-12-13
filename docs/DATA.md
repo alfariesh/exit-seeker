@@ -218,6 +218,7 @@ type Holding = {
   paperValueUsd: number | null
   exitValueUsd: number | null
   gapPct: number | null      // 0..100
+  gapUsd: number | null      // paperValueUsd − exitValueUsd, computed here so the app never subtracts money (D-025)
   grade: Grade
   change24hPct: number | null
 }                            // no alarm state here: this response is public and cached per wallet.
@@ -227,6 +228,7 @@ type Portfolio = {
   address: string
   paperTotalUsd: number; exitTotalUsd: number
   gapPct: number | null      // null when paperTotalUsd is 0 (empty wallet)
+  gapUsd: number | null      // paperTotalUsd − exitTotalUsd; null when gapPct is null (D-025)
   holdings: Holding[]
   dustHiddenCount: number
   updatedAt: string          // ISO

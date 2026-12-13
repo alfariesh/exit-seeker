@@ -1,4 +1,5 @@
 import type { ApiErrorKind } from '@/lib/api/api-error'
+import type { Grade } from '@/lib/api/contract'
 
 // Shared user-facing strings (DESIGN.md §8). Feature-specific strings live in the feature's *-copy.ts.
 export const apiErrorCopy: Record<ApiErrorKind | 'unknown', string> = {
@@ -13,4 +14,55 @@ export const apiErrorCopy: Record<ApiErrorKind | 'unknown', string> = {
 export const commonCopy = {
   retry: 'Try again',
   offlineTitle: 'You are offline',
+}
+
+// Grade labels (DESIGN.md §2 "Grade colours"). Every chip carries its label: colour is never the only signal.
+export const gradeCopy: Record<Grade, string> = {
+  liquid: 'Liquid',
+  thin: 'Thin',
+  tight: 'Tight',
+  trapped: 'Trapped',
+  no_exit: 'No exit',
+  unpriced: 'Unpriced',
+}
+
+export const valueCopy = {
+  exitValue: 'Exit value',
+  paperValue: 'Paper value',
+  estimated: 'Estimated from pool liquidity',
+  leaveBehind: (usd: string, percent: string) => `You would leave ${usd} (${percent}) behind`,
+  leaveBehindPercent: (percent: string) => `You would leave ${percent} behind`,
+  noExit: 'No pool can buy this token right now.',
+  unpriced: 'No price is available for this token.',
+  a11yTwoNumbers: (exit: string, paper: string, gap: string) =>
+    `Exit value about ${exit}. Paper value ${paper}. ${gap}`,
+}
+
+export const holdingCopy = {
+  alarmArmed: 'Alarm armed',
+  a11yRow: (symbol: string, exit: string, paper: string, grade: string) =>
+    `${symbol}, exit value ${exit}, paper value ${paper}, ${grade}`,
+  a11yArmed: 'alarm armed',
+}
+
+export const percentPickerCopy = {
+  label: 'Amount to sell',
+  option: (percent: number) => `${percent} %`,
+  a11yOption: (percent: number) => `Sell ${percent} percent`,
+}
+
+export const dialogCopy = {
+  cancel: 'Cancel',
+}
+
+export const stateCopy = {
+  errorTitle: 'Could not load this',
+  offlineWithAge: (age: string) => `Showing data from ${age}. It updates when you are back online.`,
+  offlineNoData: 'Values update when you are back online.',
+}
+
+export const attributionCopy = {
+  label: 'Data by Coingecko API',
+  url: 'https://www.coingecko.com/en/api/?utm_source=exit&utm_medium=referral',
+  a11yHint: 'Opens the CoinGecko API website',
 }

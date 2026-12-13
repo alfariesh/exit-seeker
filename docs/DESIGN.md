@@ -36,6 +36,7 @@ repeats the same values so a wrong first frame is still dark. Do not hard-code c
       --success: oklch(0.80 0.19 152);
       --warning: oklch(0.82 0.16 78);              /* Tight */
       --danger: oklch(0.66 0.22 25);               /* Trapped, No exit, alarms */
+      --danger-foreground: var(--eclipse);         /* dark text on solid danger: 5.1:1 (white was 3.4:1, D-025) */
       --info: oklch(0.76 0.10 235);                /* Thin */
       --radius: 0.875rem;
     }
@@ -89,6 +90,9 @@ Colour is never the only signal: every chip has its label, and gaps always carry
 | Token amounts | compact above 10,000 | `57.8M WIF` |
 | Time | relative under 24 h, else date | `2 min ago` |
 | Unknown / null | an en dash, never `0`, `NaN` or `null` | `–` |
+
+Details decided in Phase 1.2 (D-025): subscript notation from four leading zeros; `−` (U+2212) for negatives;
+a no-break space before `%`; compact units K/M/B/T; `just now` under a minute.
 
 ## 4. Layout
 

@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 1.2 — Shared components and gallery
+- **Next phase:** 1.3 — Navigation shell with mock screens
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -29,7 +29,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 0.4 | Backend skeleton, deployed | ✅ | 2026-12-13 | D-022; health live, 9 tables remote, secrets set by the owner |
 | 0.5 | App talks to the backend | ✅ | 2026-12-13 | D-023; Diagnostics "Backend: OK", offline and error states on the Redmi (`docs/evidence/phase-0.5-*.png`) |
 | 1.1 | Theme and base setup | ✅ | 2026-12-13 | D-024; dark tokens, Inter, TrueSheet; `docs/evidence/phase-1.1-*.png` |
-| 1.2 | Shared components and gallery | ⬜ | | |
+| 1.2 | Shared components and gallery | ✅ | 2026-12-13 | D-025; 16 components, `dev/gallery`; `docs/evidence/phase-1.2-*.png` |
 | 1.3 | Navigation shell with mock screens | ⬜ | | |
 | 2.1 | Portfolio API | ⬜ | | |
 | 2.2 | Portfolio screen, live | ⬜ | | |
@@ -148,15 +148,42 @@ Record here anything a later session must know and that is not obvious from the 
 - (1.1) `expo run:android` does **not** re-run prebuild when `mobile/android` exists: after changing a config
   plugin in `app.json` (fonts here), run `npx expo prebuild -p android --no-install` first, or the change is
   missing from the APK.
+- (1.2) `adb shell input swipe` does nothing on the Redmi now (no error), while argent's `gesture-swipe` and taps
+  work. Scroll with argent; `adb exec-out screencap` still works for full-resolution screenshots.
+- (1.2) A Metro left on port 8081 by an earlier session was started without `--clear`, so new Uniwind classes may
+  be missing there (see the 1.1 fact). 1.2 was checked on a clean Metro on port 8082:
+  `npx expo start --dev-client --clear --port 8082`, `adb -s ee0761e9 reverse tcp:8082 tcp:8082`, then open
+  `exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082`. Reload JS with argent's
+  `debugger-reload-metro` (port 8082). Start a fresh `npm run dev` for 1.3.
+- (1.2) The gallery opens with `adb -s ee0761e9 shell am start -a android.intent.action.VIEW -d exit://dev/gallery com.exitapp.mobile`
+  (or Settings → Gallery in dev builds).
+- (1.2) HeroUI `Avatar.Fallback` fades in; after a JS reload the fade sometimes stayed invisible. `TokenIcon`
+  turns that animation off (D-025).
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
 ## Ideas parked for later (not in any phase)
 
+- Portfolio header (1.3/2.2): the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
+  zero gap.
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 - The template's Settings footer reads `mobile/package.json` ("Exit v0.0.0"); use `src/lib/app-info.ts` (0.1.0) when Settings is rebuilt (5.3).
 
 ## Session log
+
+### 2026-12-13 — Phase 1.2 done
+- `src/lib/format.ts`: USD (four ranges incl. subscript zeros), percent, change, gap, token amounts, time ago,
+  en dash for unknowns — 90 format tests, one block per row of the `DESIGN.md` §3 table (107 tests in `mobile/`).
+- `src/components/`: `Money`, `Percent`, `TokenAmount`, `TimeAgo`, `TokenIcon`, `GradeChip`, `TwoNumberCard`,
+  `HoldingRow` (+ `HoldingRowSkeleton`), `SignalRow`, `SettingRow`, `PercentPicker`, `ConfirmDialog`,
+  `EmptyState`, `ErrorState`, `OfflineBanner`, `CoinGeckoAttribution`. Strings in `src/lib/copy.ts`.
+  `gradeSchema` added to the API contract.
+- `src/app/dev/gallery.tsx` (dev only, Settings → Gallery) shows every component with mock values.
+- On the Redmi: all six grades, every component and state seen; switch, percent picker, dialog open/cancel and the
+  attribution link (opens Chrome) tried. Ten screenshots `docs/evidence/phase-1.2-gallery-*.png`.
+- Contrast measured from the tokens: one failure (white on red, 3.4:1) fixed by making `--danger-foreground`
+  dark (5.1:1) in `global.css` (D-025). DESIGN.md §2/§3 and DATA.md §6 (`gapUsd`) updated.
+- Not checked: TalkBack itself (labels were read from the accessibility tree instead).
 
 ### 2026-12-13 — Phase 1.1 done
 - On the Redmi: Wallet, Activity, Tools, Wallet actions, Settings, Cluster and Diagnostics all render dark with the

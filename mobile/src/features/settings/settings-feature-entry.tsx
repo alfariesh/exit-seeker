@@ -46,6 +46,21 @@ export function SettingsFeatureEntry() {
             </PressableFeedback>
           </Link>
         ) : null}
+        {__DEV__ ? (
+          <Link asChild href="/dev/gallery">
+            <PressableFeedback accessibilityRole="button">
+              <Card className="gap-2 overflow-hidden p-5">
+                <PressableFeedback.Ripple animation={{ backgroundColor: { value: tintColor } }} />
+                <View className="flex-row items-center gap-2">
+                  <Ionicons color={tintColor} name="color-palette-outline" size={22} />
+                  <Card.Title className="flex-1 text-xl font-bold">{devCopy.galleryTitle}</Card.Title>
+                  <Ionicons color={tintColor} name="chevron-forward" size={18} />
+                </View>
+                <Card.Description className="leading-relaxed">{devCopy.galleryEntryDescription}</Card.Description>
+              </Card>
+            </PressableFeedback>
+          </Link>
+        ) : null}
       </View>
       <Text className="w-full py-3 text-center text-muted">{`${appName} v${appVersion}`}</Text>
     </ShellUiPage>

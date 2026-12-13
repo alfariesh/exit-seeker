@@ -23,6 +23,20 @@ export default function DevLayout() {
           title: devCopy.title,
         }}
       />
+      <Stack.Screen
+        name="gallery"
+        options={{
+          headerTitle: () => (
+            <ShellUiHeaderTitle
+              foregroundColor={foregroundColor}
+              icon="color-palette-outline"
+              tintColor={tintColor}
+              title={devCopy.galleryTitle}
+            />
+          ),
+          title: devCopy.galleryTitle,
+        }}
+      />
     </Stack>
   )
 }

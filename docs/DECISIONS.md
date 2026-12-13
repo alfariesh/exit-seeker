@@ -321,3 +321,37 @@
   the old `isOpen`/`Trigger`/`Portal` API no longer exists. A test sheet lives in Diagnostics → Theme.
 - **First frame:** `app.json` `backgroundColor`, `android.backgroundColor` and the splash background are
   `#080a0d`, the sRGB value of `--background`. `app.json` is config, not `src/`; brand assets come in 6.2.
+
+## D-025 — Shared components, formatting rules and the contrast check (Phase 1.2)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Formatting details `DESIGN.md` §3 left open** (all in `src/lib/format.ts`, tested row by row):
+  subscript-zero notation starts at **four** zeros after the decimal point (`0.00004213` → `$0.0₄4213`,
+  `0.0004213` stays plain); USD below 1 keeps at least two decimals (`$0.50`); negative values use the
+  typographic minus `−` (U+2212); `%` and the "gap" label are joined by a no-break space so they never wrap
+  away from the number; changes that round to `0.0` carry no sign; token amounts below 10,000 show at most two
+  decimals, compact units are K, M, B, T with one decimal (`12K`, `57.8M`); times read `just now`, `N min ago`,
+  `N h ago`, then `12 Dec 2026` (a time slightly in the future reads `just now`). Grouping is done by hand, not
+  with `Intl`, so Hermes and the Node tests give the same output.
+- **Gap in dollars comes from the backend.** `DESIGN.md` §6.3 shows "You would leave $1,150 (27.6 %) behind",
+  but the app does no arithmetic on money (CLAUDE.md rule 4) and `DATA.md` §6 had no dollar gap. `gapUsd` is
+  added to `Holding` and `Portfolio` in `DATA.md` §6 (the zod contract gets it in 2.1). `TwoNumberCard` takes
+  `gapUsd`; without it the line reads "You would leave 27.6 % behind".
+- **`Grade` lives in the contract.** `gradeSchema` was added to `api/src/contract.ts` now (synced to the app) so
+  `GradeChip` and the gallery use the backend's own type; the rest of the portfolio shapes come in 2.1.
+- **Contrast, measured from the tokens** (oklch → sRGB with the Oklab matrices, WCAG 2 ratio, soft fills alpha-blended over the page; computed with a
+  throw-away Python script, values recorded here):
+  foreground on background 18.2, on surface 16.8; muted 6.9 / 6.4; soft chip labels on their chips 5.9–10.3;
+  Thin label (`--info`) 7.1 and Unpriced (`--muted`) 5.2 on the default chip; secondary button label 9.5;
+  warning alert title 10.3. One failure: white (`--snow`) on `--danger` was **3.4:1** (No exit chip, danger
+  button). Darkening `--danger` until white passes (L ≈ 0.58) pushes red text and icons on the dark background
+  below 4.5:1, so `--danger-foreground` became `var(--eclipse)` (dark text) instead: **5.1:1**. Changed in
+  `global.css` only, both variants, as `DESIGN.md` §2 asks. The soft chips' *fills* are 1.1–1.4:1 against the
+  page; the chip is identified by its label (≥ 4.5:1), which is how the "chips ≥ 3:1" rule is read.
+- **Token icon letters appear without a fade.** On the Redmi, `Avatar.Fallback`'s entering animation sometimes
+  stayed at opacity 0 after a JS reload (the letters were in the tree but invisible). `TokenIcon` passes
+  `animation="disabled"` to the fallback; the image itself keeps HeroUI's default.
+- **The attribution link is the one CoinGecko URL in `mobile/`.** `ARCHITECTURE.md` §3 forbids CoinGecko URLs in
+  the app; that rule is about API hosts. `DESIGN.md` §9 requires a link to the CoinGecko API web page, opened in
+  the browser with `Linking`, never fetched. It lives in `attributionCopy.url` (`src/lib/copy.ts`).
+- **Icons are hidden from screen readers** in the shared components (Ionicons renders a glyph character, which
+  TalkBack read as an empty item and which put a stray comma at the start of row labels).

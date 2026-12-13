@@ -19,3 +19,7 @@ export const healthResponseSchema = z.object({
   creditsRemaining: z.number().optional(),
 })
 export type HealthResponse = z.infer<typeof healthResponseSchema>
+
+// Liquidity grade of a holding (DATA.md §3 "Grades"). `unpriced` is not a grade but shares the field.
+export const gradeSchema = z.enum(['liquid', 'thin', 'tight', 'trapped', 'no_exit', 'unpriced'])
+export type Grade = z.infer<typeof gradeSchema>

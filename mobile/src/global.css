@@ -9,7 +9,8 @@
  * first frame is still dark. Change a colour in both blocks, and only here.
  *
  * The first group in each block is Exit's tokens. The second group is HeroUI's own dark defaults for tokens
- * DESIGN.md does not set, copied so the light variant matches the dark one.
+ * DESIGN.md does not set, copied so the light variant matches the dark one — except `--danger-foreground`, dark
+ * instead of white: white on `--danger` measured 3.4:1, dark text 5.1:1 (Phase 1.2 contrast check, D-025).
  */
 @layer theme {
   :root {
@@ -45,7 +46,7 @@
       --field-border: transparent;
       --success-foreground: var(--eclipse);
       --warning-foreground: var(--eclipse);
-      --danger-foreground: var(--snow);
+      --danger-foreground: var(--eclipse);
       --segment: oklch(0.3964 0.01 285.93);
       --segment-foreground: var(--foreground);
       --focus: var(--accent);
@@ -87,7 +88,7 @@
       --field-border: transparent;
       --success-foreground: var(--eclipse);
       --warning-foreground: var(--eclipse);
-      --danger-foreground: var(--snow);
+      --danger-foreground: var(--eclipse);
       --segment: oklch(0.3964 0.01 285.93);
       --segment-foreground: var(--foreground);
       --focus: var(--accent);
