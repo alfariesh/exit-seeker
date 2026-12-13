@@ -31,7 +31,7 @@ function profileStatement(db: D1Database, address: string) {
 }
 
 function slotsStatement(db: D1Database, address: string) {
-  return db.prepare('SELECT COUNT(*) AS used FROM alarm_rules WHERE wallet_address = ?1').bind(address)
+  return db.prepare('SELECT COUNT(DISTINCT mint) AS used FROM alarm_rules WHERE wallet_address = ?1').bind(address)
 }
 
 function toMe(row: ProfileRow | undefined, slots: { used: number } | undefined): Me | null {

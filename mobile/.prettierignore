@@ -13,3 +13,5 @@ src/uniwind-types.d.ts
 src/components/icon/icon-data.generated.ts
 # Gradle output of local native modules
 /modules/*/android/build
+# Downloaded from Firebase as is, git-ignored (Phase 4.1)
+google-services.json

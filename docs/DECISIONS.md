@@ -876,3 +876,40 @@
   fallback copy goes too: right after a sale an error is more honest than the sold token. Another isolate may
   still answer from its own memory for up to 60 s (accepted). CoinGecko itself showed the sale within a minute.
 - **Evidence:** `docs/evidence/phase-3.5-*.png`.
+
+## D-041 — Firebase project, alarm rules API and FCM sending (Phase 4.1)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Firebase.** Project `exit-alarm-6d866` (Spark, free), created by Claude in the owner's Chrome at the owner's
+  request; Gemini in Firebase and Google Analytics turned off (no analytics, rule 8). Android app
+  `com.exitapp.mobile` ("Exit"); `mobile/google-services.json` is git-ignored, its shape is in
+  `mobile/google-services.example.json`. FCM HTTP v1 is enabled (legacy API disabled). The Admin SDK service
+  account's key file was downloaded and moved, unopened, to `~/keys/exit-firebase-sa.json` (mode 600); the owner
+  pipes `client_email` and `private_key` into `FCM_CLIENT_EMAIL` / `FCM_PRIVATE_KEY`. `FCM_PROJECT_ID` is a
+  `vars` entry. Both secrets are now in `secrets.required`, so a deploy without them fails.
+- **A slot is a token.** PRODUCT.md §6.5 says "3 tokens"; `GET /me` counted rules. Now both `/me` and
+  `GET /alarms` count distinct tokens with any rule (on or off). A second rule type for a watched token takes no
+  slot.
+- **Watcher capacity.** `MAX_WATCHED_POOLS` 150 at 2 pools a token = 75 armed tokens across all wallets. A new
+  enabled rule for a token nobody has armed is refused past that (503 `watch_capacity_reached`); a disabled rule
+  may wait, and turning it on passes the same check. Both checks (slot and capacity) are inside the `INSERT … SELECT
+  … WHERE` / `UPDATE … WHERE` itself, so two requests at once cannot both take the last place; the route reads the
+  same numbers first only to explain a refusal.
+- **Position snapshot.** Written on create and edit, and refreshed on every portfolio load (`loadPortfolio`, so the
+  public route and the sample warm-up too) for the tokens in that list. A token the wallet does not hold can be
+  armed: snapshot `"0"`, symbol from E3. When the portfolio cannot be read the rule is stored with `null`, and an
+  edit keeps the old value. A token CoinGecko does not know cannot be armed (404 `token_not_found`).
+- **Devices.** `POST /devices` upserts by FCM token (a token registered by another wallet moves to this one);
+  at most 5 devices a wallet, the least recently seen is dropped.
+- **FCM sending.** OAuth assertion signed with WebCrypto (RS256, PKCS #8 key, escaped `\n` accepted), access token
+  kept per isolate until 5 minutes before it expires. Messages are `message.android` (AndroidConfig v1) with
+  `priority: HIGH`, `ttl: 120s` and data only. **Not AndroidConfigV2:** Firebase's docs now recommend it for
+  user-visible notifications, but it is a preview that needs an EAP `firebase-messaging` build, and v2 notifications
+  are posted by Google Play services, not by expo-notifications' service — re-check in 4.2 if delivery is late.
+  A token is removed on 404 / `UNREGISTERED`, `SENDER_ID_MISMATCH`, or a 400 whose bad field is `message.token`;
+  any other 400 is treated as our payload's fault and keeps the device. One retry on 401 (new token) and on
+  429/5xx (Retry-After up to 5 s).
+- **Test push.** `POST /alarms/test` sends at alarm level (`exit_alarm_v1`, category `exit_alarm`) with
+  `body.type = "test"`, naming the wallet's oldest armed token when there is one so "Exit now" has a target in 4.2.
+  It is not stored in history. Errors: 409 `no_devices`, 503 `push_unavailable` (secrets missing or refused),
+  502 `push_failed`, 429 after one a minute. The push `body` shape is now `pushBodySchema` in the contract.
+- **Left for 4.3:** `GET /alarms/history` and `POST /alarms/:id/snooze` (they belong with the poller's events).

@@ -113,3 +113,38 @@ export const ANDROID_PACKAGE = 'com.exitapp.mobile'
 export const ANDROID_CERT_FINGERPRINTS = [
   'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C',
 ]
+
+/** Alarm rules (DATA.md §5, D-018): each armed token is watched through at most this many pools. */
+export const POOLS_PER_ARMED_TOKEN = 2
+export const MAX_WATCHED_POOLS = 150
+/** Threshold range a rule accepts, in percent (PRODUCT.md §6.5). */
+export const ALARM_THRESHOLD_MIN_PCT = 1
+export const ALARM_THRESHOLD_MAX_PCT = 99
+/** Best-effort per-wallet limit for rule and device changes. */
+export const ALARM_WRITES_PER_MINUTE = 30
+/** DATA.md §6: one test push a minute per wallet. */
+export const ALARM_TESTS_PER_MINUTE = 1
+
+/** Push devices per wallet; registering one more drops the one seen least recently. */
+export const MAX_DEVICES_PER_WALLET = 5
+
+/** FCM HTTP v1 (ARCHITECTURE.md §7). The project id is not secret and lives in wrangler.jsonc `vars`. */
+export const FCM_SEND_URL = (projectId: string) =>
+  `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/messages:send`
+export const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
+export const FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging'
+/** Google accepts assertions valid for at most an hour; the access token it returns also lives an hour. */
+export const FCM_ASSERTION_TTL_SECONDS = 3600
+/** An access token is renewed this long before Google says it expires. */
+export const FCM_TOKEN_RENEW_MARGIN_SECONDS = 300
+/** DATA.md §7: an alarm older than two minutes is no longer worth waking someone for. */
+export const FCM_MESSAGE_TTL = '120s'
+export const FCM_TIMEOUT_MS = 10_000
+/** One retry for 429/5xx, after FCM's Retry-After when it is short, else this. */
+export const FCM_RETRY_DELAY_MS = 1_000
+export const FCM_MAX_RETRY_AFTER_MS = 5_000
+
+/** Notification channels and category the app creates (ARCHITECTURE.md §7). */
+export const PUSH_CHANNEL_ALARM = 'exit_alarm_v1'
+export const PUSH_CHANNEL_PUSH = 'exit_push_v1'
+export const PUSH_CATEGORY_ALARM = 'exit_alarm'

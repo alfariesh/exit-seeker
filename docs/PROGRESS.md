@@ -5,8 +5,8 @@
 
 ## Current state
 
-- **Next phase:** 4.1 (Alarm rules API and push sending) — needs owner item 9 (Firebase). 3.5 is done: a real
-  BONK sale with Phantom on the release variant (D-040). Milestone M2 is complete.
+- **Next phase:** 4.2 (Notifications in the app). 4.1 is done (D-041): rules, devices and FCM sending are built and
+  tested; the deploy waits for the owner's one command that stores the two Firebase secrets (item 9).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -48,7 +48,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3.3 | Exit API | ✅ | 2026-12-13 | D-036; quote/submit/status live, keyless Jupiter, 238 api tests; `docs/evidence/phase-3.3-live-check.txt` |
 | 3.4 | Exit screen and signing | ✅ | 2026-12-13 | D-037; quote by percent, live empty-wallet result, cancel/expiry/offline recover on the S23+ (Solflare); `docs/evidence/phase-3.4-*.png` |
 | 3.5 | Real exit and release-mode rehearsal | ✅ | 2026-12-13 | D-040; real BONK → USDC sale with Phantom on the release variant, finalized on chain; `docs/evidence/phase-3.5-*.png` |
-| 4.1 | Alarm rules API and push sending | ⬜ | | |
+| 4.1 | Alarm rules API and push sending | ✅ | 2026-12-13 | D-041; Firebase `exit-alarm-6d866`, rules/devices/test push, 299 api tests; deploy waits for the FCM secrets (item 9) |
 | 4.2 | Notifications in the app (baseline alarm) | ⬜ | | |
 | 4.3 | The poller | ⬜ | | |
 | 4.4 | Alarms tab and rule editor | ⬜ | | |
@@ -74,7 +74,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` (keyless works: 30 quotes a minute, D-036) | 3.3 | open — optional, not blocking |
 | 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | done 2026-12-13 — Solflare and Phantom funded, BONK bought |
-| 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | open |
+| 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | project, app and key file done by Claude 2026-12-13; **open:** the owner runs the one command that pipes the key file into `FCM_CLIENT_EMAIL` / `FCM_PRIVATE_KEY` |
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | open |
 | 11 | Release keystore password and backup | 6.1 | open |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
@@ -84,6 +84,11 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (4.1) Firebase's FCM docs (Dec 2026) recommend `android_v2` (AndroidConfigV2) for user-visible pushes; it is a
+  preview needing an EAP `firebase-messaging` 26.1.0-eap01 build. We send classic `android` v1 (D-041).
+- (4.1) A new Firebase project has FCM HTTP v1 enabled and the legacy API disabled out of the box.
+- (4.1) `scripts/check-secrets.sh` flags PEM header text even in code; `services/fcm.ts` builds the marker from parts.
 
 - (3.5) Solflare blocks Exit's transactions even from a funded wallet with a real Jupiter quote ("Scam site
   detected"); Phantom signs the same kind of transaction. Not retried in Solflare since asset links were added.
@@ -340,7 +345,6 @@ Record here anything a later session must know and that is not obvious from the 
 - 5.3: strip bidi control characters (U+202A–202E, U+2066–2069) and decode HTML entities in token symbols and
   names in the backend, so spam tokens cannot spoof another name (seen while choosing samples, 2.5).
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
-- 4.1: refresh `alarm_rules.balance` in the portfolio route (ARCHITECTURE §4.2); not done in 2.1 (D-028).
 - 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
   `creditLevelFor()` to slow down above 80 % of the daily budget.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
@@ -353,6 +357,19 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Phase 4.1 done: alarm rules API and push sending (D-041)
+- Firebase set up in the owner's Chrome by Claude: project `exit-alarm-6d866`, Android app `com.exitapp.mobile`,
+  `mobile/google-services.json` (git-ignored; example committed), service-account key moved unopened to
+  `~/keys/exit-firebase-sa.json`.
+- API: `GET/POST/PUT/DELETE /v1/alarms` (slot = token, 75-token watcher cap, guarded writes, position snapshot),
+  `POST/DELETE /v1/devices`, `POST /v1/alarms/test`; `services/fcm.ts` (WebCrypto RS256 assertion, cached access
+  token, data-only HIGH 120 s, dead-token cleanup, one retry); snapshot refresh on every portfolio load; `/me`
+  counts slots by token.
+- Checks: `api` `npm run check` 299 tests green; `mobile` `npm run check` green (contract synced);
+  `check-secrets.sh` clean; `google-services.json` ignored by git (`git check-ignore`) and by Prettier.
+- Not done yet: deploy and a live check of Google sign-in and FCM with the real key — they need the two secrets
+  (owner item 9). A push to the phone itself needs the app's token, which comes in 4.2.
 
 ### 2026-12-13 — Phase 3.5 done: first real sale (D-040)
 

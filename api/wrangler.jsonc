@@ -19,11 +19,13 @@
   ],
   // Values live only in Worker secrets (wrangler secret put) — ARCHITECTURE.md §4.5.
   "secrets": {
-    "required": ["COINGECKO_API_KEY", "SESSION_SECRET", "SOLANA_RPC_URL"],
+    "required": ["COINGECKO_API_KEY", "SESSION_SECRET", "SOLANA_RPC_URL", "FCM_CLIENT_EMAIL", "FCM_PRIVATE_KEY"],
   },
   // The favicon is bundled into the Worker as bytes (served at /favicon.ico for the wallet's identity icon).
   "rules": [{ "type": "Data", "globs": ["**/*.png"], "fallthrough": true }],
   "vars": {
     "APP_ORIGIN": "https://exit-api.alfarieshsalman.workers.dev",
+    // Firebase project for alarm pushes (ARCHITECTURE.md §4.5); not secret.
+    "FCM_PROJECT_ID": "exit-alarm-6d866",
   },
 }

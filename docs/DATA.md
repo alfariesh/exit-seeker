@@ -211,7 +211,7 @@ Auth: `Authorization: Bearer <session token>` where marked 🔒.
 | `POST /exits/quote` 🔒 | exact quote + unsigned transaction | `{ mint, output: 'USDC' \| 'SOL', percent: 25 \| 50 \| 100 }` (the app's form; the backend takes that share of the on-chain balance) or `{ mint, output, amountRaw }`; 422 `insufficient_balance` / `insufficient_sol` / `amount_too_small` / `no_route`; see `ARCHITECTURE.md` §Exit swap (D-036, D-037) |
 | `POST /exits/submit` 🔒 | hand the signed transaction to the aggregator for landing | `{ requestId, signedTransaction }` → `{ signature, status, receivedAmount, failure }`; only a transaction the session wallet signed |
 | `GET /exits/:signature` 🔒 | confirmation status | `{ signature, status: confirmed \| failed \| pending \| not_found, failure }` |
-| `GET /alarms` 🔒 · `PUT /alarms/:id` 🔒 · `POST /alarms` 🔒 · `DELETE /alarms/:id` 🔒 | rule CRUD | enforces slot limit and pool cap |
+| `GET /alarms` 🔒 · `PUT /alarms/:id` 🔒 · `POST /alarms` 🔒 · `DELETE /alarms/:id` 🔒 | rule CRUD | a slot is a token; 409 `slot_limit_reached`, 503 `watch_capacity_reached` at 75 armed tokens, 409 `rule_exists` (D-041) |
 | `GET /alarms/history` 🔒 | fired alarms | newest first, 50 |
 | `POST /alarms/:id/snooze` 🔒 | snooze 15 min | — |
 | `POST /alarms/test` 🔒 | send a real push through the full path | rate limit 1 / minute |

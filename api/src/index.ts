@@ -1,7 +1,9 @@
 import { Hono } from 'hono'
 
 import { handleError, handleNotFound } from './lib/errors'
+import { alarmRoutes } from './routes/alarms'
 import { authRoutes } from './routes/auth'
+import { deviceRoutes } from './routes/devices'
 import { exitRoutes } from './routes/exits'
 import { faviconRoutes } from './routes/favicon'
 import { healthRoutes } from './routes/health'
@@ -24,6 +26,8 @@ app.route('/v1/wallets', walletRoutes)
 app.route('/v1/sample-wallets', sampleWalletRoutes)
 app.route('/v1/tokens', tokenRoutes)
 app.route('/v1/exits', exitRoutes)
+app.route('/v1/alarms', alarmRoutes)
+app.route('/v1/devices', deviceRoutes)
 
 app.notFound(handleNotFound)
 app.onError(handleError)

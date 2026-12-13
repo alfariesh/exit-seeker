@@ -1,0 +1,20 @@
+{
+  "_note": "Shape of mobile/google-services.json (git-ignored). Download the real file from the Firebase console: project exit-alarm-6d866 -> Project settings -> Your apps -> Exit (com.exitapp.mobile) -> google-services.json, and save it as mobile/google-services.json.",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "your-firebase-project-id",
+    "storage_bucket": "your-firebase-project-id.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "android_client_info": { "package_name": "com.exitapp.mobile" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "placeholder-firebase-android-api-key" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

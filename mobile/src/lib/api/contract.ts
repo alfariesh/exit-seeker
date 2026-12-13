@@ -280,6 +280,77 @@ export const alarmEventSchema = z.object({
 })
 export type AlarmEvent = z.infer<typeof alarmEventSchema>
 
+export const alarmWindowSchema = z.union([z.literal(5), z.literal(15), z.literal(60)])
+export type AlarmWindow = z.infer<typeof alarmWindowSchema>
+
+// Rule thresholds are whole or decimal percents; the backend checks the range for each type.
+const thresholdPctSchema = z.number().finite()
+
+// POST /alarms 🔒 — arm one rule for one token. The symbol and the position snapshot are filled in by the backend.
+export const alarmRuleCreateSchema = z.object({
+  mint: z.string().min(32).max(44),
+  type: alarmRuleTypeSchema,
+  thresholdPct: thresholdPctSchema,
+  windowMin: alarmWindowSchema,
+  level: alarmLevelSchema,
+  enabled: z.boolean().optional(),
+})
+export type AlarmRuleCreate = z.infer<typeof alarmRuleCreateSchema>
+
+// PUT /alarms/:id 🔒 — change any of these; the token and the rule type stay as they are.
+export const alarmRuleUpdateSchema = z
+  .object({
+    thresholdPct: thresholdPctSchema.optional(),
+    windowMin: alarmWindowSchema.optional(),
+    level: alarmLevelSchema.optional(),
+    enabled: z.boolean().optional(),
+  })
+  .refine((v) => Object.values(v).some((x) => x !== undefined), { message: 'Nothing to change.' })
+export type AlarmRuleUpdate = z.infer<typeof alarmRuleUpdateSchema>
+
+// GET /alarms 🔒. A slot is one token, whatever number of rules it has (PRODUCT.md §6.5).
+export const alarmRulesResponseSchema = z.object({
+  rules: z.array(alarmRuleSchema),
+  slotLimit: z.number().int(),
+  slotsUsed: z.number().int(),
+})
+export type AlarmRulesResponse = z.infer<typeof alarmRulesResponseSchema>
+
+// POST /devices 🔒 — the phone's FCM registration token. Registering it again moves it to the session wallet.
+export const deviceRegisterSchema = z.object({
+  fcmToken: z.string().min(20).max(4096),
+  model: z.string().max(100).optional(),
+  appVersion: z.string().max(40).optional(),
+})
+export type DeviceRegister = z.infer<typeof deviceRegisterSchema>
+
+export const deviceResponseSchema = z.object({ id: z.string() })
+export type DeviceResponse = z.infer<typeof deviceResponseSchema>
+
+// POST /alarms/test 🔒 — a real push through the whole path to every phone of the session wallet.
+export const alarmTestResponseSchema = z.object({
+  devices: z.number().int(),
+  delivered: z.number().int(),
+  removed: z.number().int(),
+})
+export type AlarmTestResponse = z.infer<typeof alarmTestResponseSchema>
+
+// The `body` field of an alarm push (DATA.md §7), sent as a JSON string inside the FCM data. `type: 'test'` is a
+// test alarm from POST /alarms/test; it has a token only when the wallet has an armed rule.
+export const pushBodySchema = z.object({
+  type: z.enum(['alarm', 'test']),
+  eventId: z.string(),
+  level: alarmLevelSchema,
+  mint: z.string().nullable(),
+  symbol: z.string().nullable(),
+  speech: z.string(),
+  paperValueUsd: z.number().nullable(),
+  exitValueUsd: z.number().nullable(),
+  firedAt: z.string(),
+  simulated: z.boolean(),
+})
+export type PushBody = z.infer<typeof pushBodySchema>
+
 // Exit swaps (ARCHITECTURE.md §6, D-036). Amounts the app shows are decimal strings computed by the backend; raw
 // amounts are integer strings in the token's smallest unit. Money is USD numbers rounded by the backend.
 
