@@ -21,6 +21,8 @@ export const devCopy = {
   modeLabel: 'Mode',
   modeDevelopment: 'Development build',
   themeSection: 'Theme',
+  typeHeading: 'Exit value',
+  typeParagraph: 'Estimated from pool liquidity.',
   fontSample: (weight: string) => `Inter ${weight} — 0123456789 $4,210`,
   openSheet: 'Open test sheet',
   sheetTitle: 'Test sheet',

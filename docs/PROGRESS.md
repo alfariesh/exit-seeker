@@ -140,9 +140,11 @@ Record here anything a later session must know and that is not obvious from the 
   fails again with `INSTALL_FAILED_VERIFICATION_FAILURE`. The global settings `verifier_verify_adb_installs` and
   `package_verifier_enable` read `null`, so they do not show the switch's state. With the owner's yes,
   `adb -s ee0761e9 shell settings put global verifier_verify_adb_installs 0` turned it off and the install worked.
-- (1.1) Uniwind generates utility classes when Metro transforms `global.css`. A class first used in a file edited
-  **after** that (here `bg-info`, `border-accent`, `h-8`) has no style until `global.css` is transformed again:
-  the view renders without it and no error appears. Fix: `touch mobile/src/global.css` (or restart Metro).
+- (1.1) Uniwind generates utility classes when Metro transforms `global.css`, and Metro caches that result by the
+  file's **content**. A class used for the first time after Metro started (here `bg-info`, `bg-warning`, `w-14`)
+  may have no style: the view renders without it and no error appears. `touch` does not help (same content).
+  Fix: restart Metro with a clean cache (`npm run dev` already passes `--clear`). Checked on a second Metro on
+  port 8082: the classes appeared at once. APK builds are not affected.
 - (1.1) `expo run:android` does **not** re-run prebuild when `mobile/android` exists: after changing a config
   plugin in `app.json` (fonts here), run `npx expo prebuild -p android --no-install` first, or the change is
   missing from the APK.
@@ -165,6 +167,8 @@ Record here anything a later session must know and that is not obvious from the 
   theme switcher and every hard-coded colour removed (no hex in `src/`). Diagnostics → Theme shows the four
   Inter weights, the status colours and a test bottom sheet. `npm run check` passes; APK builds with the fonts.
 - The first install was refused by Play Protect (owner item 16); fixed with the owner's yes.
+- At the owner's request: Diagnostics → Theme uses HeroUI `Typography` (`heroui-native/text`; `Text` is its
+  deprecated alias), and the Settings cards use `PressableFeedback` with a green `Ripple` (`heroui-native/pressable-feedback`).
 
 ### 2026-12-13 — Phase 0.5 done
 - App: `src/lib/env.ts` (`EXPO_PUBLIC_API_URL`), `src/lib/api/client.ts` (zod-parsed, typed `ApiError`, 15 s

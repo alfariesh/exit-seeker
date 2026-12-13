@@ -4,6 +4,7 @@ import { BottomSheet } from 'heroui-native/bottom-sheet'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Skeleton } from 'heroui-native/skeleton'
+import { Typography } from 'heroui-native/text'
 import { useRef } from 'react'
 import { Text, View } from 'react-native'
 
@@ -101,10 +102,16 @@ function ThemeCheck() {
     <Card className="gap-3 p-5">
       <Card.Title className="text-lg font-bold">{devCopy.themeSection}</Card.Title>
       <View className="gap-1">
-        <Text className="font-normal text-foreground">{devCopy.fontSample('400')}</Text>
-        <Text className="font-medium text-foreground">{devCopy.fontSample('500')}</Text>
-        <Text className="font-semibold text-foreground">{devCopy.fontSample('600')}</Text>
-        <Text className="font-bold text-foreground">{devCopy.fontSample('700')}</Text>
+        <Typography.Heading type="h4">{devCopy.typeHeading}</Typography.Heading>
+        <Typography.Paragraph color="muted" type="body-sm">
+          {devCopy.typeParagraph}
+        </Typography.Paragraph>
+        <Typography weight="normal">{devCopy.fontSample('400')}</Typography>
+        <Typography weight="medium">{devCopy.fontSample('500')}</Typography>
+        <Typography weight="semibold">{devCopy.fontSample('600')}</Typography>
+        <Typography className="text-accent" weight="bold">
+          {devCopy.fontSample('700')}
+        </Typography>
       </View>
       <View className="flex-row gap-2">
         <View className="h-8 w-14 rounded-md bg-accent" />
