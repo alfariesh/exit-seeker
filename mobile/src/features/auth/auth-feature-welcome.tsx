@@ -13,26 +13,24 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TwoNumberCard } from '@/components/two-number-card'
+import { enterSampleWallet, SamplesUiPickerSheet, useSampleWallets } from '@/features/samples'
 import { shellCopy, ShellUiExitMark } from '@/features/shell'
 import { hasWalletApp } from '@/features/wallet/util/has-wallet-app'
 import { walletConnectFailure } from '@/features/wallet/util/wallet-connect-failure'
-import { FIXTURE_SAMPLE_WALLET } from '@/lib/fixtures/portfolio'
 import { enterUp } from '@/lib/motion'
-import { setViewMode } from '@/lib/view-mode'
 import { authCopy } from './auth-copy'
 import { AuthUiWatchSheet } from './ui/auth-ui-watch-sheet'
 
 const CONNECT_TOAST_ID = 'wallet-connect'
-
-function enterSampleWallet() {
-  setViewMode({ kind: 'sample', ...FIXTURE_SAMPLE_WALLET })
-}
 
 export function AuthFeatureWelcome() {
   const insets = useSafeAreaInsets()
   const { connect } = useMobileWallet()
   const { toast } = useToast()
   const watchSheet = useRef<BottomSheetRef>(null)
+  const sampleSheet = useRef<BottomSheetRef>(null)
+  // Ask for the list as soon as Welcome shows: the backend then warms the sample portfolios before a tap.
+  useSampleWallets()
   const [isConnecting, setIsConnecting] = useState(false)
   const [isNoWalletOpen, setIsNoWalletOpen] = useState(false)
 
@@ -104,7 +102,12 @@ export function AuthFeatureWelcome() {
             {isConnecting ? <Spinner color="default" size="sm" /> : null}
             <Button.Label>{isConnecting ? authCopy.connecting : authCopy.connect}</Button.Label>
           </Button>
-          <Button isDisabled={isConnecting} onPress={enterSampleWallet} size="lg" variant="secondary">
+          <Button
+            isDisabled={isConnecting}
+            onPress={() => sampleSheet.current?.present()}
+            size="lg"
+            variant="secondary"
+          >
             {authCopy.sample}
           </Button>
           <Button isDisabled={isConnecting} onPress={() => watchSheet.current?.present()} size="lg" variant="ghost">
@@ -114,6 +117,7 @@ export function AuthFeatureWelcome() {
         </Animated.View>
       </ScrollView>
       <AuthUiWatchSheet sheetRef={watchSheet} />
+      <SamplesUiPickerSheet onPick={enterSampleWallet} sheetRef={sampleSheet} />
       <ConfirmDialog
         cancelLabel={authCopy.noWalletClose}
         confirmLabel={authCopy.sample}
@@ -121,7 +125,7 @@ export function AuthFeatureWelcome() {
         isOpen={isNoWalletOpen}
         onConfirm={() => {
           setIsNoWalletOpen(false)
-          enterSampleWallet()
+          sampleSheet.current?.present()
         }}
         onOpenChange={setIsNoWalletOpen}
         title={authCopy.noWalletTitle}

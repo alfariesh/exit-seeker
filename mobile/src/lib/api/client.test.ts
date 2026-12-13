@@ -38,6 +38,13 @@ describe('createApiClient', () => {
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/health')
   })
 
+  it('fetches the sample wallets from /v1/sample-wallets and parses them', async () => {
+    const wallets = [{ address: '6GeteZvhByTRwmK39rda8GXoPdtS3Qrq6phEhcqPrhGx', label: 'Sample wallet A', note: 'n' }]
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse({ wallets }))
+    expect(await clientWith(fetchImpl).getSampleWallets()).toEqual({ wallets })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/sample-wallets')
+  })
+
   it('attaches the session token when there is one', async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse({ ok: true, pollerLastRunAt: null }))
     await clientWith(fetchImpl, { token: 'session-123' }).getHealth()

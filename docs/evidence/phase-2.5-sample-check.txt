@@ -1,0 +1,29 @@
+Phase 2.5 — sample wallets: selection, live check and timed first run (2026-12-13)
+
+How they were found
+- E11 megafilter on Solana pools with reserve $1.5k–40k and some 24 h volume (sorted by volume), then E7 top 40
+  holders of each base token. Holders that appear in many lists are mostly bots or fee wallets with 100+ tokens;
+  the picks are ordinary-sized wallets that hold a few thin-pool tokens next to liquid coins.
+- Each candidate was then read through our own live route, GET /v1/wallets/:address/portfolio, and counted by
+  grade. Wallets with spam names or right-to-left override characters in token symbols were skipped.
+
+Live grades through the deployed Worker (version e8a5c216), right after GET /v1/sample-wallets warmed them:
+  6GeteZvh… (Sample wallet A)  source=cache 0.19 s  {"liquid":3,"tight":2,"thin":3}
+  6vTSGweT… (Sample wallet B)  source=cache 0.20 s  {"trapped":1,"liquid":1}
+  27HFmP7c… (Sample wallet C)  source=cache 0.12 s  {"liquid":3,"thin":1,"no_exit":3}
+  → five different grades across the samples: liquid, thin, tight, trapped, no exit.
+
+Re-check before a demo (holdings move):
+  for a in $(curl -s https://exit-api.alfarieshsalman.workers.dev/v1/sample-wallets | node -e \
+    'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).wallets.map(w=>w.address).join(" ")))'); do
+    curl -s "https://exit-api.alfarieshsalman.workers.dev/v1/wallets/$a/portfolio" | node -e \
+      'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const p=JSON.parse(s);const g={};for(const h of p.holdings)g[h.grade]=(g[h.grade]||0)+1;console.log(p.address.slice(0,8),JSON.stringify(g))})'
+  done
+
+Timed first run on the Redmi 10C (release-variant APK, Exit data cleared with the owner's OK):
+  t =  0.0 s  app launched (cold, no data)
+  t = 10.0 s  Welcome shown and "Explore a sample wallet" tapped (includes the operator's pause)
+  t = 17.8 s  Sample wallet A tapped in the picker
+  t = 20.5 s  Portfolio populated (8 tokens, exit value $3,467, Liquid/Tight/Thin chips)
+  → under 60 s. Screenshots: phase-2.5-picker.png, phase-2.5-sample-a.png, -sample-b.png, -sample-c.png,
+    phase-2.5-settings-samples.png.

@@ -147,9 +147,10 @@ Screens read the address from it; **Exit** and alarm creation require `owner`.
 
 Until the live endpoints exist (2.4, 4.4) the data hooks (`use-token`, `use-alarms`) return fixtures from
 `src/lib/fixtures/`, shaped like `DATA.md` §6, through the same four-state view (`src/lib/data-view.ts`) the live
-hooks use. `use-portfolio` is live since 2.2 (React Query → `toDataView`), except in sample mode, which stays on
-the fixture until 2.5 (D-029). In development builds `src/lib/dev-data-state.ts`
-(Settings → Developer → "Data screens show") forces loading, empty, error or offline.
+hooks use. `use-portfolio` is live since 2.2 (React Query → `toDataView`) and, since 2.5, in sample mode too: the
+sample wallets are real public addresses from `GET /v1/sample-wallets`, listed by the `samples` feature (D-032).
+In development builds `src/lib/dev-data-state.ts` (Settings → Developer → "Data screens show") forces loading,
+empty, error or offline.
 
 ### 3.4 Data fetching rules
 

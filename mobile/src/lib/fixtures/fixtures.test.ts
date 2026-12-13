@@ -3,18 +3,18 @@ import { describe, expect, it } from 'vitest'
 import { alarmEventSchema, alarmRuleSchema, portfolioSchema } from '@/lib/api/contract'
 
 import { fixtureAlarmEvents, fixtureAlarmRules } from './alarms'
-import { fixtureEmptyPortfolio, fixturePortfolio, FIXTURE_SAMPLE_WALLET } from './portfolio'
+import { fixtureEmptyPortfolio, fixturePortfolio, FIXTURE_WALLET_ADDRESS } from './portfolio'
 import { fixtureEmptyToken, fixtureToken } from './tokens'
 import { looksLikeSolanaAddress } from '../solana-address'
 
 // The shell's fixtures must have the exact shape of the API contract, so the screens built on them keep working
 // when live data replaces them.
 describe('fixtures follow the API contract', () => {
-  const portfolio = fixturePortfolio(FIXTURE_SAMPLE_WALLET.address)
+  const portfolio = fixturePortfolio(FIXTURE_WALLET_ADDRESS)
 
   it('portfolio parses, unchanged, with the contract schema', () => {
     expect(portfolioSchema.strict().parse(portfolio)).toEqual(portfolio)
-    const empty = fixtureEmptyPortfolio(FIXTURE_SAMPLE_WALLET.address)
+    const empty = fixtureEmptyPortfolio(FIXTURE_WALLET_ADDRESS)
     expect(portfolioSchema.strict().parse(empty)).toEqual(empty)
   })
 
@@ -32,7 +32,7 @@ describe('fixtures follow the API contract', () => {
   })
 
   it('uses addresses that pass the address check', () => {
-    expect(looksLikeSolanaAddress(FIXTURE_SAMPLE_WALLET.address)).toBe(true)
+    expect(looksLikeSolanaAddress(FIXTURE_WALLET_ADDRESS)).toBe(true)
     for (const holding of portfolio.holdings) expect(looksLikeSolanaAddress(holding.mint)).toBe(true)
   })
 

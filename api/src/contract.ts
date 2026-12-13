@@ -105,6 +105,18 @@ export const portfolioQuerySchema = z.object({
 })
 export type PortfolioQuery = z.infer<typeof portfolioQuerySchema>
 
+// GET /sample-wallets (DATA.md §6, §8): curated public wallets a judge with an empty wallet can open read only.
+// `note` describes what the wallet holds, never who owns it.
+export const sampleWalletSchema = z.object({
+  address: z.string(),
+  label: z.string(),
+  note: z.string(),
+})
+export type SampleWallet = z.infer<typeof sampleWalletSchema>
+
+export const sampleWalletsResponseSchema = z.object({ wallets: z.array(sampleWalletSchema) })
+export type SampleWalletsResponse = z.infer<typeof sampleWalletsResponseSchema>
+
 export const alarmLevelSchema = z.enum(['silent', 'push', 'alarm'])
 export type AlarmLevel = z.infer<typeof alarmLevelSchema>
 

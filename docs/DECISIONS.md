@@ -495,7 +495,7 @@
 
 ## D-029 — Portfolio screen on live data (Phase 2.2)
 - **Date:** 2026-12-13 · **Status:** accepted
-- **Watch and owner modes are live; the sample wallet stays on fixtures until 2.5.** The sample wallet of 1.3 has
+- **Watch and owner modes are live; the sample wallet stays on fixtures until 2.5** (sample mode went live in 2.5, D-032). The sample wallet of 1.3 has
   an invented address, so asking the API for it would only produce an error. Until 2.5 brings the curated
   sample wallets (`GET /v1/sample-wallets`), sample mode keeps the fixture portfolio and its "Example data"
   label. `usePortfolio(mode)` chooses by `mode.kind`.
@@ -589,3 +589,28 @@
   `android.enableMinifyInReleaseBuilds=true`, debug-signed, 50 MB). Connect, sign in, close and reopen, and sign
   out all work on the Redmi with **no extra keep rules**, so none were added. Re-check after each native
   dependency is added (alarms, widget).
+
+## D-032 — Sample wallets (Phase 2.5)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **The picks.** Three public addresses in `api/src/config/sample-wallets.ts`, labelled "Sample wallet A/B/C" with
+  a note about the holdings, never the owner (DATA.md §8). Found as DATA.md §8 says (E11 thin pools → E7 top
+  holders), then checked through our own live portfolio route, because only our grades count. Chosen for a clear
+  story each: A — stablecoins next to small tokens with thin and tight exits; B — one large position in a very thin
+  pool (trapped, ~22 % gap); C — liquid coins beside tokens with no exit route. Together: five grades. Skipped:
+  bot-sized wallets (100+ tokens, the list is cut at 100), wallets whose tokens carry crude names or right-to-left
+  override characters, and wallets that only hold real-company-named tokens.
+- **Holdings move.** A sample can sell or change at any time; the recheck command is in
+  `docs/evidence/phase-2.5-sample-check.txt`. Changing a sample is a config edit and a deploy, no app release.
+- **Warm-up without a cron.** The poller (4.3) does not exist yet, and the portfolio cache is fresh for only 60 s,
+  so a scheduled warm-up would spend credits around the clock for nobody. Instead `GET /v1/sample-wallets` warms
+  the three portfolios after it answers (`waitUntil`, through the same `loadPortfolio` as the portfolio route). The
+  app asks for the list as soon as Welcome shows, so a judge who taps a sample seconds later gets a cache hit (live:
+  0.12–0.20 s). A fresh cache costs no credit; the per-IP limit (60/min) bounds the rest, inside the 20,000
+  monthly credits DATA.md §5 sets aside for this.
+- **App.** A new `samples` feature owns the list (`useSampleWallets`, persisted to MMKV so Welcome can list them
+  offline), a picker sheet and the rows. Welcome, the no-wallet dialog and the empty Portfolio open the picker;
+  Settings shows the list inline. Sample mode now reads the live portfolio like watch mode, so D-029's fixture
+  branch and the "Example data" footer are removed; the fixture portfolio remains only as the base of the token
+  fixtures (until 2.4) and the developer "empty" state.
+- **"Explore a sample wallet" opens a choice, not a wallet.** With three samples that each tell a different story,
+  one extra tap is worth it; the timed first run was still 20.5 s of the 60 s budget.

@@ -37,7 +37,7 @@ export const settingsCopy = {
   hideDustDescription: 'Hide holdings worth less than $1',
 
   samples: 'Sample wallets',
-  samplesDescription: 'Explore a curated wallet, read only',
+  samplesDescription: 'Public wallets with live data, opened read only.',
 
   about: 'About',
   aboutData: 'Market data',

@@ -1,11 +1,12 @@
 import { router, useIsFocused } from 'expo-router'
 import { useStore } from '@nanostores/react'
+import type { BottomSheetRef } from 'heroui-native/bottom-sheet'
 import { Alert } from 'heroui-native/alert'
 import { Button } from 'heroui-native/button'
 import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
 import { cn } from 'heroui-native/utils'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { FlatList, RefreshControl, View } from 'react-native'
 import Animated, { SharedTransitionBoundary } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -21,17 +22,17 @@ import { ScreenTitle, SectionLabel } from '@/components/screen-header'
 import { TimeAgo } from '@/components/time-ago'
 import { TwoNumberCard } from '@/components/two-number-card'
 import { useAlarms } from '@/features/alarms'
+import { enterSampleWallet, SamplesUiPickerSheet } from '@/features/samples'
 import { $hideDust } from '@/features/settings'
 import { useTabBarSpace } from '@/features/shell'
 import type { Holding, Portfolio } from '@/lib/api/contract'
 import { commonCopy, stateCopy } from '@/lib/copy'
 import type { DataView } from '@/lib/data-view'
-import { FIXTURE_SAMPLE_WALLET } from '@/lib/fixtures/portfolio'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
 import { enterFade, enterUp, tokenGradeTag, tokenIconTag } from '@/lib/motion'
 import { useNow } from '@/lib/use-now'
 import type { ViewMode } from '@/lib/view-mode'
-import { setViewMode, useViewMode } from '@/lib/view-mode'
+import { useViewMode } from '@/lib/view-mode'
 import { usePortfolio } from './data-access/use-portfolio'
 import { portfolioCopy } from './portfolio-copy'
 import { PortfolioUiModeBanner } from './ui/portfolio-ui-mode-banner'
@@ -81,7 +82,7 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
         ListEmptyComponent={<PortfolioBody view={view} />}
         ListFooterComponent={
           view.status === 'ready' && holdings.length > 0 ? (
-            <Footer isExample={view.isExample === true} portfolio={view.data} updatedAt={view.updatedAt} />
+            <Footer portfolio={view.data} updatedAt={view.updatedAt} />
           ) : undefined
         }
         ListHeaderComponent={<Header mode={mode} view={view} />}
@@ -184,7 +185,7 @@ function Header({ mode, view }: { mode: ViewMode; view: DataView<Portfolio> }) {
 
 /** What fills the list when there are no rows: loading, error or empty. */
 function PortfolioBody({ view }: { view: DataView<Portfolio> }) {
-  const mode = useViewMode()
+  const sampleSheet = useRef<BottomSheetRef>(null)
   if (view.status === 'loading') return <PortfolioUiRowsSkeleton />
   if (view.status === 'error') return <ErrorState message={view.message} onRetry={view.retry} />
   return (
@@ -192,19 +193,13 @@ function PortfolioBody({ view }: { view: DataView<Portfolio> }) {
       {/* Every holding may be dust: then the switch to show them is the only way to see anything. */}
       {view.data.dustHiddenCount > 0 ? <DustToggle hiddenCount={view.data.dustHiddenCount} /> : null}
       <EmptyState
-        action={
-          mode?.kind === 'sample'
-            ? undefined
-            : {
-                label: portfolioCopy.emptyAction,
-                onPress: () => setViewMode({ kind: 'sample', ...FIXTURE_SAMPLE_WALLET }),
-              }
-        }
+        action={{ label: portfolioCopy.emptyAction, onPress: () => sampleSheet.current?.present() }}
         description={portfolioCopy.emptyDescription}
         icon="wallet"
         title={portfolioCopy.emptyTitle}
       />
       <CoinGeckoAttribution />
+      <SamplesUiPickerSheet onPick={enterSampleWallet} sheetRef={sampleSheet} />
     </Animated.View>
   )
 }
@@ -225,16 +220,11 @@ function RefreshFailed({ message, updatedAt }: { message: string; updatedAt: num
   )
 }
 
-function Footer({ portfolio, updatedAt, isExample }: { portfolio: Portfolio; updatedAt: number; isExample: boolean }) {
+function Footer({ portfolio, updatedAt }: { portfolio: Portfolio; updatedAt: number }) {
   return (
     <Animated.View className="items-center gap-1 pt-5" entering={enterFade(420)}>
-      {isExample ? null : <DustToggle hiddenCount={portfolio.dustHiddenCount} />}
+      <DustToggle hiddenCount={portfolio.dustHiddenCount} />
       <TimeAgo align="center" color="muted" template={commonCopy.updated} type="body-xs" value={updatedAt} />
-      {isExample ? (
-        <Typography align="center" color="muted" type="body-xs">
-          {commonCopy.fixtureNote}
-        </Typography>
-      ) : null}
       <CoinGeckoAttribution />
     </Animated.View>
   )

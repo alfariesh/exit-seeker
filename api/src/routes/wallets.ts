@@ -2,12 +2,11 @@ import { Hono } from 'hono'
 
 import { PUBLIC_READS_PER_MINUTE } from '../config/constants'
 import { portfolioQuerySchema } from '../contract'
-import { buildPortfolio, iconMintsFor } from '../domain/portfolio'
 import { isSolanaAddress } from '../domain/solana-address'
 import { AppError } from '../lib/errors'
 import { FixedWindowLimiter } from '../lib/rate-limit'
-import { CoinGeckoError, createCoinGeckoClient } from '../services/coingecko'
-import { resolveIcons } from '../services/token-icons'
+import { CoinGeckoError } from '../services/coingecko'
+import { loadPortfolio } from '../services/portfolio'
 
 export const walletRoutes = new Hono<{ Bindings: Env }>()
 
@@ -33,25 +32,11 @@ walletRoutes.get('/:address/portfolio', async (c) => {
   }
   const includeDust = query.data.includeDust === '1' || query.data.includeDust === 'true'
 
-  const coingecko = createCoinGeckoClient(c.env)
-  let balances
   try {
-    balances = await coingecko.getWalletBalances(address)
+    return c.json(await loadPortfolio(c.env, address, includeDust))
   } catch (err) {
     throw toAppError(err)
   }
-
-  const icons = await resolveIcons(c.env.DB, coingecko, iconMintsFor(balances.rows, includeDust), Date.now())
-  return c.json(
-    buildPortfolio({
-      address,
-      rows: balances.rows,
-      icons,
-      includeDust,
-      updatedAt: new Date(balances.fetchedAtMs).toISOString(),
-      source: balances.source,
-    }),
-  )
 })
 
 function toAppError(err: unknown): unknown {

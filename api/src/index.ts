@@ -6,6 +6,7 @@ import { faviconRoutes } from './routes/favicon'
 import { healthRoutes } from './routes/health'
 import { meRoutes } from './routes/me'
 import { rpcRoutes } from './routes/rpc'
+import { sampleWalletRoutes } from './routes/sample-wallets'
 import { walletRoutes } from './routes/wallets'
 
 const app = new Hono<{ Bindings: Env }>()
@@ -16,6 +17,7 @@ app.route('/v1/auth', authRoutes)
 app.route('/v1/me', meRoutes)
 app.route('/v1/rpc', rpcRoutes)
 app.route('/v1/wallets', walletRoutes)
+app.route('/v1/sample-wallets', sampleWalletRoutes)
 
 app.notFound(handleNotFound)
 app.onError(handleError)

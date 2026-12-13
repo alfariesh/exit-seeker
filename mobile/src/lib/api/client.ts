@@ -9,6 +9,7 @@ import {
   healthResponseSchema,
   meSchema,
   portfolioSchema,
+  sampleWalletsResponseSchema,
   sessionResponseSchema,
   siwsNonceResponseSchema,
 } from './contract'
@@ -111,6 +112,7 @@ export function createApiClient({
         portfolioSchema,
         { signal },
       ),
+    getSampleWallets: (signal?: AbortSignal) => request('/v1/sample-wallets', sampleWalletsResponseSchema, { signal }),
     createSiwsNonce: () => request('/v1/auth/siws/nonce', siwsNonceResponseSchema, { method: 'POST' }),
     verifySiws: (body: SiwsVerifyRequest) =>
       request('/v1/auth/siws/verify', sessionResponseSchema, { method: 'POST', body }),

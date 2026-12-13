@@ -5,15 +5,16 @@
 
 ## Current state
 
-- **Next phase:** finish 3.2 — the owner's real-wallet check (~10 min, owner item 4); then 2.5. Everything else in
-  3.2 is built and passed on the phone with the Fake Wallet (2026-12-13).
+- **Next phase:** 2.3 (Token detail API). 3.2 still waits for the owner's real-wallet check (~10 min, owner item
+  4); everything else in 3.2 passed with the Fake Wallet. 2.5 was done first at the owner's request (2026-12-13).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, with the 3.2 native
-  modules (adds expo-secure-store and the wallet `<queries>` entry), installed 2026-12-13 — runs without Metro.
+- **App on the phone:** **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, with the 2.5 JS and
+  the 3.2 native modules, installed 2026-12-13 — runs without Metro. Exit's app data was cleared for the 2.5
+  first-run test (owner's OK), so it starts on Welcome; the Fake Wallet's own data was not touched.
   A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
@@ -38,7 +39,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 2.2 | Portfolio screen, live | ✅ | 2026-12-13 | D-029; live portfolio for watch/owner, paste, pull to refresh, hide dust, offline cold start; `docs/evidence/phase-2.2-*.png` |
 | 2.3 | Token detail API | ⬜ | | |
 | 2.4 | Token detail screen, live | ⬜ | | |
-| 2.5 | Sample wallets and first-run polish | ⬜ | | |
+| 2.5 | Sample wallets and first-run polish | ✅ | 2026-12-13 | D-032; 3 live sample wallets, 5 grades, first run 20.5 s on the Redmi; `docs/evidence/phase-2.5-*` |
 | 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
 | 3.2 | Connect and sign in from the app | 🟨 | 2026-12-13 | D-031; all done with the Fake Wallet, debug and release variant; waiting for the owner's real-wallet check; `docs/evidence/phase-3.2-*.png` |
 | 3.3 | Exit API | ⬜ | | |
@@ -80,6 +81,14 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (2.5) E7 top-holder lists of thin-pool tokens are full of bots and fee wallets holding 100+ tokens; wallets that
+  appear in only one or two lists are the ordinary-sized ones. Picks were checked through our own portfolio route.
+- (2.5) Some spam token symbols carry right-to-left override characters (U+202E, e.g. a symbol that renders as
+  "SHADE" reversed), and E1 can send HTML entities in symbols (`M&amp;M`). Both reach the app unchanged today.
+- (2.5) `c.executionCtx.waitUntil` in a route works for the warm-up; in vitest (`exports.default.fetch`) the
+  background work finishes after the response, so the test waits for it with `vi.waitFor`.
+- (2.5) A release build after JS-only changes takes about 1 minute (Gradle caches the native part).
 
 - (3.2) wallet-ui 4.4.2 `signIn()` returns the sign-in signature and message as the UTF-8 of their base64 text
   (88-byte "signature"); `features/auth/util/sign-in-request.ts` decodes it (D-031).
@@ -246,7 +255,12 @@ Record here anything a later session must know and that is not obvious from the 
 
 - Portfolio header: the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
   zero gap (still open after 2.2 — not seen with live wallets, which all had a gap).
-- 2.5: when sample mode goes live, drop the fixture branch in `usePortfolio` and the "Example data" footer (D-029).
+- Sample wallet C's no-exit tokens are worth $1–2; if they fall under $1 they hide as dust. Re-run the check in
+  `docs/evidence/phase-2.5-sample-check.txt` before recording the demo (6.4) and swap a wallet if needed (D-032).
+- The sample picker's loading, error and empty states are built but were not seen on the phone (the list always
+  loaded); check them with the phone offline during 5.3.
+- 5.3: strip bidi control characters (U+202A–202E, U+2066–2069) and decode HTML entities in token symbols and
+  names in the backend, so spam tokens cannot spoof another name (seen while choosing samples, 2.5).
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
 - 4.1: refresh `alarm_rules.balance` in the portfolio route (ARCHITECTURE §4.2); not done in 2.1 (D-028).
 - 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
@@ -257,6 +271,20 @@ Record here anything a later session must know and that is not obvious from the 
 - Report the wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug upstream once the repository is public (D-031).
 
 ## Session log
+
+### 2026-12-13 — Phase 2.5 done (done before 3.2's real-wallet check, at the owner's request)
+- Three public wallets chosen with E11 + E7 and checked through our own portfolio route (D-032), stored in
+  `api/src/config/sample-wallets.ts` and served by `GET /v1/sample-wallets`. Asking for the list warms each
+  sample's portfolio cache after the response (`waitUntil`); deployed (version `e8a5c216`) and live: all three
+  answered from cache in 0.12–0.20 s right after the list was fetched.
+- App: new `samples` feature — a picker sheet on Welcome (also from the no-wallet dialog and the empty Portfolio),
+  the live list in Settings (current one marked "Open now"). Sample mode is live data now: the fixture branch and
+  the "Example data" footer are gone. The read-only banner was already in place from 1.3.
+- On the Redmi (release variant, Exit data cleared): launch → Welcome → picker → Sample wallet A → populated
+  Portfolio in **20.5 s**. Sample A shows Liquid, Tight, Thin; B shows Trapped; C shows No exit (opened from
+  Settings) — five grades. Evidence: `docs/evidence/phase-2.5-*`.
+- Checks: `npm run check` green in `api/` (118 tests, 3 new) and `mobile/` (169 tests, 1 new); `check-secrets.sh`
+  clean.
 
 ### 2026-12-13 — Phase 3.2 built and checked with the Fake Wallet (real wallet pending)
 - Welcome → Connect (wallet shows "Exit", our https origin, mainnet) → Sign in (server nonce → wallet signs →

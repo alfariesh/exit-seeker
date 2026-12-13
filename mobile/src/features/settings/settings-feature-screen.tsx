@@ -1,24 +1,25 @@
 import { useStore } from '@nanostores/react'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { router } from 'expo-router'
-import { Linking, ScrollView } from 'react-native'
+import { Typography } from 'heroui-native/text'
+import { Linking, ScrollView, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { ListDivider } from '@/components/list-divider'
-import { ScreenTitle } from '@/components/screen-header'
+import { ScreenTitle, SectionLabel } from '@/components/screen-header'
 import { SettingRow } from '@/components/setting-row'
 import { signOut } from '@/features/auth'
+import { enterSampleWallet, SamplesUiList } from '@/features/samples'
 import { useTabBarSpace } from '@/features/shell'
 import { appBuild, appVersion } from '@/lib/app-info'
 import { attributionCopy } from '@/lib/copy'
-import { FIXTURE_SAMPLE_WALLET } from '@/lib/fixtures/portfolio'
 import { UNKNOWN } from '@/lib/format'
 import { enterUp } from '@/lib/motion'
 import { shortAddress } from '@/lib/solana-address'
 import type { ViewMode } from '@/lib/view-mode'
-import { setViewMode, useViewMode } from '@/lib/view-mode'
+import { useViewMode } from '@/lib/view-mode'
 import { $alarmSound, $alarmVoice, $hideDust } from './data-access/preferences'
 import { settingsCopy } from './settings-copy'
 import { SettingsUiDataState } from './ui/settings-ui-data-state'
@@ -137,17 +138,18 @@ export function SettingsFeatureScreen() {
       </Animated.View>
 
       <Animated.View entering={enterUp(5)}>
-        <SettingsUiSection title={settingsCopy.samples}>
-          <SettingRow
-            description={settingsCopy.samplesDescription}
-            icon="sampleWallets"
-            onPress={() => {
-              setViewMode({ kind: 'sample', ...FIXTURE_SAMPLE_WALLET })
+        <View className="gap-2">
+          <SectionLabel title={settingsCopy.samples} />
+          <SamplesUiList
+            onPick={(wallet) => {
+              enterSampleWallet(wallet)
               router.navigate('/')
             }}
-            title={FIXTURE_SAMPLE_WALLET.label}
           />
-        </SettingsUiSection>
+          <Typography className="px-1" color="muted" type="body-xs">
+            {settingsCopy.samplesDescription}
+          </Typography>
+        </View>
       </Animated.View>
 
       <Animated.View entering={enterUp(6)}>
