@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 0.2 — Scaffold the app from the template (package id `com.exitapp.mobile` confirmed)
+- **Next phase:** 0.2 — in progress: scaffolded and built; install on the phone waits on owner item 14
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -23,7 +23,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 |---|---|---|---|---|
 | — | Planning docs | ✅ | 2026-12-12 | PRODUCT, DESIGN, DATA, ARCHITECTURE, ROADMAP, SUBMISSION, DECISIONS, CLAUDE.md |
 | 0.1 | Prepare the Mac and the phone | ✅ | 2026-12-13 | 23 GB free, doctor passes, phone `device`, `scripts/env.sh` |
-| 0.2 | Scaffold the app from the template | ⬜ | | |
+| 0.2 | Scaffold the app from the template | 🟨 | 2026-12-13 | scaffolded, `npm run check` green, debug APK builds; install blocked by Play Protect |
 | 0.3 | Wallet on the phone, connect and sign | ⬜ | | |
 | 0.4 | Backend skeleton, deployed | ⬜ | | |
 | 0.5 | App talks to the backend | ⬜ | | |
@@ -71,6 +71,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 11 | Release keystore password and backup | 6.1 | open |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
 | 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
+| 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | open |
 
 ## Facts discovered during the build
 
@@ -94,6 +95,15 @@ Record here anything a later session must know and that is not obvious from the 
   Simulator and took ~3 GB within minutes. Re-check `df -h /` before every Android build; never delete that
   project's simulator or build folders. Gradle (`~/.gradle/caches`, 10 GB) and npm caches were kept on purpose —
   they speed up our builds.
+- (0.2) USB installs on the Redmi pass two gates. (1) MIUI's "Install via USB" (`persist.security.adbinstall`=1, on)
+  shows a confirm window (`AdbInstallActivity`) that someone must tap within ~10 s. (2) Google Play Protect
+  verifies USB installs and rejects our debug APK with `INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed`;
+  its "install anyway" dialog is suppressed because the installer is `com.android.shell` in the background
+  (logcat `Finsky VerifyApps ... Dialog suppressed`). Retried three times; it does not go away by itself.
+- (0.2) The template calls the public `https://api.mainnet-beta.solana.com` from the app
+  (`features/wallet/data-access/mainnet-rpc.ts`, for `.skr` and SGT). No key in it; hard rule 2 means it moves
+  behind our backend in the phase that touches Seeker features (5.2) at the latest.
+- (0.2) First debug build: 4 min 30 s, arm64 only, Gradle 9.4.1; APK 108 MB.
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
 ## Ideas parked for later (not in any phase)
@@ -102,6 +112,12 @@ Record here anything a later session must know and that is not obvious from the 
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 0.2 started (not done)
+- Scaffolded `mobile/` with the official CLI (D-020); only `mobile/` was created. Set the identity in `app.json`,
+  `.nvmrc`, `npm run check` (passes). `mobile/android` is git-ignored.
+- Debug APK builds (arm64). Install on the Redmi fails: Play Protect rejects USB installs (see facts).
+- Waiting on owner item 14. Then: install, open the app, screenshot the three tabs, finish 0.2.
 
 ### 2026-12-13 — Phase 0.1 done
 - Folder already renamed to `long-tail`; git (branch `main`) and the docs commit already existed.

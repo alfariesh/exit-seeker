@@ -196,3 +196,20 @@
 - **Honesty:** the submission date is still a fact (`SUBMISSION.md`), and hard rule 11 still applies: nothing is
   reported as done or shown as working unless it is. What is submitted, and when, is the owner's decision.
 - **Would change it:** only the owner.
+
+## D-020 — Proof that the app was scaffolded from the official template
+- **Date:** 2026-12-13 · **Status:** accepted (record for the hackathon's template rule, `SUBMISSION.md`)
+- **Command (run from the repository root, Phase 0.2):**
+  `npx solana-mobile@latest create mobile --template expo-kit-wallet --pm npm --skip-git`
+  with `solana-mobile` CLI **0.7.0**, template id `gh:solana-mobile/templates/mobile/expo-kit-wallet`
+  ("Expo Kit Wallet example"). It created only `mobile/` (nothing outside it).
+- **Versions installed by the template:** Expo 58.0.26, React Native 0.88.0, React 19.3.0, TypeScript ~6.0,
+  heroui-native 1.1.2 (`package.json` says `^1.0.3`), `@solana/kit` ^8.5, `@wallet-ui/react-native-kit` ^4.4.1,
+  uniwind ^1.7, tailwindcss ~4.1.
+- **Kept as generated:** the template's tabs, code, lint/format config, its `README.md`, `LICENSE`,
+  `og-image.png`, and the agent skills it installs (`mobile/.agents/`, `mobile/.claude/`, `skills-lock.json`).
+- **Changed in Phase 0.2 (identity only):** `app.json` name `Exit`, slug `exit`, scheme `exit`,
+  `android.package` `com.exitapp.mobile` (confirmed by the owner, frozen), `version` 0.1.0,
+  `android.versionCode` 1, `userInterfaceStyle` dark; `mobile/.nvmrc` (Node 26.15.0); `npm run check`
+  (tsc + expo lint + prettier --check; unit tests join it when the first tests exist).
+- **Would change it:** nothing — this entry is a record, not a choice.
