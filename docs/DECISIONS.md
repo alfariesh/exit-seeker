@@ -792,3 +792,29 @@
   decides) and a false-positive report to the wallet's scanner.
 - **Not verified on the phone:** the success screen, a failed execution, `pending` polling and a connection lost
   after signing — they need a sale that is really sent (3.5). Their mapping is unit-tested.
+
+## D-038 — Design refresh: midnight blue and lime, Zen Dots amounts, progressive blur (owner's request)
+- **Date:** 2026-12-13 · **Status:** accepted · outside the phase plan, asked for directly by the owner
+- **Palette.** Midnight blue base (`--background` `oklch(0.17 0.045 264)`, `#070f21`; surfaces and HeroUI's neutral
+  defaults re-tinted to hue 264) with a lime green accent (`oklch(0.89 0.2 128)`) and Apple's vivid dark-mode
+  system colours for status (orange warning, red danger, cyan info). Lime is also `--success` (Liquid), the chart
+  line and fill, and the active tab. Contrast checked by calculation: muted on surface 7.6:1, dark text on lime 12:1,
+  danger on surface 5.5:1. The splash and window background in `app.json` follow (`#070f21`).
+- **Zen Dots for amounts of money** (`@expo-google-fonts/zen-dots`, OFL, embedded by the expo-font plugin — a native
+  rebuild). Applied through `<Money>` (every USD amount) and the quote's "You receive"; other text stays Inter.
+  Zen Dots has one weight, so `amountFont` resets the weight (Android would fake bold).
+- **Layout.** Exit meter 16 dp tall. Section labels in capitals, muted, 4 dp above their card; sections 24 dp apart.
+  The price chart runs edge to edge in its card (only the text is padded). List cards lose their side padding and
+  each row pads itself: rows with a leading icon get a divider from the text to the edge, text-only rows a full one.
+- **Progressive blur** replaces the hard-edged glass on the tab bar and the token screen's action bar, and is added
+  behind the status bar on tab screens (it was a solid strip) and to the title bar of the token and Exit screens,
+  which now float over their content (`FloatingHeader`). This supersedes D-027's "one blur per screen". Android has
+  no masked blur in expo-blur, so `GlassBar` stacks three blur bands (radius 16 / 8 / 3 dp) under a page-colour
+  gradient, fading 20 dp past the bar; content at rest is padded clear of the fade. expo-blur ties a tint overlay
+  to `intensity`, which made the bands step in darkness: all bands use intensity 4 (≈ 3 % black) and set their
+  radius through `blurReductionFactor`. Measured on the Galaxy S23+ (8 scroll swipes, `dumpsys gfxinfo`): one band
+  2.3 % late frames, five bands 11.2 %, three bands 3.1 % — three kept. **Not measured on the Redmi 10C** (not
+  connected this session); if it stutters there, drop to two bands (`BAND_RADII` in `glass-bar.tsx`).
+- **Token logos.** A round logo left the squircle's corners on an unrelated per-symbol tint. The icon now draws the
+  same image 1.6 × larger and blurred (react-native-svg `FeGaussianBlur`) behind the logo, so the corners take the
+  logo's own edge colour (USDC blue, WBTC orange on the S23+). No dominant-colour library or backend field needed.

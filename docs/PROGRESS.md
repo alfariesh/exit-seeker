@@ -18,7 +18,7 @@
   A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Redmi 10C — Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13).
   Galaxy S23+ (`RRCW3043Z7L`) — Phantom and Solflare (the owner's, empty wallets), and Exit's release-variant APK
-  with the 3.4 JS (2026-12-13), signed in with the Solflare wallet (DVLt…WVuy).
+  with the D-038 design (2026-12-13), currently in Sample wallet A (the Solflare sign-in was no longer active).
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
 
@@ -84,6 +84,13 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 
 ## Facts discovered during the build
 
+- (D-038) The Metro server already running on port 8081 (and another on 8082, from earlier sessions) served a
+  stale Worklets Babel plugin: the new dev build stopped with "Mismatch between JavaScript code version and Worklets
+  Babel plugin version (0.14.1 vs. 0.13.0)". A fresh `expo start --clear` on another port (8090) worked. Restart
+  the old Metro with `--clear` before using it again.
+- (D-038) expo-blur on Android adds a tint overlay whose opacity follows `intensity` and divides `intensity` by
+  `blurReductionFactor` for the radius; there is no masked (progressive) blur. Each BlurView redraws the content
+  behind it every frame.
 - (3.4) **Solflare blocks Exit's transaction requests** on the S23+: "Scam site detected — We blocked the
   transaction to protect your assets" for `exit-api.alfarieshsalman.workers.dev` (only Close; sign-in worked in 3.2).
   Cause not known yet (domain blocklist, missing asset links, or an unfunded fee payer's failing simulation). Check
@@ -334,6 +341,20 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Design refresh (owner's request, not a phase; D-038)
+- Colours: midnight blue base, lime green accent, Apple-style status colours; chart line and active tab in lime.
+- Amounts of money in Zen Dots; exit meter 16 dp; section labels in capitals 4 dp above their card, 24 dp between
+  sections; chart edge to edge in its card; list dividers from the text (icon rows) or full width (text rows).
+- Progressive blur on the tab bar, behind the status bar, on the token and Exit title bars and the token action bar.
+- Round token logos fill their squircle with their own (blurred, enlarged) image instead of a tint.
+- Seen on the Galaxy S23+ (debug build, then release variant): Portfolio (sample wallets A and C), token detail
+  (SOL, BEAT, WBTC), Settings, Alarms; `docs/evidence/design-038-*.png`. Scrolling with three blur bands: 3.1 % late
+  frames (one band 2.3 %, five 11.2 %).
+- Not verified: the Exit screen's new floating header (it needs owner mode; the S23+ was in a sample wallet and
+  Claude does not approve in the owner's real wallet) — same component as the token screen; the Redmi 10C's
+  scrolling speed with the new blur (phone not connected).
+- Checks: `npm run check` green in `mobile/` (192 tests); `check-secrets.sh` clean.
 
 ### 2026-12-13 — Phase 3.4 done
 - API (deployed, version `4c76fa15`): `POST /v1/exits/quote` also takes `percent` (25/50/100); the backend sells
