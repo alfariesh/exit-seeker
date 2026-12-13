@@ -946,3 +946,37 @@
 - **Tests.** Alarms tab: "Send test alarm" (server, owner only) and "Ring on this phone only" (local, every mode).
   The status line reads the real notification permission; the old example "2 things to fix" is gone.
 - **Live check** with a throwaway wallet that borrowed the phone's registration: `docs/evidence/phase-4.2-live-check.txt`.
+
+## D-043 — The poller: watched pools, change-only samples, rule maths, simulation (Phase 4.3)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Shape.** Cron `* * * * *` → `src/poller/run.ts`. One D1 batch reads the armed rules, the pool lists and the
+  stored samples; E6 is read live (uncached) 50 pools a call; one D1 batch writes samples, pool lists, rule
+  candidates and the run time (`/health` `pollerLastRunAt`). Firing and delivery live in
+  `services/alarm-firing.ts`, shared with the admin simulation, so a simulated alarm takes the real path.
+- **Pool lists refresh hourly, not every 30 minutes** (ARCHITECTURE §4.4 said "at most every 30 min"). At the
+  75-token cap that is 1,800 E5 credits a day instead of 3,600; with the poller's 4,320 and the app's ~6,700 the
+  day stays under the 16,000 budget. At most 10 lists are refreshed per run. If E5 fails, the token's stored pools
+  are used. Only pools that pay out SOL or a stablecoin are watched (same filter as Level 1, D-033).
+- **`liquidity_drop` is measured in payout-asset units at today's price.** Every past sample's `quote_balance` is
+  valued at the pool's current SOL/USDC price, then compared with now. A falling SOL price alone therefore moves
+  nothing, while SOL leaving the pool does — this is how "uses `quote_token_balance` as well as USD" (DATA.md §5)
+  is implemented. The peak is the highest summed value at the window's start (carried forward) or at any stored
+  sample inside the window.
+- **Confirm** needs a new column, `alarm_rules.pending_since` (migration `0002_poller.sql`): a drop under 50 % is
+  stored as a candidate and fires only if the next run (≤ 150 s later) still sees it. A recovery clears it.
+- **"In N minutes"** is counted from the end of the peak: the next stored sample after it or, with none, the
+  previous run (samples are written only on change, so an unchanged peak held until then).
+- **`price_drop`** uses the pool with the largest sell side now. Its fallback (`price_change_percentage` m5 / m15 /
+  h1, read live) is only known when the token is the pool's base side; otherwise the rule waits for samples.
+- **`exit_gap`** compares the Level-0 gap now (watched pools' token side, primary pool price, rule balance) with the
+  gap at the last stored samples; it fires only on an upward crossing.
+- **Before a firing** E1 is read once per wallet (cached 60 s): the fresh balance goes into the alarm and refreshes
+  `alarm_rules.balance`; a token missing from a list shorter than 100 holdings counts as sold and turns the rule off.
+- **Simulation** (`POST /v1/admin/simulate`, `scripts/simulate-alarm.sh`). Takes the latest stored sample of each
+  watched pool and applies a `drain` (both sides × (1 − d)) or a constant-product `dump` (price × f, both sides
+  × √f). Snooze, debounce and earlier candidates are ignored, and nothing about the rule changes (no
+  `last_fired_at`, no candidate, never turned off). A drop under 50 % is answered "needs_confirmation" — the
+  simulation does not pretend a second sample exists. Events and pushes say "Simulated" in the headline, title,
+  speech and `simulated: true`. The admin token is compared as SHA-256 digests with `timingSafeEqual`.
+- **History and snooze routes** (`GET /v1/alarms/history`, `POST /v1/alarms/:id/snooze`) ship here; the app wires
+  them in 4.4.

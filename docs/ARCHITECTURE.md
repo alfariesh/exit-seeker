@@ -211,7 +211,8 @@ CREATE TABLE alarm_rules (
   mint TEXT NOT NULL, symbol TEXT NOT NULL, type TEXT NOT NULL, threshold_pct REAL NOT NULL, window_min INTEGER NOT NULL,
   level TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, snoozed_until INTEGER, last_fired_at INTEGER,
   balance TEXT,                        -- position size snapshot (decimal string), see "Position snapshot" below
-  created_at INTEGER NOT NULL, UNIQUE (wallet_address, mint, type)
+  created_at INTEGER NOT NULL, UNIQUE (wallet_address, mint, type),
+  pending_since INTEGER                -- unconfirmed liquidity_drop candidate (0002_poller.sql, D-043)
 );
 CREATE TABLE pool_state (            -- one row per watched pool; written only when values change
   pool_address TEXT PRIMARY KEY, mint TEXT NOT NULL, dex TEXT NOT NULL,
@@ -252,7 +253,8 @@ into the alarm. If that refresh fails, the alarm still fires with the snapshot.
 
 ### 4.4 Poller (cron, every minute)
 
-1. Load enabled rules → distinct mints → watched pools (refresh a token's pool list from E5 at most every 30 min).
+1. Load enabled rules → distinct mints → watched pools (a token's pool list comes from E5 and is refreshed hourly,
+   at most 10 lists a run; stored pools stand in when E5 fails — D-043).
 2. Fetch pools with E6 in batches of 50 (≤ 3 calls at the cap of 150 pools).
 3. Append samples to `pool_state` (change-only writes); roll hourly samples; prune.
 4. Evaluate every enabled, un-snoozed rule with the pure functions in `domain/rules.ts`.
@@ -262,7 +264,7 @@ into the alarm. If that refresh fails, the alarm still fires with the snapshot.
 
 7. Once an hour, delete expired rows from `nonces` and `cache`.
 
-Work per run: ≤ 3 CoinGecko calls + ≤ 1 OAuth token + one push per firing + D1. Workers Paid allows 10,000
+Work per run: ≤ 3 CoinGecko E6 calls (+ hourly E5 list refreshes, + one E1 per wallet whose rule fires) + ≤ 1 OAuth token + one push per firing + D1. Workers Paid allows 10,000
 subrequests and 1,000 D1 queries per invocation, so neither is a wall (D-018). All reads of a run still go in
 one `db.batch()` and all writes in another: D1 runs one query at a time and every call has overhead, so
 batching is what keeps a run fast. Never one query per pool or per rule.

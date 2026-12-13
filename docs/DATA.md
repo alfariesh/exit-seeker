@@ -160,7 +160,7 @@ stored window (`token_side_usd` lets `exit_gap` compare this minute's gap with t
 
 | Rule | Evaluation |
 |---|---|
-| `liquidity_drop` | Σ quote-side liquidity of the token's watched pools now vs the **maximum** sample inside the window ≥ threshold %. Uses `quote_token_balance` (token units) as well as USD so a falling SOL price alone does not fire it. |
+| `liquidity_drop` | Σ quote-side liquidity of the token's watched pools now vs the **maximum** sample inside the window ≥ threshold %. Uses `quote_token_balance` (token units) as well as USD so a falling SOL price alone does not fire it: past balances are valued at today's quote price (D-043). |
 | `exit_gap` | Level-0 gap for the owner's position, recomputed with the current token-side reserves of the watched pools and the position snapshot (`alarm_rules.balance`, `ARCHITECTURE.md` §4.2), crosses the threshold upward. |
 | `price_drop` | Price now vs the **maximum** stored sample inside the window ≥ threshold % (the same method as `liquidity_drop`). While fewer samples than the window exist, fall back to the pool's `price_change_percentage` (m5 / m15 / h1). Moves that start and end inside one 60-second sample are not seen. |
 | `liquidity_removed` (P1) | After a `liquidity_drop` candidate on a `pumpswap`/`meteora-damm-v2` pool, call **E9** once to attach "who removed how much" to the alarm. Never polled continuously. |
@@ -181,8 +181,9 @@ exploited within one minute; data for DEXes without E9 is detected by reserve di
 |---|---|---|
 | Poller, `ceil(pools / 50)` calls per minute — **hard cap 150 watched pools** (D-018) | 3 / min | 129,600 |
 | App traffic through the proxy (cached) — budget | — | 200,000 |
-| Sample wallets warm-up, usage checks, E9 confirmations | — | 20,000 |
-| **Headroom** | | 150,400 |
+| Poller pool lists, E5 once an hour per armed token, at the 75-token cap (D-043) | 75 / h | 54,000 |
+| Sample wallets warm-up, usage checks, E9 confirmations, E1 before firings | — | 20,000 |
+| **Headroom** | | 96,400 |
 
 Guards, all in `api/src/services/coingecko.ts`:
 - Token-bucket limiter at 300 requests/min shared by all callers; exponential backoff with jitter on 429/5xx.

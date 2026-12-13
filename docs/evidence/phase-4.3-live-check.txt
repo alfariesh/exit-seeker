@@ -1,0 +1,54 @@
+# Phase 4.3 — live check of the poller (2026-12-13, UTC)
+
+Worker versions: e2a461a0 (first deploy, ~14:30) and 9b76703d (final, 14:42; reads the last run time inside the
+poller's read batch, nothing else changed). Migration 0002_poller.sql applied to the remote D1.
+Cron '* * * * *' started at 14:39:50, about ten minutes after the first deploy.
+
+## Armed rule used for the test
+Inserted directly into the remote D1 (the app's rule editor arrives in 4.4) for the owner's Solflare wallet
+DVLt…WVuy, the only wallet with a registered phone (Galaxy S23+, SM-S916B), which held 1,211,700 BONK:
+  rule 4bbc4352-… liquidity_drop, threshold 30 %, window 15 min, level alarm.
+
+## 30 minutes of cron runs (wrangler tail, every run's 'poller_run' line)
+first 2026-12-13T14:39:50.000Z  last 2026-12-13T15:13:50.000Z  runs 35  missed minutes 0
+Per-run counters over all runs:
+    35 "failedBatches":0
+    35 "fired":0
+    34 "listRefreshes":0
+     1 "listRefreshes":1
+    19 "poolsWritten":0
+    12 "poolsWritten":1
+     4 "poolsWritten":2
+     1 "swept":true
+    35 "unknownPools":0
+Errors from the poller (poller_failed, poller_pools_failed, poller_pool_list_failed, exceptions): 0
+Other non-ok events in the window: 3 app requests 'canceled' at 14:51 (the client left mid-request), not the poller.
+
+First and last run:
+  14:39:51 cron ok log:{"msg":"poller_run","ranAt":"2026-12-13T14:39:50.000Z","skipped":null,"rules":1,"tokens":1,"pools":2,"unknownPools":0,"listRefreshes":1,"listRefreshFailures":0,"failedBatches":0,"poolsWritten":2,"pending":0,"fired":0,"disabled":0,"swept":false}
+  15:13:51 cron ok log:{"msg":"poller_run","ranAt":"2026-12-13T15:13:50.000Z","skipped":null,"rules":1,"tokens":1,"pools":2,"unknownPools":0,"listRefreshes":0,"listRefreshFailures":0,"failedBatches":0,"poolsWritten":1,"pending":0,"fired":0,"disabled":0,"swept":false}
+
+## Credits
+Our daily counter (usage_daily): 821 at 14:40:44 → 889 at 15:14 (+68 in ~33 min).
+  Poller share: one E6 call a minute (2 pools ≤ 50) = 34 + one E5 pool-list refresh = 35.
+  The rest: the app in use at 14:51 (token detail, chart, 11 exit quotes), /v1/health polled by the check loop
+  (E12 at most every 5 minutes) and E1 before the simulated firings.
+CoinGecko's own count (E12 current_remaining_monthly_calls): 499,150 → 499,064.
+Budget (DATA.md §5): ceil(pools/50) E6 calls a minute = 1/min here, 3/min at the 150-pool cap; E5 hourly per token.
+
+## Stored samples after the window (change-only)
+  pool 5zpy…uyA9: 15 minute samples, 1 hourly; pool 31p1…W777: 5 minute samples, 1 hourly (35 runs).
+  Real alarm events fired: 0 (BONK's liquidity did not fall 30 %).
+
+## Simulated drop end to end (scripts/simulate-alarm.sh, admin token read from ~/keys, never printed)
+1) 14:40:22.5 drain 60 % on version e2a461a0:
+   {"outcome":"fired","headline":"Simulated: liquidity fell 60% in 1 minute","devices":1,"delivered":1}
+   Phone (S23+, locked): posted 14:40:23.97 on channel exit_alarm_v1, importance 5, 3 actions,
+   title 'Simulated: Bonk liquidity fell 60% in 1 minute', text 'Exit value is now about $2.29 (paper $2.29).'
+   (BONK's pools are deep: a 60 % drain barely moves a $2.29 position.) Screenshot phase-4.3-simulated-alarm.png.
+   Rule afterwards: last_fired_at null, pending_since null, enabled 1 — a simulation changes no rule.
+2) 15:14:33 drain 60 % on the final version 9b76703d:
+   {"simulated":true,"results":[{"ruleId":"4bbc4352-0d9b-4b0c-b025-1b553f1a9df8","type":"liquidity_drop","outcome":"fired","eventId":"37c9c58b-a26c-442b-a568-0e67381bb74a","headline":"Simulated: liquidity fell 60% in 11 minutes","devices":1,"delivered":1}]}
+   Phone: android.title=String (Simulated: Bonk liquidity fell 60% in 11 minutes), when=1797174875063 (15:14:35.06),
+   channel exit_alarm_v1, 3 actions. 'In 11 minutes' is measured from the end of the window's peak (D-043).
+   Screenshot phase-4.3-simulated-alarm-final.png.

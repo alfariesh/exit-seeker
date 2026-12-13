@@ -5,8 +5,9 @@
 
 ## Current state
 
-- **Next phase:** 4.3 (The poller) — owner item 10 (`ADMIN_TOKEN`) is done. 4.2 is done (D-042): a server test
-  alarm reaches the locked S23+ with Exit swiped away in about 1 s, with sound, vibration and the three buttons.
+- **Next phase:** 4.4 (Alarms tab and rule editor). 4.3 is done (D-043): the poller runs every minute in production;
+  a simulated BONK drain reached the locked S23+ in about 1.5 s. A BONK `liquidity_drop` rule (30 %, 15 min) for the
+  S23+ Solflare wallet was armed directly in D1 for the test and is still armed — 4.4 will show it.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -51,7 +52,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3.5 | Real exit and release-mode rehearsal | ✅ | 2026-12-13 | D-040; real BONK → USDC sale with Phantom on the release variant, finalized on chain; `docs/evidence/phase-3.5-*.png` |
 | 4.1 | Alarm rules API and push sending | ✅ | 2026-12-13 | D-041; Firebase `exit-alarm-6d866`, rules/devices/test push, 299 api tests, deployed; `docs/evidence/phase-4.1-live-check.txt` |
 | 4.2 | Notifications in the app (baseline alarm) | ✅ | 2026-12-13 | D-042; remote test ~1 s on the locked S23+, app swiped away, release variant; DND result recorded; `docs/evidence/phase-4.2-*` |
-| 4.3 | The poller | ⬜ | | |
+| 4.3 | The poller | ✅ | 2026-12-13 | D-043; cron every minute live, 35 runs / 0 errors / 0 missed, 1 E6 credit a minute; simulated alarm on the locked S23+ in ~1.5 s; 329 api tests; `docs/evidence/phase-4.3-*` |
 | 4.4 | Alarms tab and rule editor | ⬜ | | |
 | 4.5 | Alarm-grade delivery | ⬜ | | |
 | 5.1 | Home-screen widget | ⬜ | | |
@@ -85,6 +86,14 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (4.3) Cloudflare started the new `* * * * *` cron about 10 minutes after the deploy (deployed ~14:30 UTC, first run
+  14:39:50). Runs land at second ~50 of each minute.
+- (4.3) E6 `price_change_percentage` carries `m5`, `m15`, `m30`, `h1`, `h6`, `h24` (checked live on a pool,
+  2026-12-13).
+- (4.3) BONK's two largest exit pools move by more than 0.1 % most minutes, so change-only writes still write one or
+  two rows a minute for a busy token; quiet long-tail pools write far less.
+- (4.3) `wrangler tail` prints the Worker's logs with the wallet address in URLs redacted (`REDACTED`).
 
 - (4.2) expo-notifications 58.1 does not show a data-only push while the app is in the foreground (it only fires the
   received listener); the app re-posts it locally (D-042).
@@ -361,8 +370,10 @@ Record here anything a later session must know and that is not obvious from the 
 - 5.3: strip bidi control characters (U+202A–202E, U+2066–2069) and decode HTML entities in token symbols and
   names in the backend, so spam tokens cannot spoof another name (seen while choosing samples, 2.5).
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
-- 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
-  `creditLevelFor()` to slow down above 80 % of the daily budget.
+- 4.4: wire the notification's Snooze button and the Alarms tab to `POST /v1/alarms/:id/snooze` and
+  `GET /v1/alarms/history` (both live since 4.3); the alarm screen can then read events from the server instead of MMKV.
+- The poller does not know when a token migrates to a new pool between hourly list refreshes; a drained old pool
+  then reads as a drop until the list refreshes. Acceptable for v1 (it is a real exit-liquidity loss for sellers).
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 - 6.1: add the release keystore's SHA-256 to `ANDROID_CERT_FINGERPRINTS` (api/src/config/constants.ts); asset
   links are served since 3.5 with the debug key's (D-040). Before that they were missing. Today the Fake Wallet shows "Verification failed" and Phantom a red
@@ -373,6 +384,26 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Phase 4.3 done: the poller (D-043)
+- Built: cron `* * * * *` → `src/poller/run.ts` (one read batch, one write batch); E5 pool lists refreshed hourly
+  (≤ 10 a run, stored pools as fallback); E6 live 50 pools a call; change-only samples (> 0.1 %), 60 minute samples
+  + 26 hourly; `domain/rules.ts` (liquidity in payout units at today's price, price with pool-change fallback,
+  exit gap on upward crossing), 30-minute debounce, confirm for drops under 50 % (`alarm_rules.pending_since`,
+  migration 0002), snooze; E1 before a firing (zero balance turns the rule off); events + FCM fan-out;
+  `/health` freshness; hourly sweep of nonces, cache and unwatched pools; credit level "reduced" halves the pace.
+- API: `GET /v1/alarms/history`, `POST /v1/alarms/:id/snooze`, `POST /v1/admin/simulate` (ADMIN_TOKEN, digests
+  compared in constant time, 6 a minute) and `scripts/simulate-alarm.sh` (token on curl's stdin, never shown).
+- Tests: 30 new (synthetic series: slow bleed, sudden drain, recovery, missing data, SOL price move; price and gap
+  rules; samples; simulation maths; poller end to end with fake CoinGecko/FCM; admin, history, snooze routes).
+- Live: deployed (final version `9b76703d`), migration applied remotely. 35 consecutive runs 14:39:50–15:13:50 UTC,
+  no missed minute, no poller error, no unknown pool; the poller used one E6 credit a minute plus one E5.
+  Simulated 60 % drain → alarm on the locked S23+ ("Simulated: Bonk liquidity fell 60% in 1 minute") in ~1.4 s,
+  again on the final version in ~1.5 s. Evidence: `docs/evidence/phase-4.3-live-check.txt`, `phase-4.3-*.png`.
+- Not verified: a real (non-simulated) alarm — no armed token lost liquidity in the window; the "reduced" credit
+  pace (today's use is far below 80 %); the Redmi 10C (not connected; the poller has no app change).
+- Checks: `api` `npm run check` green (329 tests); `mobile` `npm run check` green (contract synced);
+  `check-secrets.sh` clean.
 
 ### 2026-12-13 — Phase 4.2 done: notifications in the app, baseline alarm (D-042)
 - Built: expo-notifications + task manager, synthesised `alarm.wav`, three channels before the permission prompt,
