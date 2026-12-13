@@ -5,13 +5,13 @@
 
 ## Current state
 
-- **Next phase:** 0.2 — in progress: scaffolded and built; install on the phone waits on owner item 14
+- **Next phase:** 0.3 — Wallet on the phone, connect and sign (needs owner item 15 first)
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid, as stated by the owner (D-018); confirm at the first deploy in 0.4.
-- **App on the phone:** not built yet
+- **App on the phone:** template debug build `com.exitapp.mobile` 0.1.0 (1), installed 2026-12-13
 - **Backend URL:** not deployed yet
 - **Open blockers:** see "Waiting on the owner"
 
@@ -23,7 +23,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 |---|---|---|---|---|
 | — | Planning docs | ✅ | 2026-12-12 | PRODUCT, DESIGN, DATA, ARCHITECTURE, ROADMAP, SUBMISSION, DECISIONS, CLAUDE.md |
 | 0.1 | Prepare the Mac and the phone | ✅ | 2026-12-13 | 23 GB free, doctor passes, phone `device`, `scripts/env.sh` |
-| 0.2 | Scaffold the app from the template | 🟨 | 2026-12-13 | scaffolded, `npm run check` green, debug APK builds; install blocked by Play Protect |
+| 0.2 | Scaffold the app from the template | ✅ | 2026-12-13 | D-020; three template tabs on the Redmi (`docs/evidence/phase-0.2-template-tabs.png`) |
 | 0.3 | Wallet on the phone, connect and sign | ⬜ | | |
 | 0.4 | Backend skeleton, deployed | ⬜ | | |
 | 0.5 | App talks to the backend | ⬜ | | |
@@ -71,7 +71,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 11 | Release keystore password and backup | 6.1 | open |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
 | 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
-| 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | open |
+| 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | done 2026-12-13 |
+| 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | open |
 
 ## Facts discovered during the build
 
@@ -103,6 +104,12 @@ Record here anything a later session must know and that is not obvious from the 
 - (0.2) The template calls the public `https://api.mainnet-beta.solana.com` from the app
   (`features/wallet/data-access/mainnet-rpc.ts`, for `.skr` and SGT). No key in it; hard rule 2 means it moves
   behind our backend in the phase that touches Seeker features (5.2) at the latest.
+- (0.2) After the owner turned off "Verify apps over USB", `adb install` succeeded at once (no MIUI window).
+- (0.2) Taps from the Mac need MIUI's "USB debugging (Security settings)" (`persist.security.adbinput`=1). It read
+  1 in 0.1 and 0 after item 14; with 0, `input tap` and argent taps fail (`INJECT_EVENTS` SecurityException).
+- (0.2) Open the dev build on Metro with
+  `adb -s ee0761e9 reverse tcp:8081 tcp:8081` then
+  `adb -s ee0761e9 shell am start -a android.intent.action.VIEW -d "exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" com.exitapp.mobile`.
 - (0.2) First debug build: 4 min 30 s, arm64 only, Gradle 9.4.1; APK 108 MB.
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
@@ -113,7 +120,13 @@ Record here anything a later session must know and that is not obvious from the 
 
 ## Session log
 
-### 2026-12-13 — Phase 0.2 started (not done)
+### 2026-12-13 — Phase 0.2 done
+- Owner turned off "Verify apps over USB"; the debug build installed and opened on the Redmi showing the
+  template's Wallet · Tools · Settings tabs in dark mode, connected to Metro. Evidence screenshot in `docs/evidence/`.
+- Checks: three tabs on the phone · `npm run check` passes · `mobile/android` ignored · nothing generated outside `mobile/`.
+- Taps from the Mac are refused now (owner item 15) — not needed for 0.2, needed for 0.3.
+
+### 2026-12-13 — Phase 0.2 started
 - Scaffolded `mobile/` with the official CLI (D-020); only `mobile/` was created. Set the identity in `app.json`,
   `.nvmrc`, `npm run check` (passes). `mobile/android` is git-ignored.
 - Debug APK builds (arm64). Install on the Redmi fails: Play Protect rejects USB installs (see facts).
