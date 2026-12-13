@@ -1,0 +1,208 @@
+{
+  "_note": "Real CoinGecko E5 response for BEAT, 2026-12-13 (GET /onchain/networks/solana/tokens/{mint}/pools?include=dex), first 7 pools, trimmed to address, name, reserve and relationships.",
+  "data": [
+    {
+      "id": "solana_12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+      "type": "pool",
+      "attributes": {
+        "address": "12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "111503.4768"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "pumpswap",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_EPkvEGjiavXW1qEMkuktppg7rQciBjAo1JR63HnwFByN",
+      "type": "pool",
+      "attributes": {
+        "address": "EPkvEGjiavXW1qEMkuktppg7rQciBjAo1JR63HnwFByN",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "115398.7488"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_2g4BjmWjZ8z8yT9UmUJxmtbuRWFB4VRfP5tadoRMuq7v",
+      "type": "pool",
+      "attributes": {
+        "address": "2g4BjmWjZ8z8yT9UmUJxmtbuRWFB4VRfP5tadoRMuq7v",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "74729.7787"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_Dcdxjzr5joPq8rHcgyNcUuQxEUJMABvHzhM9b8tVbkqw",
+      "type": "pool",
+      "attributes": {
+        "address": "Dcdxjzr5joPq8rHcgyNcUuQxEUJMABvHzhM9b8tVbkqw",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "17713.5645"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora-dlmm-pro",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_5cKPibDy9WsTaewfTMyPbA3GsLzvPsonzGMLvmsZvJER",
+      "type": "pool",
+      "attributes": {
+        "address": "5cKPibDy9WsTaewfTMyPbA3GsLzvPsonzGMLvmsZvJER",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "9464.6205"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_6c6CrcKQhk3bnm3Te62ohqMPfay2CtESefrwva2kYyiY",
+      "type": "pool",
+      "attributes": {
+        "address": "6c6CrcKQhk3bnm3Te62ohqMPfay2CtESefrwva2kYyiY",
+        "name": "BEAT / USDC",
+        "reserve_in_usd": "18691.0323"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium-clmm",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_2aaN61xtzQifx7paAPYmZr7CUo2uFpUyRYGx1R8HAB1y",
+      "type": "pool",
+      "attributes": {
+        "address": "2aaN61xtzQifx7paAPYmZr7CUo2uFpUyRYGx1R8HAB1y",
+        "name": "BEATDOG / BEAT",
+        "reserve_in_usd": "10286.8462"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3hKz68dudLPWqhnW5TVuEQ2j9PgEyGnTvJJyYJxG37fq",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "pump-fun",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  ]
+}

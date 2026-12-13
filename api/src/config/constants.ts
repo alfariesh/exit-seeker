@@ -29,6 +29,24 @@ export const TOKEN_META_BATCH = 50
 /** Icons and names rarely change; a week keeps credits for live data. */
 export const TOKEN_META_FRESH_SECONDS = 7 * 24 * 60 * 60
 
+/** Token detail (DATA.md §2 TTLs). Level 1 works over the largest pools by reserve (DATA.md §3). */
+export const LEVEL1_MAX_POOLS = 5
+export const TOKEN_FRESH_SECONDS = 60
+export const POOL_LIST_FRESH_SECONDS = 60
+/** E6 for the app; the poller (4.3) reads pools uncached. */
+export const POOL_STATE_FRESH_SECONDS = 30
+export const SECURITY_FRESH_SECONDS = 10 * 60
+export const HOLDERS_FRESH_SECONDS = 10 * 60
+export const WALLET_PNL_FRESH_SECONDS = 5 * 60
+/** How long token-detail answers are kept to stand in when CoinGecko fails (their true age is reported). */
+export const TOKEN_DETAIL_KEEP_SECONDS = 6 * 60 * 60
+/** E7 must be asked for exactly 40 rows (DATA.md §2). */
+export const TOP_HOLDERS_COUNT = 40
+/** E2 page size (its maximum). */
+export const WALLET_PNL_PAGE_SIZE = 300
+export const CHART_FRESH_SECONDS = 60
+export const CHART_KEEP_SECONDS = 60 * 60
+
 /** E12 usage check. */
 export const USAGE_FRESH_SECONDS = 5 * 60
 

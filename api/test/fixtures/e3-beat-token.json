@@ -1,0 +1,18 @@
+{
+  "_note": "Real CoinGecko E3 response for BEAT, 2026-12-13 (GET /onchain/networks/solana/tokens/multi/{mint}), trimmed to the fields Exit reads.",
+  "data": [
+    {
+      "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+      "type": "token",
+      "attributes": {
+        "address": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+        "name": "Heartbeat",
+        "symbol": "BEAT",
+        "decimals": 6,
+        "image_url": "https://assets.geckoterminal.com/ydccg37chrfbx0035csqi1msfssd",
+        "price_usd": "0.001529678937",
+        "total_reserve_in_usd": "103064.813002760456118946308114"
+      }
+    }
+  ]
+}

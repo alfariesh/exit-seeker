@@ -1,0 +1,24 @@
+{
+  "_note": "Real CoinGecko E4 response for BEAT, 2026-12-13 (GET /onchain/networks/solana/tokens/{mint}/info), trimmed to the fields Exit reads.",
+  "data": {
+    "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+    "type": "token",
+    "attributes": {
+      "address": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+      "gt_score": 62.252272727272725,
+      "holders": {
+        "count": 7555,
+        "distribution_percentage": {
+          "top_10": "22.5172",
+          "11_20": "10.5881",
+          "21_40": "13.1041",
+          "rest": "53.7906"
+        }
+      },
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "developer_holding_percentage": "0.0"
+    }
+  }
+}

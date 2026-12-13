@@ -1,0 +1,60 @@
+{
+  "_note": "Real CoinGecko E7 response for BEAT, 2026-12-13 (GET /onchain/networks/solana/tokens/{mint}/top_holders?holders=40), first 6 of 40 holders. Public on-chain data.",
+  "data": {
+    "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+    "type": "top_holder",
+    "attributes": {
+      "last_updated_at": "2026-12-13T08:10:00Z",
+      "holders": [
+        {
+          "rank": 1,
+          "address": "12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+          "label": "LP",
+          "amount": "36942797.036579",
+          "percentage": "3.9123",
+          "value": "56446.91"
+        },
+        {
+          "rank": 2,
+          "address": "8fBWb8kEDqqBLwYSb5shzmFcceJoPmcFUySq3Ec3sieW",
+          "label": null,
+          "amount": "28066964.405103",
+          "percentage": "2.9723",
+          "value": "42885.05"
+        },
+        {
+          "rank": 3,
+          "address": "FwvA2Hhx7iqkH1KzxPVcu27fwa3WMcr9mAs2c9SiPK84",
+          "label": null,
+          "amount": "27038160.1235",
+          "percentage": "2.8634",
+          "value": "41313.08"
+        },
+        {
+          "rank": 4,
+          "address": "BNGtXYwbtDagipXx789HaPQmAGD7g2S7XqDyYwGRpV91",
+          "label": null,
+          "amount": "24047372.313281",
+          "percentage": "2.5466",
+          "value": "36743.29"
+        },
+        {
+          "rank": 5,
+          "address": "BLvwUkZWoBmXM7zqUnjDGVFtyDo67WhCCyXj4itVENG5",
+          "label": null,
+          "amount": "22923728.381166",
+          "percentage": "2.4276",
+          "value": "35026.41"
+        },
+        {
+          "rank": 6,
+          "address": "G3gZWqrYkNmYFKYCyfRCNtGuxdyuE2wiYKkZpiZn4WSS",
+          "label": null,
+          "amount": "17676669.810837",
+          "percentage": "1.872",
+          "value": "27009.15"
+        }
+      ]
+    }
+  }
+}

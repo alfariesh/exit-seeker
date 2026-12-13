@@ -5,8 +5,8 @@
 
 ## Current state
 
-- **Next phase:** 2.3 (Token detail API). 3.2 still waits for the owner's real-wallet check (~10 min, owner item
-  4); everything else in 3.2 passed with the Fake Wallet. 2.5 was done first at the owner's request (2026-12-13).
+- **Next phase:** 2.4 (Token detail screen, live). 3.2 still waits for the owner's real-wallet check (~10 min,
+  owner item 4); everything else in 3.2 passed with the Fake Wallet.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -37,7 +37,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 1.3 | Navigation shell with mock screens | ✅ | 2026-12-13 | D-027; all routes on fixtures, four states for Portfolio and Token, shared-element transition, glass tab bar; `docs/evidence/phase-1.3-*.png` |
 | 2.1 | Portfolio API | ✅ | 2026-12-13 | D-028; `GET /v1/wallets/:address/portfolio` live, cache 60 s, 58 api tests |
 | 2.2 | Portfolio screen, live | ✅ | 2026-12-13 | D-029; live portfolio for watch/owner, paste, pull to refresh, hide dust, offline cold start; `docs/evidence/phase-2.2-*.png` |
-| 2.3 | Token detail API | ⬜ | | |
+| 2.3 | Token detail API | ✅ | 2026-12-13 | D-033; `GET /v1/tokens/:mint` + `/chart` live, matched GeckoTerminal by hand; 163 api tests; `docs/evidence/phase-2.3-live-check.txt` |
 | 2.4 | Token detail screen, live | ⬜ | | |
 | 2.5 | Sample wallets and first-run polish | ✅ | 2026-12-13 | D-032; 3 live sample wallets, 5 grades, first run 20.5 s on the Redmi; `docs/evidence/phase-2.5-*` |
 | 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
@@ -81,6 +81,14 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (2.3) Live pump-fun curves price at `(SOL + 30) / (tokens + 279.9 M)` (D-033); CoinGecko lists curves of other
+  tokens quoted in yours (e.g. "TENT / Rent"), which are not exits.
+- (2.3) Concentrated pools' (Meteora DLMM, Orca, Raydium CLMM) real balances do not match their price — never
+  feed them to a constant-product formula as they are (D-033).
+- (2.3) New DEX id seen: `meteora-dlmm-pro` ("Meteora DLMM Pro"); unknown ids are modelled as concentrated.
+- (2.3) Live check of the token endpoint: `docs/evidence/phase-2.3-live-check.txt` (compact curl printer; the
+  GeckoTerminal pool pages read fine in the built-in browser with `get_page_text` / `innerText`).
 
 - (2.5) E7 top-holder lists of thin-pool tokens are full of bots and fee wallets holding 100+ tokens; wallets that
   appear in only one or two lists are the ordinary-sized ones. Picks were checked through our own portfolio route.
@@ -249,7 +257,12 @@ Record here anything a later session must know and that is not obvious from the 
 
 - Settings switches alarm sound and speak the alarm are saved but nothing reads them yet (4.5); each says so on
   screen. Hide dust is wired since 2.2.
-- Token-detail fixture types (`mobile/src/lib/fixtures/tokens.ts`) move into `api/src/contract.ts` in 2.3.
+- Token-detail types are in `api/src/contract.ts` since 2.3; 2.4 deletes the fixture types in
+  `mobile/src/lib/fixtures/tokens.ts` when the screen goes live.
+- 2.4: the portfolio list (Level 0) and the detail (Level 1) can show different grades for one token (D-033);
+  consider a line on the detail such as "Checked against each pool" so the change is not a surprise.
+- Negative cache for unknown mints (404s cost no credit but use the per-minute limit) if the poller or abuse makes
+  it matter.
 - `@solana-mobile/skr-genesis-token` and `@solana-mobile/skr-domain` are still installed but unused after the
   template hooks were removed (D-027); 5.2 decides whether the app needs them at all.
 
@@ -271,6 +284,22 @@ Record here anything a later session must know and that is not obvious from the 
 - Report the wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug upstream once the repository is public (D-031).
 
 ## Session log
+
+### 2026-12-13 — Phase 2.3 done
+- `GET /v1/tokens/:mint[?wallet=]` and `GET /v1/tokens/:mint/chart?range=24h|7d` (D-033). New pure modules:
+  `dex-models.ts`, `pools.ts` (orientation, exit pools, split), Level 1 in `exit-value.ts`, `signals.ts`,
+  `liquidity-change.ts` (reads the poller's `pool_state` samples once they exist), `pnl.ts`, `chart.ts`,
+  `token-detail.ts`; services `token-data.ts` (E2–E8 with per-call cache and stale fallback) and
+  `token-detail.ts` (parallel blocks, per-block failure isolation); route `routes/tokens.ts`. Contract synced.
+- Two corrections found by checking live data (D-033, DATA.md updated): concentrated pools are priced at the pool
+  price (raw balances gave 2.5 × the paper value), and only pools that pay out SOL / staked SOL / stablecoins count
+  as exits (other tokens' curves made a thin position look liquid). Pump.fun curve offsets verified live.
+- Live (version `a853ee7f`): JUP (liquid), WBTC (liquid position), Rent (thin in the list → trapped in detail),
+  BEAT (PumpSwap, holder #2: tight, rank 2, PnL), VJRA (trapped), native SOL, unknown mint 404, bad mint 400,
+  charts 96 and 28 points. BEAT, JUP and Rent pools matched GeckoTerminal by hand. 227 credits used today.
+- Forced upstream failures are covered by route tests with a fake CoinGecko (security, pools, token + holders +
+  PnL + wallet, all core → 502); not forced on the live Worker.
+- Checks: `npm run check` green in `api/` (163 tests, 45 new) and `mobile/` (169 tests, contract copy only).
 
 ### 2026-12-13 — Phase 2.5 done (done before 3.2's real-wallet check, at the owner's request)
 - Three public wallets chosen with E11 + E7 and checked through our own portfolio route (D-032), stored in

@@ -19,6 +19,7 @@ import {
 import { addCoinGeckoCall, readCoinGeckoCalls, utcDay } from '../db/usage'
 import type { WalletBalanceRow } from '../domain/portfolio'
 import { cacheGet, cachePut } from '../lib/cache'
+import { AppError } from '../lib/errors'
 import { TokenBucket } from '../lib/limiter'
 
 // The only door to CoinGecko (DATA.md §1, §5). Every call passes the shared token bucket, the daily credit guard,
@@ -34,6 +35,19 @@ export class CoinGeckoError extends Error {
   ) {
     super(message)
     this.name = 'CoinGeckoError'
+  }
+}
+
+/** How a CoinGecko failure reaches the app (D-028): budget → 503, busy → 503, anything else → 502. */
+export function coinGeckoAppError(err: unknown): unknown {
+  if (!(err instanceof CoinGeckoError)) return err
+  switch (err.kind) {
+    case 'budget':
+      return new AppError(503, 'data_delayed', 'Live data is paused for a while. Try again later.')
+    case 'rate_limited':
+      return new AppError(503, 'upstream_busy', 'The market data service is busy. Try again in a minute.')
+    default:
+      return new AppError(502, 'upstream_error', 'Market data is unavailable right now. Try again soon.')
   }
 }
 
@@ -144,6 +158,9 @@ export type WalletBalances = {
 }
 
 type Query = Record<string, string | number>
+
+/** A value from CoinGecko or our cache, with the time it was fetched upstream. */
+export type Fetched<T> = { value: T; fetchedAtMs: number; source: 'live' | 'cache' }
 
 export type CoinGeckoDeps = {
   fetch: typeof fetch
@@ -274,6 +291,35 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
     return result
   }
 
+  /**
+   * A cached call for the token-detail endpoints (DATA.md §2 TTLs). `schema` must be free of transforms: its
+   * output is what is stored, and it is parsed again on the way out of the cache. Fresh for `freshSeconds`; an
+   * older copy, kept up to `keepSeconds`, answers when CoinGecko fails or the daily budget is spent.
+   */
+  async function cachedRequest<T>(
+    key: string,
+    path: string,
+    query: Query,
+    schema: z.ZodType<T>,
+    freshSeconds: number,
+    keepSeconds: number,
+  ): Promise<Fetched<T>> {
+    const hit = await cacheGet(env.DB, key, schema, freshSeconds, deps.now())
+    if (hit && hit.ageSeconds < freshSeconds) return { value: hit.value, fetchedAtMs: hit.storedAtMs, source: 'cache' }
+    try {
+      const value = await request(path, query, schema)
+      const fetchedAtMs = deps.now()
+      await cachePut(env.DB, key, value, keepSeconds, fetchedAtMs)
+      return { value, fetchedAtMs, source: 'live' }
+    } catch (err) {
+      if (hit && err instanceof CoinGeckoError) {
+        console.warn(JSON.stringify({ msg: 'served_stale', key, kind: err.kind, ageSeconds: hit.ageSeconds }))
+        return { value: hit.value, fetchedAtMs: hit.storedAtMs, source: 'cache' }
+      }
+      throw err
+    }
+  }
+
   /** E12: monthly credits left on the account, checked at most every 5 minutes. */
   async function getRemainingCredits(): Promise<number> {
     const key = 'cg:e12:usage'
@@ -285,7 +331,7 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
     return body.current_remaining_monthly_calls
   }
 
-  return { getWalletBalances, getTokenMetadata, getRemainingCredits }
+  return { getWalletBalances, getTokenMetadata, getRemainingCredits, cachedRequest }
 }
 
 export type CoinGeckoClient = ReturnType<typeof createCoinGeckoClient>

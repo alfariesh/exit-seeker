@@ -614,3 +614,45 @@
   fixtures (until 2.4) and the developer "empty" state.
 - **"Explore a sample wallet" opens a choice, not a wallet.** With three samples that each tell a different story,
   one extra tap is worth it; the timed first run was still 20.5 s of the 60 s budget.
+
+## D-033 — Token detail API: Level 1, signals and block isolation (Phase 2.3)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Pump.fun curve offsets verified.** For eleven live SOL-quoted `pump-fun` pools (E6, 2026-12-13), CoinGecko's
+  price equalled `(Q + 30) / (B + 279,900,000)` to within 0.01 % for ten and 1 % for one; the real balances alone
+  give a price about 2.8 × too low. The bonding-curve model is therefore used, with these constants, for curves
+  quoted in SOL only (a curve quoted in another token did not match). Sells are capped at the real SOL balance.
+- **Concentrated pools are priced at the pool price, not from raw balances (correction to DATA.md §3).** Live
+  Meteora/Orca/CLMM balances do not reflect the price (one Meteora BEAT/SOL pool held balances implying $0.0093 a
+  token while BEAT traded at $0.0015), so the planned "constant product on real balances, capped at the quote
+  balance" returned 2.5 × the paper value for a real position. These pools are now modelled as a constant-product
+  pool holding their quote side and an equal value of the token (`B' = Q × quote price / token price`), still
+  capped at the quote balance. Constant-product DEXes keep their real balances, which match their price.
+- **Exit assets.** Level 1 routes a sell only into pools that pay out SOL, liquid-staked SOL (JitoSOL, mSOL, bSOL,
+  JupSOL, INF) or a stablecoin. Live, RentCoin's pump-fun pools were other tokens' curves quoted in Rent; counting
+  them made a thin position look fully liquid. The top 5 pools are the 5 largest exit pools; a token with none has
+  no exit at Level 1 (multi-hop routes are for the exact quote, Level 2). Exit pools without numbers → Level 0.
+- **Level 1 never exceeds paper value**; a pool quoted above the reference price does not create a negative gap.
+- **Confidence** is the weakest model among pools carrying ≥ 10 % of the sell; Level-0 fallback is `low`,
+  SOL/stablecoins and honeypots `high`, unpriced `null`. Most real tokens come out `low` because their largest
+  pools are concentrated — that is the honest answer with CoinGecko's data.
+- **Level 1 vs Level 0 can disagree.** The portfolio list keeps Level 0 (no extra calls, DATA.md §3); the detail
+  uses Level 1. Seen live: RentCoin is *thin* in the list and *trapped* in the detail (its only SOL pool is
+  lopsided). The detail is the better estimate; 2.4 shows the detail's own grade.
+- **Signal tones not set by DATA.md §4:** `liquidity` is `bad` below the $500 no-exit floor, `neutral` while no
+  stored samples exist (the poller writes them from 4.3), `good` otherwise; `sell_pressure` is `neutral` unless
+  bad; the other signals are `good` below their thresholds. Unknown facts are left out.
+- **Block isolation.** Token (E3), pools (E5 → E6), security (E4), holders (E7, only with `?wallet=`), PnL (E2,
+  only with a wallet) and position (E1) are fetched in parallel; a failure empties its block and lists it in
+  `unavailable`. Pools failing → Level 0 from the wallet's E1 row. Only when token, pools and security all fail and
+  there is no position does the route answer 502/503. A 404 from CoinGecko means "unknown token", not a failure;
+  E3 empty + no pools + no position → 404 `token_not_found`. SOL and stablecoins never 404 and fetch no E4/E7.
+- **Caching:** every call is cached on its own with DATA.md §2 TTLs (E3/E5 60 s, E6 30 s, E4/E7 10 min, E2 5 min,
+  E8 60 s) and kept 6 h (E8: 1 h) as a stale fallback; `updatedAt` is the oldest of token, pools and position.
+  Cached values are the trimmed upstream shape (zod schemas without transforms), so the cache re-parses them.
+  A cold detail view costs up to 7 credits (E1 usually cached from the portfolio); the chart 1 per range.
+- **E2 per wallet:** no token filter, so one page of 300 sorted by `total_buy_usd_desc` — the positions a person
+  spent most on come first. A token outside that page has no PnL block.
+- **Chart:** 24 h = 96 × 15-minute candles, 7 d = 168 × 1-hour candles, USD closes oldest first. Young tokens and
+  quiet hours give fewer points (empty intervals are not padded).
+- **Mobile fixtures:** the contract now holds the token-detail types; the app still draws its 1.3 fixtures, which
+  2.4 replaces with the live endpoint.

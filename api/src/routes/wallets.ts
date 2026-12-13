@@ -5,7 +5,7 @@ import { portfolioQuerySchema } from '../contract'
 import { isSolanaAddress } from '../domain/solana-address'
 import { AppError } from '../lib/errors'
 import { FixedWindowLimiter } from '../lib/rate-limit'
-import { CoinGeckoError } from '../services/coingecko'
+import { coinGeckoAppError } from '../services/coingecko'
 import { loadPortfolio } from '../services/portfolio'
 
 export const walletRoutes = new Hono<{ Bindings: Env }>()
@@ -35,18 +35,6 @@ walletRoutes.get('/:address/portfolio', async (c) => {
   try {
     return c.json(await loadPortfolio(c.env, address, includeDust))
   } catch (err) {
-    throw toAppError(err)
+    throw coinGeckoAppError(err)
   }
 })
-
-function toAppError(err: unknown): unknown {
-  if (!(err instanceof CoinGeckoError)) return err
-  switch (err.kind) {
-    case 'budget':
-      return new AppError(503, 'data_delayed', 'Live data is paused for a while. Try again later.')
-    case 'rate_limited':
-      return new AppError(503, 'upstream_busy', 'The market data service is busy. Try again in a minute.')
-    default:
-      return new AppError(502, 'upstream_error', 'Market data is unavailable right now. Try again soon.')
-  }
-}

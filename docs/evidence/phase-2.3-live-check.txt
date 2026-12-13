@@ -1,0 +1,140 @@
+Phase 2.3 — live check of GET /v1/tokens/:mint and /chart (2026-12-13, Worker version a853ee7f)
+===============================================================================================
+
+How it was made: curl against https://exit-api.alfarieshsalman.workers.dev/v1/tokens/<mint>[?wallet=<address>]
+and /chart?range=24h|7d, printed compactly. Wallets are public on-chain addresses (the sample wallets of D-032,
+and the #2 top holder of BEAT from E7); no owner is described.
+
+Hand comparison with GeckoTerminal (same minutes, pool pages opened in a browser)
+---------------------------------------------------------------------------------
+BEAT (PumpSwap token), pool 12y22…QXv2 (PumpSwap BEAT / SOL)
+  GeckoTerminal: price $0.001541, 24h +133.24 %, liquidity $111.9K, SOL side ~$55.87K, GT score 62,
+                 mint/freeze authority NO; other pools: Meteora $109.77K, Meteora $71.97K, Meteora DLMM Pro $17.69K,
+                 Raydium (CLMM) BEAT/USDC $19.06K
+  Exit API:      price $0.00154094, 24h 133.24 %, reserve $111,923.77, sell side $55,400.41, trust score 62,
+                 mint/freeze good; Meteora $109,731, Meteora $71,811, DLMM Pro $17,662, Raydium (CLMM) $18,666
+  → match (seconds apart; the BEATDOG/BEAT pump-fun curve is left out on purpose: it pays out BEAT's own
+    long-tail token, not SOL or a stablecoin — D-033)
+
+JUP (liquid), pool C8Gr6…NNwg (Meteora JUP / SOL)
+  GeckoTerminal: price $0.2076, 24h +6.26 %, SOL side ~$832.92K, GT score 90, mint/freeze NO;
+                 Orca JUP/SOL $416.18K, Meteora JUP/USDC $178.18K, Meteora JUP/SOL $162.05K
+  Exit API:      price $0.207629, 24h 6.26 %, sell side $828,369.76, trust score 90, mint/freeze good;
+                 Orca $416,136, Meteora JUP/USDC $177,333, Meteora JUP/SOL $161,904
+  → match
+
+Rent (thin in the portfolio list, Level 0), pool 4iS1o…gaTP (PumpSwap Rent / SOL)
+  GeckoTerminal: price $0.00001304, liquidity $6.7K, Rent side 288,185,135 (~$3.85K), SOL side 48.64 (~$2.83K)
+  Exit API:      price $0.0000130391, reserve $6,668, sell side $2,825
+  → match. The pool itself is lopsided: at its balances a sale gets ~26 % less than the last trade price, so
+    Level 1 grades this position trapped (gap ~29 %), where Level 0 — which also counted three pump-fun curves
+    of other tokens quoted in Rent — said thin (4 %). Hand check: 11,096,758 Rent into 288,185,135 Rent /
+    48.64 SOL → 48.64 × 11.10 / 299.28 × 0.997 = 1.799 SOL ≈ $104.7 at $58.2 (API: $104.50).
+
+Forced upstream failure: proven by the route tests with a fake CoinGecko (test/tokens-route.test.ts): security
+500 → only `security` unavailable; pools 400 → Level-0 fallback; token, holders, PnL and wallet 400 → the pools,
+signals and exit block are still served; token + pools + security all failing → 502. Not forced on the live
+Worker (that would need a code change to break CoinGecko on purpose).
+
+CoinGecko credits used today after these checks: 227 of the 16,000 daily budget.
+
+Live output (second run, after the last deploy)
+-----------------------------------------------
+== JUP — liquid, no wallet
+200 0.934761s
+JUP | Jupiter | price 0.207629 | 24h 6.26 | grade None None None | unavailable [] | 2026-12-13T08:27:40.537Z
+  position None
+  pool Meteora            JUP / SOL          concentrated     reserve 1391898.87 sell side 828369.76 share 57.14 vol24h 1307329.8 C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg
+  pool Orca               JUP / SOL          concentrated     reserve 416135.99 sell side 287625.57 share 19.84 vol24h 813196.16 C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz
+  pool Meteora            JUP / JitoSOL      concentrated     reserve 300407.54 sell side 167385.17 share 11.55 vol24h 87646.38 2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL
+  pool Meteora            JUP / USDC         concentrated     reserve 177332.85 sell side 56475.99 share 3.9 vol24h 108877.41 HfgjZDmexhFVD28Vkb1NbQwWeXP3uDcVTLPjSGHmRHhL
+  pool Meteora            JUP / SOL          concentrated     reserve 162020.92 sell side 109768.21 share 7.57 vol24h 95774.03 HdsFGjjY46twFKjqHqUyT2bnRS4XCo1HaExts5CSNprU
+  signal liquidity        neutral 1449624.7 {'sellSideUsd': 1449624.7, 'change1hPct': None, 'change24hPct': None}
+  signal sell_pressure    neutral None {'sells': 214, 'buys': 297, 'netBuyVolumeUsd': -25685.82}
+  signal holders_top10    warn    64.71 {'top10Pct': 64.71}
+  signal mint_authority   good    None {'enabled': False}
+  signal freeze_authority good    None {'enabled': False}
+  signal trust_score      good    90 {'score': 90}
+  signal dev_holding      good    0 {'pct': 0}
+  pnl None
+== WBTC — liquid position, sample wallet A
+200 1.147915s
+WBTC | Wrapped BTC (Wormhole) | price 48476.02 | 24h 2.1 | grade liquid level1 low | unavailable [] | 2026-12-13T08:27:41.612Z
+  position {'balance': '0.00021236', 'paperValueUsd': 10.3, 'exitValueUsd': 10.27, 'gapPct': 0.38, 'gapUsd': 0.038771}
+  pool Orca               WBTC / SOL         concentrated     reserve 1483129.61 sell side 1106894.33 share 81.42 vol24h 3687395.81 B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA
+  pool Meteora            WBTC / SOL         concentrated     reserve 236269.4 sell side 165892 share 12.2 vol24h 1950453.9 4kdxjt8pKEW4qV4ji4HANixwswDJw3Egn8L4x2BEWQqT
+  pool Orca               WBTC / USDC        concentrated     reserve 105548.99 sell side 24039.43 share 1.77 vol24h 418026.68 55BrDTCLWayM16GwrMEQU57o4PTm6ceF9wavSdNZcEiy
+  pool Meteora            WBTC / USDC        concentrated     reserve 82680.14 sell side 38181.6 share 2.81 vol24h 20867.01 5NQTw1WqVEt6wP1LmohsrYDyJp2NDipdv6eULVNByXMb
+  pool Raydium (CLMM)     WBTC / SOL 0.05%   concentrated     reserve 42660.27 sell side 24560.82 share 1.81 vol24h 130708.98 HCfytQ49w6Dn9UhHCqjNYTZYQ6z5SwqmsyYYqW4EKDdA
+  signal liquidity        neutral 1359568.19 {'sellSideUsd': 1359568.19, 'change1hPct': None, 'change24hPct': None}
+  signal sell_pressure    neutral None {'sells': 829, 'buys': 714, 'netBuyVolumeUsd': -22205.51}
+  signal holders_top10    warn    62.39 {'top10Pct': 62.39}
+  signal mint_authority   bad     None {'enabled': True}
+  signal freeze_authority good    None {'enabled': False}
+  signal trust_score      good    84 {'score': 84}
+  signal dev_holding      good    0 {'pct': 0}
+  pnl None
+== Rent — thin position, sample wallet A
+200 0.941323s
+Rent | RentCoin | price 1.30391e-05 | 24h 64.98 | grade trapped level1 high | unavailable [] | 2026-12-13T08:27:41.781Z
+  position {'balance': '11096758.271257', 'paperValueUsd': 147.38, 'exitValueUsd': 104.5, 'gapPct': 29.09, 'gapUsd': 42.87}
+  pool PumpSwap           Rent / SOL         constant_product reserve 6675.69 sell side 2827.09 share 99.99 vol24h 47727.37 4iS1og2hwwbDbgNfaZ3UxMFUxz3MdxtLpazAKMrEgaTP
+  pool Meteora DAMM V2    Rent / SOL         constant_product reserve 0.6561 sell side 0.340938 share 0.01 vol24h 0.993073 QHJaYk6bBu7KiLEDovMbBYN59uZHuYHgHnbygoDqCFR
+  pool Pump.fun           Rent / SOL         bonding_curve    reserve 0 sell side 0 share None vol24h 0 CkvYZkQMweYUedXCxZDjGMziMaBerzAqdnPYYEi2UxtW
+  signal liquidity        neutral 2827.43 {'sellSideUsd': 2827.43, 'change1hPct': None, 'change24hPct': None}
+  signal sell_pressure    neutral None {'sells': 30, 'buys': 26, 'netBuyVolumeUsd': -25.87}
+  signal holders_top10    warn    51.94 {'top10Pct': 51.94}
+  signal your_rank        neutral 21 {'rank': 21, 'sharePct': 1.16}
+  signal mint_authority   good    None {'enabled': False}
+  signal freeze_authority good    None {'enabled': False}
+  signal trust_score      good    54 {'score': 54}
+  signal dev_holding      good    0 {'pct': 0}
+  pnl None
+== BEAT — PumpSwap token, top holder #2
+200 1.334764s
+BEAT | Heartbeat | price 0.00153855 | 24h 129.07 | grade tight level1 low | unavailable [] | 2026-12-13T08:27:44.020Z
+  position {'balance': '28066964.405103', 'paperValueUsd': 43716.03, 'exitValueUsd': 36141.63, 'gapPct': 17.33, 'gapUsd': 7574.4}
+  pool PumpSwap           BEAT / SOL         constant_product reserve 112294.74 sell side 55864.13 share 23.64 vol24h 6207436.51 12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2
+  pool Meteora            BEAT / SOL         concentrated     reserve 109731.35 sell side 93796.37 share 39.69 vol24h 591032.43 EPkvEGjiavXW1qEMkuktppg7rQciBjAo1JR63HnwFByN
+  pool Meteora            BEAT / SOL         concentrated     reserve 71961.95 sell side 66978.12 share 28.34 vol24h 773681.5 2g4BjmWjZ8z8yT9UmUJxmtbuRWFB4VRfP5tadoRMuq7v
+  pool Raydium (CLMM)     BEAT / USDC        concentrated     reserve 19049.48 sell side 6277.59 share 2.66 vol24h 119696.64 6c6CrcKQhk3bnm3Te62ohqMPfay2CtESefrwva2kYyiY
+  pool Meteora DLMM Pro   BEAT / SOL         concentrated     reserve 17719.81 sell side 13406.37 share 5.67 vol24h 326763.43 Dcdxjzr5joPq8rHcgyNcUuQxEUJMABvHzhM9b8tVbkqw
+  signal liquidity        neutral 236322.59 {'sellSideUsd': 236322.59, 'change1hPct': None, 'change24hPct': None}
+  signal sell_pressure    neutral None {'sells': 2496, 'buys': 2053, 'netBuyVolumeUsd': -8209.93}
+  signal holders_top10    good    22.51 {'top10Pct': 22.51}
+  signal your_rank        neutral 2 {'rank': 2, 'sharePct': 2.97}
+  signal mint_authority   good    None {'enabled': False}
+  signal freeze_authority good    None {'enabled': False}
+  signal trust_score      good    62 {'score': 62}
+  signal dev_holding      good    0 {'pct': 0}
+  pnl {'realizedUsd': 0, 'unrealizedUsd': 16361.67, 'unrealizedPct': 83.81, 'costBasisUsd': 19521.93, 'averageBuyPriceUsd': 0.000695548, 'buyCount': 8, 'sellCount': 0}
+== VJRA — trapped position, sample wallet B
+200 0.936666s
+VJRA | Vajra Coin | price 8.62 | 24h -0.06 | grade trapped level1 low | unavailable [] | 2026-12-13T08:27:45.113Z
+  position {'balance': '168.717464371', 'paperValueUsd': 1454.39, 'exitValueUsd': 1117.65, 'gapPct': 23.15, 'gapUsd': 336.74}
+  pool Raydium (CLMM)     VJRA / USDT        concentrated     reserve 9727.14 sell side 4891.09 share 100 vol24h 171078.59 7tRxsHPnNEfuErqoSC6eVBmCB6subfiqVuJ9NGWNBanD
+  signal liquidity        neutral 4891.09 {'sellSideUsd': 4891.09, 'change1hPct': None, 'change24hPct': None}
+  signal sell_pressure    neutral None {'sells': 67, 'buys': 64, 'netBuyVolumeUsd': -489.35}
+  signal holders_top10    bad     98.84 {'top10Pct': 98.84}
+  signal your_rank        neutral 24 {'rank': 24, 'sharePct': 0}
+  signal trust_score      warn    40 {'score': 40}
+  pnl {'realizedUsd': 0, 'unrealizedUsd': 250.07, 'unrealizedPct': 20.82, 'costBasisUsd': 1201.37, 'averageBuyPriceUsd': 7.12, 'buyCount': 20, 'sellCount': 0}
+== SOL — native, sample wallet A
+200 0.941901s
+SOL | Solana | price 58.22 | 24h 0.75 | grade liquid known_liquid high | unavailable [] | 2026-12-13T08:27:41.781Z
+  position {'balance': '0.081512074', 'paperValueUsd': 4.74, 'exitValueUsd': 4.74, 'gapPct': 0, 'gapUsd': 0}
+  pool Orca               SOL / USDC         concentrated     reserve 14283592.77 sell side 2713480.59 share 31.54 vol24h 36437267.65 Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE
+  pool Raydium            SOL / USDC         constant_product reserve 9412799.12 sell side 4708588.4 share 54.72 vol24h 1321990.48 58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWBkwMihLYQo2
+  pool Raydium (CLMM)     SOL / USDC         concentrated     reserve 4644574.99 sell side 720151.79 share 8.37 vol24h 6816275.37 3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv
+  pool Meteora            SOL / USDC         concentrated     reserve 2445716.5 sell side 462170.64 share 5.37 vol24h 4742920.96 5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6
+  pnl None
+== unknown mint (a wallet address)
+404 0.431351s
+{'error': {'code': 'token_not_found', 'message': 'CoinGecko has no data for this token.'}}
+== bad mint
+400 0.124551s
+{'error': {'code': 'invalid_mint', 'message': 'That is not a valid Solana token address.'}}
+== chart BEAT 24h
+96 points 2026-12-12 08:30:00 0.000770768 -> 2026-12-13 08:15:00 0.00153855 | updated 2026-12-13T08:27:47.691Z
+== chart BEAT 7d
+28 points 2026-12-12 05:00:00 0.000402332 -> 2026-12-13 08:00:00 0.00153855 | updated 2026-12-13T08:27:48.324Z

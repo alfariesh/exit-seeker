@@ -1,0 +1,305 @@
+{
+  "_note": "Real CoinGecko E6 response for the 5 largest BEAT pools, 2026-12-13 (GET /onchain/networks/solana/pools/multi/{addresses}?include=dex&include_composition=true&include_volume_breakdown=true), trimmed to the fields Exit reads.",
+  "data": [
+    {
+      "id": "solana_EPkvEGjiavXW1qEMkuktppg7rQciBjAo1JR63HnwFByN",
+      "type": "pool",
+      "attributes": {
+        "address": "EPkvEGjiavXW1qEMkuktppg7rQciBjAo1JR63HnwFByN",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "115398.7488",
+        "base_token_balance": "10706487.462379",
+        "quote_token_balance": "1702.360387507",
+        "base_token_liquidity_usd": "16179.0015753670045246277143460827791547998030092971968",
+        "quote_token_liquidity_usd": "99219.7472246317633678372105761386274627782304",
+        "base_token_price_usd": "0.00151120625611862941283567045579355411664445631579826581358003281",
+        "quote_token_price_usd": "58.286187123461322031250053988104100661207124167",
+        "price_change_percentage": {
+          "h1": "-7.916",
+          "h24": "151.13"
+        },
+        "transactions": {
+          "h1": {
+            "buys": 6,
+            "sells": 54,
+            "buyers": 6,
+            "sellers": 39,
+            "unique_traders": 44
+          }
+        },
+        "volume_usd": {
+          "h24": "607134.535316315"
+        },
+        "net_buy_volume_usd": {
+          "h1": "-7045.7750854284"
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+      "type": "pool",
+      "attributes": {
+        "address": "12y22NrWKkEM7evms59xr8VFcBoLu1aqspmtv77DQXv2",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "111503.4768",
+        "base_token_balance": "36866551.92177",
+        "quote_token_balance": "955.703625826",
+        "base_token_liquidity_usd": "55756.063511442424856037727901903160399668267427636192",
+        "quote_token_liquidity_usd": "55747.4132885576293600740427526701650896613408",
+        "base_token_price_usd": "0.00154378130588199245868642330434154923030962239463493380251842754",
+        "quote_token_price_usd": "58.340154713983224729792537424982096661287357511",
+        "price_change_percentage": {
+          "h1": "-7.438",
+          "h24": "166.836"
+        },
+        "transactions": {
+          "h1": {
+            "buys": 2103,
+            "sells": 2401,
+            "buyers": 302,
+            "sellers": 229,
+            "unique_traders": 416
+          }
+        },
+        "volume_usd": {
+          "h24": "6299481.26060945"
+        },
+        "net_buy_volume_usd": {
+          "h1": "-1511.3600187114"
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "pumpswap",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_2g4BjmWjZ8z8yT9UmUJxmtbuRWFB4VRfP5tadoRMuq7v",
+      "type": "pool",
+      "attributes": {
+        "address": "2g4BjmWjZ8z8yT9UmUJxmtbuRWFB4VRfP5tadoRMuq7v",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "74729.7787",
+        "base_token_balance": "3700602.040283",
+        "quote_token_balance": "1139.199757661",
+        "base_token_liquidity_usd": "5805.0462666938592901498216742740108837050695367651288",
+        "quote_token_liquidity_usd": "68924.7324333063438577229754850375003617085156",
+        "base_token_price_usd": "0.0015285158577981524613819284251665392436492769443467444874336449",
+        "quote_token_price_usd": "58.336236468163990676910038160978184588009287095",
+        "price_change_percentage": {
+          "h1": "-4.012",
+          "h24": "171.315"
+        },
+        "transactions": {
+          "h1": {
+            "buys": 107,
+            "sells": 105,
+            "buyers": 69,
+            "sellers": 73,
+            "unique_traders": 130
+          }
+        },
+        "volume_usd": {
+          "h24": "773751.105440691"
+        },
+        "net_buy_volume_usd": {
+          "h1": "-2812.636382463"
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_6c6CrcKQhk3bnm3Te62ohqMPfay2CtESefrwva2kYyiY",
+      "type": "pool",
+      "attributes": {
+        "address": "6c6CrcKQhk3bnm3Te62ohqMPfay2CtESefrwva2kYyiY",
+        "name": "BEAT / USDC",
+        "reserve_in_usd": "18691.0323",
+        "base_token_balance": "8197819.948376",
+        "quote_token_balance": "6282.692758",
+        "base_token_liquidity_usd": "12402.0599562673137242922299093441582903257852402648776",
+        "quote_token_liquidity_usd": "6288.9723437303402955697470092995261305774621804282189",
+        "base_token_price_usd": "0.00152913667811108345449208282680321960591494718",
+        "quote_token_price_usd": "0.9981572569991490533503192691319624419169771",
+        "price_change_percentage": {
+          "h1": "-6.627",
+          "h24": "11.214"
+        },
+        "transactions": {
+          "h1": {
+            "buys": 88,
+            "sells": 103,
+            "buyers": 62,
+            "sellers": 56,
+            "unique_traders": 104
+          }
+        },
+        "volume_usd": {
+          "h24": "119432.552802527"
+        },
+        "net_buy_volume_usd": {
+          "h1": "-566.1275345528"
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium-clmm",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_Dcdxjzr5joPq8rHcgyNcUuQxEUJMABvHzhM9b8tVbkqw",
+      "type": "pool",
+      "attributes": {
+        "address": "Dcdxjzr5joPq8rHcgyNcUuQxEUJMABvHzhM9b8tVbkqw",
+        "name": "BEAT / SOL",
+        "reserve_in_usd": "17713.5645",
+        "base_token_balance": "2702903.580631",
+        "quote_token_balance": "233.547517409",
+        "base_token_liquidity_usd": "4088.412814998985931468661076806642004760620841837118",
+        "quote_token_liquidity_usd": "13625.1516849985720462595931550935495",
+        "base_token_price_usd": "0.00155136032210688601560359950232736052080731615580997315187537058",
+        "quote_token_price_usd": "58.331233019648145864478057122240860224254896034",
+        "price_change_percentage": {
+          "h1": "-6",
+          "h24": "164.812"
+        },
+        "transactions": {
+          "h1": {
+            "buys": 32,
+            "sells": 76,
+            "buyers": 20,
+            "sellers": 40,
+            "unique_traders": 55
+          }
+        },
+        "volume_usd": {
+          "h24": "336465.015840725"
+        },
+        "net_buy_volume_usd": {
+          "h1": "-916.3579317344"
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "meteora-dlmm-pro",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "meteora",
+      "type": "dex",
+      "attributes": {
+        "name": "Meteora"
+      }
+    },
+    {
+      "id": "pumpswap",
+      "type": "dex",
+      "attributes": {
+        "name": "PumpSwap"
+      }
+    },
+    {
+      "id": "raydium-clmm",
+      "type": "dex",
+      "attributes": {
+        "name": "Raydium (CLMM)"
+      }
+    },
+    {
+      "id": "meteora-dlmm-pro",
+      "type": "dex",
+      "attributes": {
+        "name": "Meteora DLMM Pro"
+      }
+    }
+  ]
+}

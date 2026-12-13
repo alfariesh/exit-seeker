@@ -117,6 +117,133 @@ export type SampleWallet = z.infer<typeof sampleWalletSchema>
 export const sampleWalletsResponseSchema = z.object({ wallets: z.array(sampleWalletSchema) })
 export type SampleWalletsResponse = z.infer<typeof sampleWalletsResponseSchema>
 
+// GET /tokens/:mint (DATA.md §3 Level 1, §4, §6). How sure the exit estimate is: it follows the weakest pool model
+// that carries a real share of the sell (D-033).
+export const confidenceSchema = z.enum(['high', 'medium', 'low'])
+export type Confidence = z.infer<typeof confidenceSchema>
+
+// How the exit value was reached: Level 1 over the token's pools, the Level-0 fallback, or a special case.
+export const exitMethodSchema = z.enum(['level1', 'level0', 'known_liquid', 'no_liquidity', 'honeypot', 'unpriced'])
+export type ExitMethod = z.infer<typeof exitMethodSchema>
+
+// How a pool is modelled (DATA.md §3, `dex-models.ts`).
+export const poolModelSchema = z.enum(['constant_product', 'bonding_curve', 'concentrated'])
+export type PoolModel = z.infer<typeof poolModelSchema>
+
+export const signalIdSchema = z.enum([
+  'liquidity',
+  'sell_pressure',
+  'holders_top10',
+  'your_rank',
+  'mint_authority',
+  'freeze_authority',
+  'honeypot',
+  'trust_score',
+  'dev_holding',
+])
+export type SignalId = z.infer<typeof signalIdSchema>
+
+export const signalToneSchema = z.enum(['good', 'neutral', 'warn', 'bad'])
+export type SignalTone = z.infer<typeof signalToneSchema>
+
+// A door signal (DATA.md §4): a fact with a tone. The app owns the sentence; `params` fill its template.
+export const tokenSignalSchema = z.object({
+  id: signalIdSchema,
+  tone: signalToneSchema,
+  value: z.number().nullable(),
+  params: z.record(z.string(), z.union([z.number(), z.boolean(), z.null()])),
+})
+export type TokenSignal = z.infer<typeof tokenSignalSchema>
+
+// One of the token's largest pools by reserve (up to five). `sellSideUsd` is the other side of the pool — what a
+// seller of this token can take out; `sharePct` is the part of a sell routed here (by `sellSideUsd`).
+export const tokenPoolSchema = z.object({
+  address: z.string(),
+  dexId: z.string(),
+  dexName: z.string(),
+  pairLabel: z.string(),
+  model: poolModelSchema,
+  confidence: confidenceSchema,
+  reserveUsd: z.number().nullable(),
+  sellSideUsd: z.number().nullable(),
+  sharePct: z.number().nullable(),
+  volume24hUsd: z.number().nullable(),
+})
+export type TokenPool = z.infer<typeof tokenPoolSchema>
+
+// The viewed wallet's position in the token, valued with the Level-1 estimate.
+export const tokenPositionSchema = z.object({
+  balance: z.string(),
+  paperValueUsd: z.number().nullable(),
+  exitValueUsd: z.number().nullable(),
+  gapPct: z.number().nullable(),
+  gapUsd: z.number().nullable(),
+})
+export type TokenPosition = z.infer<typeof tokenPositionSchema>
+
+// The wallet's profit and loss on this token (E2). Every field can be unknown; the block is null when CoinGecko
+// has no record of the wallet trading it.
+export const tokenPnlSchema = z.object({
+  realizedUsd: z.number().nullable(),
+  unrealizedUsd: z.number().nullable(),
+  unrealizedPct: z.number().nullable(),
+  costBasisUsd: z.number().nullable(),
+  averageBuyPriceUsd: z.number().nullable(),
+  buyCount: z.number().int().nullable(),
+  sellCount: z.number().int().nullable(),
+})
+export type TokenPnl = z.infer<typeof tokenPnlSchema>
+
+// Parts of the response that each depend on one upstream call. When a call fails, its part is listed here and
+// left empty; the rest of the response is still served (ROADMAP 2.3).
+export const tokenBlockSchema = z.enum(['token', 'pools', 'security', 'holders', 'pnl', 'position'])
+export type TokenBlock = z.infer<typeof tokenBlockSchema>
+
+export const tokenDetailSchema = z.object({
+  mint: z.string(),
+  symbol: z.string(),
+  name: z.string(),
+  iconUrl: z.string().nullable(),
+  priceUsd: z.number().nullable(),
+  change24hPct: z.number().nullable(),
+  /** The wallet asked about with `?wallet=`, or null. */
+  wallet: z.string().nullable(),
+  /** Null when no wallet was given or the wallet does not hold the token. */
+  position: tokenPositionSchema.nullable(),
+  /** The position's grade; without a position only `no_exit` and `unpriced` can be said of the token itself. */
+  grade: gradeSchema.nullable(),
+  confidence: confidenceSchema.nullable(),
+  method: exitMethodSchema.nullable(),
+  signals: z.array(tokenSignalSchema),
+  pools: z.array(tokenPoolSchema),
+  pnl: tokenPnlSchema.nullable(),
+  unavailable: z.array(tokenBlockSchema),
+  /** Time of the oldest market data the exit value rests on. */
+  updatedAt: z.string(),
+})
+export type TokenDetail = z.infer<typeof tokenDetailSchema>
+
+export const tokenDetailQuerySchema = z.object({ wallet: z.string().optional() })
+export type TokenDetailQuery = z.infer<typeof tokenDetailQuerySchema>
+
+// GET /tokens/:mint/chart?range=24h|7d (E8): USD close prices, oldest first; `t` is Unix milliseconds.
+export const chartRangeSchema = z.enum(['24h', '7d'])
+export type ChartRange = z.infer<typeof chartRangeSchema>
+
+export const chartPointSchema = z.object({ t: z.number(), priceUsd: z.number() })
+export type ChartPoint = z.infer<typeof chartPointSchema>
+
+export const tokenChartSchema = z.object({
+  mint: z.string(),
+  range: chartRangeSchema,
+  points: z.array(chartPointSchema),
+  updatedAt: z.string(),
+})
+export type TokenChart = z.infer<typeof tokenChartSchema>
+
+export const tokenChartQuerySchema = z.object({ range: chartRangeSchema.optional() })
+export type TokenChartQuery = z.infer<typeof tokenChartQuerySchema>
+
 export const alarmLevelSchema = z.enum(['silent', 'push', 'alarm'])
 export type AlarmLevel = z.infer<typeof alarmLevelSchema>
 

@@ -21,7 +21,7 @@
 | # | Purpose | Endpoint (under `/onchain` unless noted) | Batch / page | CG cache | Plan | Our cache TTL |
 |---|---|---|---|---|---|---|
 | E1 | Wallet holdings with price, value, token-side reserve | `/wallets/{address}/balances?networks=solana&sort=value_usd_desc&per_page=100` | 100 / page | 10 s | A+ | 60 s per wallet |
-| E2 | Realized / unrealized PnL per token | `/wallets/{address}/pnl?networks=solana&per_page=300` | 300 | 60 s | A+ | 5 min |
+| E2 | Realized / unrealized PnL per token | `/wallets/{address}/pnl?networks=solana&sort=total_buy_usd_desc&per_page=300` | 300 | 60 s | A+ | 5 min |
 | E3 | Token data + top pool | `/networks/solana/tokens/multi/{addresses}?include=top_pools&include_composition=true` | **50** addresses | 10 s | paid | 60 s |
 | E4 | Token security info | `/networks/solana/tokens/{address}/info` | single | 60 s | paid | 10 min |
 | E5 | A token's pools | `/networks/solana/tokens/{address}/pools?include=dex` | 20 / page | 30 s | paid | 60 s |
@@ -42,8 +42,11 @@ Known quirks (verified live):
   History starts May 2026. A `remove` was visible 19–59 s after its block time.
 - **E6** `pool_fee_percentage` was `null` on every Solana pool sampled. `locked_liquidity_percentage` is a weak
   signal on Solana. `pool_created_at` is not the true pool age for old pools.
-- **E2** returned empty `token_stats` for the wallets sampled; the populated shape is from the docs only.
-  Build the PnL block to tolerate an empty list.
+- **E2** returned empty `token_stats` for the wallets sampled on 2026-12-12; on 2026-12-13 it was populated
+  (2,876 tokens for one wallet). It has no token filter: one page of 300 is read per wallet (D-033). Build the
+  PnL block to tolerate an empty list.
+- **E4, E5, E7, E8** answer 404 for a mint CoinGecko does not know; **E3** answers 200 with an empty `data`.
+- **E5** has no `include_composition`; balances come from E6. Its default sort is not by reserve.
 - Enterprise-only, **do not use**: `/onchain/tokens/multi?tokens=…` and `/onchain/simple/token_price/multi`.
 - `is_honeypot` is a boolean **or the string `"unknown"`**. `no_honeypot` filtering is unsupported on Solana.
 
@@ -92,16 +95,22 @@ Per pool, by DEX id:
 | Model | DEX ids | Formula | Confidence |
 |---|---|---|---|
 | Constant product | `pumpswap`, `meteora-damm-v2`, `raydium` (AMM v4) | `out_q = Q × x / (B + x) × (1 − FEE)` with real balances `B`,`Q` | high |
-| Bonding curve | `pump-fun` | same, with virtual reserves added to `B` and `Q` | medium — the offsets are constants that must be re-verified in Phase 2.3 before use; if unverified, fall back to Level 0 |
-| Concentrated | `orca`, `raydium-clmm`, `meteora` (DLMM) and any unknown id | constant-product estimate, **capped at the quote-side balance** | low — CoinGecko has no tick data |
+| Bonding curve | `pump-fun`, only when quoted in SOL | same, with virtual reserves added: `B + 279,900,000`, `Q + 30 SOL`; capped at the real `Q` | medium — offsets verified live in Phase 2.3 (D-033) |
+| Concentrated | `orca`, `raydium-clmm`, `meteora` (DLMM) and any unknown id | constant-product estimate **at the pool price**: `B' = Q × quote price / token price` replaces the real `B`; capped at the quote-side balance | low — CoinGecko has no tick data (D-033: real balances of these pools do not reflect the price) |
 
 **Which side is which.** In this document `B` / "token side" is the side of the pool that holds *our* token and
 `Q` / "quote side" is the other side. CoinGecko's own `base_token_*` and `quote_token_*` fields do **not**
 follow that: the token can be either one. Decide per pool by comparing `relationships.base_token.data.id`
 (`solana_<mint>`) with the mint, and swap the fields when our token is CoinGecko's quote token. Unit tests must cover both orientations.
 
-Split the sell across pools in proportion to quote-side USD liquidity. `exit1 = Σ out_q × quote price`.
-Return `{ exitValueUsd, gapPct, grade, confidence, method, pools[], computedAt }`.
+**Exit pools only.** A pool counts only when its other side is an *exit asset*: SOL, liquid-staked SOL (JitoSOL,
+mSOL, bSOL, JupSOL, INF) or a stablecoin (`isExitAsset` in `known-mints.ts`). The top 5 pools are the 5 largest
+*exit* pools by reserve. A token with no exit pool at all, or whose exit pools pay out less than $500, has **no
+exit** at this level; exit pools without usable numbers fall back to Level 0 (D-033).
+
+Split the sell across pools in proportion to quote-side USD liquidity. `exit1 = Σ out_q × quote price`, never more
+than the paper value. Confidence is the weakest model among pools that carry ≥ 10 % of the sell.
+`GET /tokens/:mint` returns the result as `position`, `grade`, `confidence`, `method` and `pools[]` (§6).
 The list of DEX ids per model lives in `api/src/domain/dex-models.ts`; unknown ids default to *concentrated*.
 
 ### Level 2 — Exit screen
@@ -128,8 +137,8 @@ Each signal is `{ id, tone: 'good'|'neutral'|'warn'|'bad', value, params }`; the
 
 | id | Source | Tone rule |
 |---|---|---|
-| `liquidity` | Σ quote-side USD of tracked pools; change vs our stored samples 1 h / 24 h | bad if 1 h change ≤ −25 %, warn ≤ −10 % |
-| `sell_pressure` | E6 `transactions.h1` buys vs sells, and net buy volume | bad if sells ≥ 3 × buys and ≥ 20 sells |
+| `liquidity` | Σ quote-side USD of tracked pools; change vs our stored samples 1 h / 24 h | bad if under $500 or 1 h change ≤ −25 %, warn ≤ −10 %, neutral while no samples exist, else good |
+| `sell_pressure` | E6 `transactions.h1` buys vs sells, and net buy volume | bad if sells ≥ 3 × buys and ≥ 20 sells, else neutral |
 | `holders_top10` | E4 `distribution_percentage.top_10` | bad ≥ 70 %, warn ≥ 40 % |
 | `your_rank` | E7 list contains the wallet → rank | neutral |
 | `mint_authority` | E4 | bad if not `"no"` |
@@ -139,6 +148,8 @@ Each signal is `{ id, tone: 'good'|'neutral'|'warn'|'bad', value, params }`; the
 | `dev_holding` | E4 `developer_holding_percentage` | warn ≥ 10 % |
 
 Thresholds are constants in `api/src/domain/signals.ts`. Changing one requires a `DECISIONS.md` entry.
+A signal whose fact is unknown is left out, never guessed. Facts below every threshold are `good`
+(`your_rank` is always neutral). SOL and the stablecoins carry no signals.
 
 ## 5. Alarm detection
 
@@ -194,8 +205,8 @@ Auth: `Authorization: Bearer <session token>` where marked 🔒.
 | `POST /auth/siws/nonce` | issue a Sign-In-With-Solana payload | server builds the whole payload; nonce single-use, 10 min |
 | `POST /auth/siws/verify` | verify signature, create session | `{ address, signedMessage, signature, nonce }` (bytes as base64) → `{ token, expiresAt, wallet }`; error codes in D-030 |
 | `GET /wallets/:address/portfolio` | holdings with paper, exit, grade | public read; per-IP rate limit; validates base58 address; `?includeDust=1` adds holdings under $1 (D-028) |
-| `GET /tokens/:mint` | token detail: Level-1 exit, signals, pools | optional `?wallet=` adds the position, rank and PnL |
-| `GET /tokens/:mint/chart?range=24h\|7d` | candles | from E8 |
+| `GET /tokens/:mint` | token detail: Level-1 exit, signals, pools | optional `?wallet=` adds the position, rank and PnL; each block degrades alone and is listed in `unavailable`; 404 `token_not_found` when CoinGecko knows nothing of the mint (D-033) |
+| `GET /tokens/:mint/chart?range=24h\|7d` | USD close prices, oldest first | from E8: 96 × 15 min or 168 × 1 h candles |
 | `GET /sample-wallets` | curated demo wallets | `{ wallets: [{ address, label, note }] }` |
 | `POST /exits/quote` 🔒 | exact quote + unsigned transaction | see `ARCHITECTURE.md` §Exit swap |
 | `POST /exits/submit` 🔒 | hand the signed transaction to the aggregator for landing | `{ requestId, signedTransaction }` → `{ signature, status }` |
