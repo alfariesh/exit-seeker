@@ -34,3 +34,34 @@ export const USAGE_FRESH_SECONDS = 5 * 60
 
 /** Best-effort per-IP limit for public read endpoints (ARCHITECTURE.md §4.3). */
 export const PUBLIC_READS_PER_MINUTE = 60
+
+/** Sign-In-With-Solana (ARCHITECTURE.md §5, DATA.md §6): a nonce is single-use and lives 10 minutes. */
+export const SIWS_NONCE_TTL_SECONDS = 10 * 60
+export const SIWS_STATEMENT = 'Sign in to Exit. This proves you own this wallet. It does not send a transaction.'
+/** Wallet Standard chain id for mainnet, as wallet-ui names it. */
+export const SIWS_CHAIN_ID = 'solana:mainnet'
+export const SIWS_VERSION = '1'
+
+/** Session JWT (HS256): 30 days. The secret must be at least this long (ARCHITECTURE.md §4.5: 32+ bytes). */
+export const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60
+export const SESSION_SECRET_MIN_LENGTH = 32
+export const SESSION_AUDIENCE = 'exit-app'
+
+/** Best-effort per-IP limit for the two sign-in routes; each nonce is a D1 write. */
+export const AUTH_REQUESTS_PER_MINUTE = 20
+/** Best-effort per-wallet limit for authenticated reads. */
+export const AUTHED_READS_PER_MINUTE = 60
+
+/** RPC proxy (ARCHITECTURE.md §5): read methods the app needs, nothing else. */
+export const RPC_ALLOWED_METHODS: ReadonlySet<string> = new Set([
+  'getLatestBlockhash',
+  'getSignatureStatuses',
+  'getTokenAccountsByOwner',
+  'getAccountInfo',
+  'getMultipleAccounts',
+  'getBalance',
+])
+export const RPC_REQUESTS_PER_MINUTE = 120
+export const RPC_MAX_BATCH = 20
+export const RPC_MAX_BODY_BYTES = 64 * 1024
+export const RPC_TIMEOUT_MS = 10_000

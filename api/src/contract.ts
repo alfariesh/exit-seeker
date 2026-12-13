@@ -18,6 +18,50 @@ export const healthResponseSchema = z.object({
 })
 export type HealthResponse = z.infer<typeof healthResponseSchema>
 
+// Sign-In-With-Solana payload built by the server (POST /auth/siws/nonce). The app hands it to the wallet's
+// `signIn` unchanged; the wallet chooses the account, so there is no `address` here.
+export const siwsPayloadSchema = z.object({
+  domain: z.string(),
+  uri: z.string(),
+  statement: z.string(),
+  nonce: z.string(),
+  issuedAt: z.string(),
+  expirationTime: z.string(),
+  version: z.string(),
+  chainId: z.string(),
+})
+export type SiwsPayload = z.infer<typeof siwsPayloadSchema>
+
+export const siwsNonceResponseSchema = z.object({ payload: siwsPayloadSchema })
+export type SiwsNonceResponse = z.infer<typeof siwsNonceResponseSchema>
+
+// POST /auth/siws/verify. `signedMessage` and `signature` are the wallet's bytes in standard base64; the server
+// verifies the signature over exactly these bytes and reads the fields from that text (D-021).
+export const siwsVerifyRequestSchema = z.object({
+  address: z.string().min(32).max(44),
+  signedMessage: z.string().min(1).max(4096),
+  signature: z.string().min(1).max(200),
+  nonce: z.string().min(8).max(64),
+})
+export type SiwsVerifyRequest = z.infer<typeof siwsVerifyRequestSchema>
+
+// GET /me and the `wallet` of a new session.
+export const meSchema = z.object({
+  address: z.string(),
+  skrName: z.string().nullable(),
+  isSeeker: z.boolean(),
+  slotLimit: z.number().int(),
+  slotsUsed: z.number().int(),
+})
+export type Me = z.infer<typeof meSchema>
+
+export const sessionResponseSchema = z.object({
+  token: z.string(),
+  expiresAt: z.string(),
+  wallet: meSchema,
+})
+export type SessionResponse = z.infer<typeof sessionResponseSchema>
+
 // Liquidity grade of a holding (DATA.md §3 "Grades"). `unpriced` is not a grade but shares the field.
 export const gradeSchema = z.enum(['liquid', 'thin', 'tight', 'trapped', 'no_exit', 'unpriced'])
 export type Grade = z.infer<typeof gradeSchema>

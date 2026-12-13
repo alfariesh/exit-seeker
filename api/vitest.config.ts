@@ -11,7 +11,12 @@ export default defineConfig({
         wrangler: { configPath: './wrangler.jsonc' },
         miniflare: {
           // Tests never see real secrets: placeholders only (ARCHITECTURE.md §4.5).
-          bindings: { TEST_MIGRATIONS: migrations, COINGECKO_API_KEY: 'test', SESSION_SECRET: 'test' },
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            COINGECKO_API_KEY: 'test',
+            SESSION_SECRET: 'test-session-secret-placeholder-not-a-real-secret',
+            SOLANA_RPC_URL: 'https://rpc.test/',
+          },
         },
       }
     }),

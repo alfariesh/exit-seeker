@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 3.1 — Sign-in API
+- **Next phase:** 3.2 — Connect and sign in from the app
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -36,7 +36,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 2.3 | Token detail API | ⬜ | | |
 | 2.4 | Token detail screen, live | ⬜ | | |
 | 2.5 | Sample wallets and first-run polish | ⬜ | | |
-| 3.1 | Sign-in API | ⬜ | | |
+| 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
 | 3.2 | Connect and sign in from the app | ⬜ | | |
 | 3.3 | Exit API | ⬜ | | |
 | 3.4 | Exit screen and signing | ⬜ | | |
@@ -64,7 +64,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | done 2026-12-13 — confirmed `com.exitapp.mobile` |
 | 4 | Install Solflare or Phantom on the Redmi 10C and create a new, empty test wallet | 3.2 at the latest (0.3 uses the Fake Wallet) | open |
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | done 2026-12-13 |
-| 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | open |
+| 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` | 3.3 | open |
 | 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | open |
 | 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | open |
@@ -77,6 +77,15 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (3.1) The Fake Wallet's SIWS text comes from `@solana/wallet-standard-util` `createSignInMessageText`; the
+  server parses with the same grammar (`api/src/domain/siws.ts`). End-to-end check against the deployed Worker
+  with a throwaway key: `node <scratch>/live-check.mjs` pattern in `docs/evidence/phase-3.1-live-check.txt`
+  (its wallet row was deleted from remote D1 afterwards).
+- (3.1) The vitest plugin warns "Missing required secrets" for every name in `secrets.required` that is absent
+  from `api/.dev.vars`, even when the test config binds it; the placeholder line in `.dev.vars` silences it.
+- (3.1) A wrangler `rules` entry (`Data`, `**/*.png`) lets the Worker import a PNG as an `ArrayBuffer`;
+  `wrangler types` then declares `*.png`, and the vitest plugin honours the rule.
 
 - (1.3) expo-router 58 `Stack.Protected` needs `redirectTo`; without it a failed guard lands on the first route
   by file name (here `dev/cluster`), not on the other group (D-027).
@@ -227,6 +236,21 @@ Record here anything a later session must know and that is not obvious from the 
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 3.1 done
+- `POST /v1/auth/siws/nonce` (server-built payload, 10-min single-use nonce), `POST /v1/auth/siws/verify`
+  (field checks on the signed text, Ed25519 via WebCrypto, atomic consume, wallet upsert, 30-day HS256 session),
+  session middleware, `GET /v1/me`, allowlisted `POST /v1/rpc`, `/favicon.ico` (D-030). `SOLANA_RPC_URL` added to
+  the required secrets; contract synced to the app.
+- Tests with locally generated keys: valid, tampered signature (nonce stays usable), tampered message, other
+  key, changed domain/uri/chain/expiry, replayed (also two at once: exactly one wins), expired, unknown nonce,
+  malformed bodies; sessions (none, forged, expired, unknown wallet); RPC allowlist (403 for others, whole-batch
+  refusal), 400/413, upstream 429/500 without leaking the URL. 115 api tests (57 new).
+- Deployed (version `c0d844c5`). Live: sign-in 200 → `/v1/me` 200 → replay 401 `nonce_used`;
+  `getLatestBlockhash` 200 through Helius; `sendTransaction` and `getProgramAccounts` 403; favicon 200 PNG;
+  health ok.
+- Checks: `npm run check` green in `api/` and `mobile/`; `check-secrets.sh` clean. No app change on the phone in
+  this phase (the app uses these routes from 3.2).
 
 ### 2026-12-13 — Phase 2.2 done
 - `usePortfolio(mode)` reads `GET /v1/wallets/:address/portfolio` through the API client (zod-parsed), persisted

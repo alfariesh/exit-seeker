@@ -19,8 +19,10 @@
   ],
   // Values live only in Worker secrets (wrangler secret put) — ARCHITECTURE.md §4.5.
   "secrets": {
-    "required": ["COINGECKO_API_KEY", "SESSION_SECRET"],
+    "required": ["COINGECKO_API_KEY", "SESSION_SECRET", "SOLANA_RPC_URL"],
   },
+  // The favicon is bundled into the Worker as bytes (served at /favicon.ico for the wallet's identity icon).
+  "rules": [{ "type": "Data", "globs": ["**/*.png"], "fallthrough": true }],
   "vars": {
     "APP_ORIGIN": "https://exit-api.alfarieshsalman.workers.dev",
   },

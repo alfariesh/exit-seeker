@@ -305,8 +305,8 @@ Sign-In-With-Solana sequence:
 app  → POST /v1/auth/siws/nonce                       server builds payload {domain, uri, statement, nonce, issuedAt, expirationTime, version, chainId}
 app  → wallet: signIn(payload)                        (connects if needed; user approves in the wallet)
 app  → POST /v1/auth/siws/verify {address, signedMessage, signature, nonce}
-server: consume nonce atomically → verify Ed25519 signature over signedMessage (WebCrypto) →
-        check the message fields match the issued payload → upsert wallet →
+server: check the message fields match the issued payload (nonce known, unused, unexpired) →
+        verify Ed25519 signature over signedMessage (WebCrypto) → consume nonce atomically (D-030) → upsert wallet →
         resolve .skr name and Seeker Genesis Token via RPC (best effort, never blocks sign-in; added in Phase 5.2) →
         issue session JWT (HS256, 30 days)
 app: store token in expo-secure-store → GET /v1/me → register device push token (added in Phase 4.2)

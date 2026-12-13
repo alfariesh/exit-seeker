@@ -1,0 +1,10 @@
+nonce payload: {"domain":"exit-api.alfarieshsalman.workers.dev","uri":"https://exit-api.alfarieshsalman.workers.dev","statement":"Sign in to Exit. This proves you own this wallet. It does not send a transaction.","nonce":"38b04e…","issuedAt":"2026-12-13T07:16:47.000Z","expirationTime":"2026-12-13T07:26:47.000Z","version":"1","chainId":"solana:mainnet"}
+verify (valid): 200 expiresAt 2027-01-12T07:16:47.000Z wallet {"address":"5XqnHbvBH8AJ8Xi2TGZL3Zfa2z4WaWmubLT9JRoN1NgL","skrName":null,"isSeeker":false,"slotLimit":3,"slotsUsed":0}
+GET /v1/me: 200 {"address":"5XqnHbvBH8AJ8Xi2TGZL3Zfa2z4WaWmubLT9JRoN1NgL","skrName":null,"isSeeker":false,"slotLimit":3,"slotsUsed":0}
+verify (replayed nonce): 401 {"error":{"code":"nonce_used","message":"This sign-in request was already used. Start again."}}
+GET /v1/me without token: 401
+rpc getLatestBlockhash: 200 slot 480920753 has blockhash true
+rpc sendTransaction: 403 {"error":{"code":"rpc_method_not_allowed","message":"The method sendTransaction is not available."}}
+rpc getProgramAccounts: 403
+favicon: 200 image/png 39261 bytes
+health: 200 {"ok":true,"pollerLastRunAt":null,"creditsRemaining":499926}

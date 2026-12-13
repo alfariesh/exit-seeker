@@ -30,6 +30,31 @@ export function decodeBase58(input: string): Uint8Array | null {
   return Uint8Array.from(bytes.reverse())
 }
 
+/** Encodes bytes as base58 (the inverse of decodeBase58). */
+export function encodeBase58(bytes: Uint8Array): string {
+  const digits: number[] = []
+  for (const byte of bytes) {
+    let carry = byte
+    for (let i = 0; i < digits.length; i++) {
+      // Indexes stay inside the array: i < digits.length.
+      carry += (digits[i] as number) << 8
+      digits[i] = carry % 58
+      carry = Math.floor(carry / 58)
+    }
+    while (carry > 0) {
+      digits.push(carry % 58)
+      carry = Math.floor(carry / 58)
+    }
+  }
+  let out = ''
+  for (const byte of bytes) {
+    if (byte !== 0) break
+    out += '1'
+  }
+  for (let i = digits.length - 1; i >= 0; i--) out += ALPHABET[digits[i] as number]
+  return out
+}
+
 /** True for a base58 string that decodes to exactly 32 bytes (32 to 44 characters). */
 export function isSolanaAddress(input: string): boolean {
   if (input.length < 32 || input.length > 44) return false

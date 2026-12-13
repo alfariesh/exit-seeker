@@ -2,3 +2,4 @@
 # (ARCHITECTURE.md §4.5). Never put a real key in this file or in .dev.vars.
 COINGECKO_API_KEY=placeholder
 SESSION_SECRET=placeholder-not-a-secret-placeholder-not-a-secret
+SOLANA_RPC_URL=https://rpc.example.invalid

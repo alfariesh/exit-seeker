@@ -192,7 +192,7 @@ Auth: `Authorization: Bearer <session token>` where marked 🔒.
 |---|---|---|
 | `GET /health` | liveness + data freshness | `{ ok, pollerLastRunAt, creditsRemaining? }` |
 | `POST /auth/siws/nonce` | issue a Sign-In-With-Solana payload | server builds the whole payload; nonce single-use, 10 min |
-| `POST /auth/siws/verify` | verify signature, create session | `{ address, signedMessage, signature, nonce }` → `{ token, expiresAt, wallet }` |
+| `POST /auth/siws/verify` | verify signature, create session | `{ address, signedMessage, signature, nonce }` (bytes as base64) → `{ token, expiresAt, wallet }`; error codes in D-030 |
 | `GET /wallets/:address/portfolio` | holdings with paper, exit, grade | public read; per-IP rate limit; validates base58 address; `?includeDust=1` adds holdings under $1 (D-028) |
 | `GET /tokens/:mint` | token detail: Level-1 exit, signals, pools | optional `?wallet=` adds the position, rank and PnL |
 | `GET /tokens/:mint/chart?range=24h\|7d` | candles | from E8 |

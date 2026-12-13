@@ -515,3 +515,37 @@
   rebuild). A pasted text is checked at once and the error shows without pressing the button.
 - **The developer "Data screens show" switch still works on live data** (`withDevDataState`), so the four states
   stay checkable on the phone.
+
+## D-030 — Sign-in API details (Phase 3.1)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **The payload is derived, not stored.** `POST /v1/auth/siws/nonce` returns `{ payload }` with domain = host of
+  `APP_ORIGIN`, uri = `APP_ORIGIN`, a fixed statement, a 128-bit hex nonce, `issuedAt` = expiry − 10 min,
+  `expirationTime`, version `1` and chain id `solana:mainnet` (the Wallet Standard id wallet-ui uses). The
+  `nonces` row keeps only the nonce and its expiry, and the server rebuilds the exact payload from it. No
+  `address` in the payload: the wallet picks the account. No schema change.
+- **Verify reads the fields from the signed text** (D-021): the signed bytes are parsed with the grammar of
+  `@solana/wallet-standard-util` (the layout the wallet adapter writes), every issued field must match exactly,
+  and fields we never issue (`Not Before`, `Request ID`, `Resources`) must be absent. Bytes travel as strict
+  standard base64 (`signedMessage`, `signature`); the address as base58. Ed25519 through WebCrypto (`Ed25519`,
+  works in workerd and in the deployed Worker).
+- **Order differs slightly from ARCHITECTURE.md §5:** the nonce is consumed *after* the signature check, with an
+  atomic `UPDATE … WHERE used_at IS NULL AND expires_at > now RETURNING`. Single use holds (a test sends the same
+  body twice at once: exactly one 200), and a forged request can no longer burn a real user's nonce. §5 updated.
+- **Error codes the app will map in 3.2:** `invalid_request` (400), `nonce_unknown`, `nonce_used`, `nonce_expired`
+  (→ request a new nonce once, silently), `message_invalid`, `signature_invalid`, `unauthorized`,
+  `session_expired` (all 401), `rate_limited` (429).
+- **Sessions:** HS256 via `hono/jwt`, claims `sub` (address), `iat`, `exp` (30 days), `iss` = `APP_ORIGIN`,
+  `aud` = `exit-app`. The Worker refuses to sign or verify when `SESSION_SECRET` is shorter than 32 characters
+  (the deployed secret passes). `GET /v1/me` answers 401 when a valid token names a wallet with no row.
+- **RPC proxy:** single calls or batches of up to 20, body ≤ 64 KB, the six allowlisted methods of §5; a body
+  with any other method is refused whole with 403 and never reaches the provider; upstream 429 → 503
+  `upstream_busy`, other failures → 502, and the provider URL never appears in a response or a log line.
+  `SOLANA_RPC_URL` is now in `secrets.required`.
+- **Favicon:** `/favicon.ico` serves PNG bytes (bundled with a wrangler `Data` rule), for now the template's
+  192 px icon; the brand icon replaces the file in 6.2.
+- **Limits:** sign-in routes 20/min per IP, `/v1/rpc` 120/min per IP, `/v1/me` 60/min per wallet (in-isolate,
+  best effort, §4.3).
+- **Not yet:** expired nonce rows are deleted by the poller's hourly clean-up (4.3); `.skr` and Seeker Genesis
+  Token lookup at sign-in come in 5.2 (`skrName` null, `isSeeker` false until then).
+- **To check in 3.2:** that a real wallet signing natively (not through the adapter's fallback) writes the same
+  layout, including `Chain ID: solana:mainnet`; if one differs, relax only the formatting, never a field check.
