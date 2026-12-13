@@ -17,6 +17,10 @@
       "migrations_dir": "migrations",
     },
   ],
+  // Values live only in Worker secrets (wrangler secret put) — ARCHITECTURE.md §4.5.
+  "secrets": {
+    "required": ["COINGECKO_API_KEY", "SESSION_SECRET"],
+  },
   "vars": {
     "APP_ORIGIN": "https://exit-api.alfarieshsalman.workers.dev",
   },

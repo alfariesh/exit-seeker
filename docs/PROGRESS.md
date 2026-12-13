@@ -26,7 +26,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 0.1 | Prepare the Mac and the phone | ✅ | 2026-12-13 | 23 GB free, doctor passes, phone `device`, `scripts/env.sh` |
 | 0.2 | Scaffold the app from the template | ✅ | 2026-12-13 | D-020; three template tabs on the Redmi (`docs/evidence/phase-0.2-template-tabs.png`) |
 | 0.3 | Wallet on the phone, connect and sign | ✅ | 2026-12-13 | D-021; Fake Wallet only (real wallet in 3.2); `docs/evidence/phase-0.3-*.png` |
-| 0.4 | Backend skeleton, deployed | 🟨 | 2026-12-13 | D-022; all checks pass; waiting on owner item 5 (secrets) |
+| 0.4 | Backend skeleton, deployed | ✅ | 2026-12-13 | D-022; health live, 9 tables remote, secrets set by the owner |
 | 0.5 | App talks to the backend | ⬜ | | |
 | 1.1 | Theme and base setup | ⬜ | | |
 | 1.2 | Shared components and gallery | ⬜ | | |
@@ -63,7 +63,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 2 | Approve freeing disk space to ≥ 15 GB (12 GB free on 2026-12-13) | 0.1 | done 2026-12-13 (23 GB free) |
 | 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | done 2026-12-13 — confirmed `com.exitapp.mobile` |
 | 4 | Install Solflare or Phantom on the Redmi 10C and create a new, empty test wallet | 3.2 at the latest (0.3 uses the Fake Wallet) | open |
-| 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | open |
+| 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | done 2026-12-13 |
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | open |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` | 3.3 | open |
 | 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | open |
@@ -134,6 +134,12 @@ Record here anything a later session must know and that is not obvious from the 
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 0.4 done
+- The owner set both secrets in their own terminal; `wrangler secret list` shows `COINGECKO_API_KEY` and
+  `SESSION_SECRET` (names only). The `secrets.required` gate is back in `wrangler.jsonc`; redeployed.
+- Checks: `curl …/v1/health` → `{"ok":true,"pollerLastRunAt":null}` · `npm run check` in `api/` passes (4 tests) ·
+  `check-secrets.sh` finds nothing · the 9 tables exist remotely · Worker URL recorded above.
 
 ### 2026-12-13 — Phase 0.4 built and deployed
 - `api/`: Hono 5 + zod 4, TypeScript strict, ESLint, Prettier, vitest 5 with `@cloudflare/vitest-plugin` (4 tests:

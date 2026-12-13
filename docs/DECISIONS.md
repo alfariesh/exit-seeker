@@ -270,7 +270,7 @@
   on the same subdomain did `caches.default.put` then `match` → HIT on three later requests; the probe was deleted.
 - **Required secrets gate:** `secrets.required` in `wrangler.jsonc` makes `wrangler deploy` fail while a secret is
   missing, and `wrangler secret put` cannot run before the Worker exists. So the first deploy was made without the
-  gate; it is put back once the owner has set `COINGECKO_API_KEY` and `SESSION_SECRET`.
+  gate; it was put back on 2026-12-13 after the owner set `COINGECKO_API_KEY` and `SESSION_SECRET`.
 - **Poller run time:** `GET /v1/health` reads `pollerLastRunAt` from the `cache` table, key
   `meta:poller_last_run_at` (Unix seconds); the poller (4.3) writes it. No extra table.
 - **Wrangler, not `cf`:** Wrangler 4.173 now recommends the new `cf` CLI for new projects. We keep Wrangler, as
