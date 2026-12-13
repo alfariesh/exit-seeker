@@ -159,7 +159,7 @@ Conventions:
 
 Navigation: three bottom tabs — **Portfolio**, **Alarms**, **Settings**. Token detail and Exit are pushed
 screens. The alarm screen is a full-screen modal route reachable from a notification. The tab bar is our own
-(`ShellUiTabBar`): frosted glass over the scrolling content, the active tab marked by a soft pill behind its icon.
+(`ShellUiTabBar`): frosted glass over the scrolling content, the active tab marked by a solid accent pill behind its icon, the icon in `accent-foreground` (D-039).
 Tab screens have no header bar — a large title scrolls with the content; pushed screens have a slim title bar with
 a back button. Screens scroll under the tab bar, so their bottom padding comes from `useTabBarSpace()`.
 

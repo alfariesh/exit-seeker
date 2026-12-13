@@ -845,5 +845,7 @@
   **Not measured on the Redmi 10C** (not connected this session). If it stutters there, remove the 2 dp level in
   `GlassBlur.kt`. The Exit screen's header uses the same component as the token screen's but was not opened this
   session (sample mode has no Exit button).
+- **Active tab** (owner's follow-up): the pill behind the active tab's icon is solid accent, not 15 % accent,
+  and the icon on it is `accent-foreground` (dark on lime, 12:1). The label stays accent.
 - **Evidence:** `docs/evidence/glass-d039-*.png`.
 

@@ -50,7 +50,7 @@ function useActiveTab(): TabKey {
 export function ShellUiTabBar({ target }: { target: GlassBarProps['target'] }) {
   const insets = useSafeAreaInsets()
   const active = useActiveTab()
-  const [accent, muted, ripple] = useThemeColor(['accent', 'muted', 'surface-tertiary'])
+  const [onAccent, muted, ripple] = useThemeColor(['accent-foreground', 'muted', 'surface-tertiary'])
 
   return (
     <GlassBar className="absolute inset-x-0 bottom-0" edge="bottom" target={target}>
@@ -73,7 +73,7 @@ export function ShellUiTabBar({ target }: { target: GlassBarProps['target'] }) {
             >
               <View className="h-8 w-16 items-center justify-center">
                 <Animated.View
-                  className="absolute inset-0 rounded-full bg-accent/15"
+                  className="absolute inset-0 rounded-full bg-accent"
                   style={{
                     opacity: isActive ? 1 : 0,
                     transform: [{ scaleX: isActive ? 1 : 0.6 }],
@@ -82,7 +82,7 @@ export function ShellUiTabBar({ target }: { target: GlassBarProps['target'] }) {
                     transitionTimingFunction: 'ease-out',
                   }}
                 />
-                <Icon color={isActive ? accent : muted} name={tab.icon} size={22} />
+                <Icon color={isActive ? onAccent : muted} name={tab.icon} size={22} />
               </View>
               <Typography
                 className={isActive ? 'text-accent' : 'text-muted'}
