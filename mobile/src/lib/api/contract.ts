@@ -56,6 +56,13 @@ export const portfolioSchema = z.object({
 })
 export type Portfolio = z.infer<typeof portfolioSchema>
 
+// Query of GET /wallets/:address/portfolio. Dust (priced holdings under $1) is left out unless `includeDust` is
+// set; `dustHiddenCount` says how many were left out. Totals always count every priced holding.
+export const portfolioQuerySchema = z.object({
+  includeDust: z.enum(['0', '1', 'true', 'false']).optional(),
+})
+export type PortfolioQuery = z.infer<typeof portfolioQuerySchema>
+
 export const alarmLevelSchema = z.enum(['silent', 'push', 'alarm'])
 export type AlarmLevel = z.infer<typeof alarmLevelSchema>
 

@@ -77,12 +77,14 @@ pool with the summed reserves. This is an estimate and is labelled so.
 
 Special cases, in order:
 1. `price_usd` or `value_usd` null → **Unpriced** (no exit value, grouped at the bottom, excluded from totals).
-2. Native SOL and the stablecoin allowlist (USDC, USDT, PYUSD mints in `api/src/domain/known-mints.ts`) → exit = paper, grade **Liquid**.
+2. Native SOL, wrapped SOL and the stablecoin allowlist (USDC, USDT, PYUSD mints in `api/src/domain/known-mints.ts`) → exit = paper, grade **Liquid**.
+   E1 reports native SOL with the System Program id `11111111111111111111111111111111` as its address (D-028).
 3. `R` null or `R < 500` → **No exit**, exit value `0`, reason `no_liquidity`.
 4. Otherwise the formula above.
 
 Worked example (live data, 2026-12-12): a wallet held 1WIN worth `V = $1,488,606` against `R = $334,898`.
-`exit0 ≈ 1,488,606 × 334,898 / 1,823,504 ≈ $273,400` → gap ≈ 81.6 % → **Trapped**.
+`exit0 ≈ 1,488,606 × 334,898 / 1,823,504 ≈ $273,400` before the fee, ≈ $272,575 after the 0.3 % fee →
+gap ≈ 81.7 % → **Trapped** (a unit test in `api/test/exit-value.test.ts`, D-028).
 
 ### Level 1 — token detail (uses E5/E6 for up to the top 5 pools by reserve)
 Per pool, by DEX id:
@@ -118,6 +120,7 @@ It replaces the estimate on that screen. If it differs from Level 1 by more than
 | `unpriced` | no price |
 
 Portfolio totals: `paperTotal = Σ V` and `exitTotal = Σ exit` over priced holdings; `no_exit` contributes 0 to exit.
+The totals include dust that the response leaves out, so the hide-dust switch never changes the two numbers (D-028).
 
 ## 4. Door signals
 
@@ -190,7 +193,7 @@ Auth: `Authorization: Bearer <session token>` where marked 🔒.
 | `GET /health` | liveness + data freshness | `{ ok, pollerLastRunAt, creditsRemaining? }` |
 | `POST /auth/siws/nonce` | issue a Sign-In-With-Solana payload | server builds the whole payload; nonce single-use, 10 min |
 | `POST /auth/siws/verify` | verify signature, create session | `{ address, signedMessage, signature, nonce }` → `{ token, expiresAt, wallet }` |
-| `GET /wallets/:address/portfolio` | holdings with paper, exit, grade | public read; per-IP rate limit; validates base58 address |
+| `GET /wallets/:address/portfolio` | holdings with paper, exit, grade | public read; per-IP rate limit; validates base58 address; `?includeDust=1` adds holdings under $1 (D-028) |
 | `GET /tokens/:mint` | token detail: Level-1 exit, signals, pools | optional `?wallet=` adds the position, rank and PnL |
 | `GET /tokens/:mint/chart?range=24h\|7d` | candles | from E8 |
 | `GET /sample-wallets` | curated demo wallets | `{ wallets: [{ address, label, note }] }` |

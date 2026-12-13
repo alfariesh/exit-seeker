@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 2.1 — Portfolio API
+- **Next phase:** 2.2 — Portfolio screen, live
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -31,7 +31,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 1.1 | Theme and base setup | ✅ | 2026-12-13 | D-024; dark tokens, Inter, TrueSheet; `docs/evidence/phase-1.1-*.png` |
 | 1.2 | Shared components and gallery | ✅ | 2026-12-13 | D-025, D-026 (owner's design corrections); 16 components, `dev/gallery`; `docs/evidence/phase-1.2-*.png` |
 | 1.3 | Navigation shell with mock screens | ✅ | 2026-12-13 | D-027; all routes on fixtures, four states for Portfolio and Token, shared-element transition, glass tab bar; `docs/evidence/phase-1.3-*.png` |
-| 2.1 | Portfolio API | ⬜ | | |
+| 2.1 | Portfolio API | ✅ | 2026-12-13 | D-028; `GET /v1/wallets/:address/portfolio` live, cache 60 s, 58 api tests |
 | 2.2 | Portfolio screen, live | ⬜ | | |
 | 2.3 | Token detail API | ⬜ | | |
 | 2.4 | Token detail screen, live | ⬜ | | |
@@ -95,6 +95,18 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 - (1.3) To test with a production-mode JS bundle on the debug build: `npx expo start --dev-client --no-dev
   --minify` on a free port, `adb reverse`, then open
   `exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A<port>`.
+
+- (2.1) E1 (wallet balances) has **no icon field**; icons come from E3 into `token_meta` (D-028). E1 names native
+  SOL `11111111111111111111111111111111` (type `native`) and can send `symbol`/`name` null for spam mints.
+- (2.1) E1 pages hold at most 100 rows; one test wallet held 4,142 tokens. Many of its smallest rows are
+  $1.6 airdrops into ~$1,300 pools: they grade *liquid* correctly (tiny position, small gap).
+- (2.1) `vi.spyOn(globalThis, 'fetch')` in a test file also replaces `fetch` for the Worker called through
+  `exports.default.fetch` (same isolate) — that is how route tests fake CoinGecko. The in-isolate cache outlives
+  a test, so each route test uses its own wallet address.
+- (2.1) Public wallets used to check the endpoint (top holders of thin tokens, found via E11 + E7; label
+  neutrally, never describe the owners): `87rRdssFiTJKY4MGARa4G5vQ31hmR7MxSmhzeaJ5AAxJ` (100 holdings, all
+  grades) and `93fJBbpiErvKNY9yipK4XkGAnE2TkR9VRezNg48KD3Jz` (3 holdings: tight, dust, unpriced).
+- (2.1) Check today's CoinGecko credit count: `npx wrangler d1 execute exit-db --remote --command "SELECT * FROM usage_daily"`.
 
 Record here anything a later session must know and that is not obvious from the code
 (a wallet quirk, a device setting, a library workaround). One line each, with the phase number.
@@ -198,9 +210,30 @@ Record here anything a later session must know and that is not obvious from the 
 - Portfolio header (2.2): the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
   zero gap.
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
+- 4.1: refresh `alarm_rules.balance` in the portfolio route (ARCHITECTURE §4.2); not done in 2.1 (D-028).
+- 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
+  `creditLevelFor()` to slow down above 80 % of the daily budget.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 2.1 done
+- `GET /v1/wallets/:address/portfolio`: base58 check (400 `invalid_address`, no upstream call), per-IP limit,
+  E1 for the 100 largest holdings, Level-0 exit value and grade per holding, dust left out unless
+  `?includeDust=1`, totals, icons from `token_meta` / E3. Errors in the envelope; stale data served with its age
+  when CoinGecko fails (D-028).
+- `services/coingecko.ts`: token bucket, timeout, retries with backoff, daily credit counter with the cache-only
+  guard, two-level cache. `domain/`: `exit-value`, `grades`, `known-mints`, `portfolio`, `money`,
+  `solana-address`, `token-amount`. Health now reports `creditsRemaining` (E12).
+- Tests: 58 in `api/` (every special case of DATA.md §3, the worked example, grade bands, dust, rounding,
+  address checks, route behaviour with a faked CoinGecko: cache, 400s, retries, 4xx, bad shape, stale fallback,
+  budget guard, credit counting). Fixtures are trimmed real responses in `api/test/fixtures/`.
+- Live after deploy: wallet `87rR…AAxJ` → paper $285,528.74, exit $261,621.72, gap 8.37 %, grades liquid 66 /
+  thin 11 / tight 13 / trapped 2 / no exit 8; wallet `93fJ…KD3Jz` → CONCENTRIC tight (19.33 %), 1 dust hidden,
+  1 unpriced. Second call within 60 s → `source: "cache"`, same `updatedAt`. Five bad addresses → 400 each and
+  the credit counter did not move (5 → 5).
+- `npm run check` green in `api/` and `mobile/` (contract copy regenerated); no UI change, so nothing to see on
+  the phone in this phase.
 
 ### 2026-12-13 — Phase 1.3 done
 - Routes from ARCHITECTURE §3.2: Welcome, Sign in, three tabs (Portfolio, Alarms, Settings), Token, Exit, the

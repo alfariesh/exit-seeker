@@ -452,3 +452,43 @@
   (the first frame of the new screen takes up to ~150 ms on this phone; debug native code is unoptimised). To be
   judged again on a release build and on the Galaxy S23+ (Phase 3.5 / 5.3) before any more work goes into it.
 
+
+## D-028 — Portfolio API details (Phase 2.1)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Dust is a query switch.** `GET /v1/wallets/:address/portfolio` leaves out priced holdings under $1 and
+  reports `dustHiddenCount`; `?includeDust=1` (or `true`) keeps them (`portfolioQuerySchema` in the contract).
+  The cache holds the raw E1 rows, so both views come from one upstream call. **Totals count every priced holding,
+  shown or not**, so the hide-dust switch (2.2) never moves the two numbers.
+- **One page of 100.** E1 is asked once, sorted by value, `per_page=100` (its maximum). Holdings past the 100th
+  (a wallet seen in testing holds 4,142 tokens) are the smallest ones and are not in the response or the totals;
+  the paper total of that wallet was within 0.02 % of CoinGecko's own `total_value_usd`.
+- **Native SOL and wrapped SOL.** E1 names native SOL by the System Program id `1111…1111` (token type
+  `native`); wrapped SOL (`So11…1112`) is SOL in a token account. Both are in the always-liquid list with the
+  stablecoins (DATA.md §3 named only native SOL).
+- **Icons come from `token_meta`, filled from E3.** E1 has no image field (checked in the OpenAPI spec and live).
+  For the holdings the response will show, missing or week-old `token_meta` rows are fetched with E3
+  (`tokens/multi`, 50 mints per call, so at most 2 credits for a new 100-token wallet) and stored, also when
+  CoinGecko does not know the mint, so it is not asked again for a week. Native SOL uses wrapped SOL's metadata.
+  Icons are decoration: an E3 failure leaves `iconUrl` null and never fails the response. Only `https://` URLs
+  are passed on.
+- **Unnamed tokens** (E1 sends `symbol: null` and `name: null` for some spam mints) are labelled with a
+  shortened mint, `3zDY…o6NB`, so the app never shows an empty label.
+- **Cache and fallback.** E1 rows are cached per wallet (L1 in-isolate map, L2 D1 `cache` key `cg:e1:<address>`):
+  fresh for 60 s (`source: "cache"`, `updatedAt` = the time of the upstream fetch), kept 24 h. When CoinGecko
+  fails, rate-limits us, sends an unexpected shape, or the daily budget is spent, an older copy is served with its
+  true age instead of an error. Without one: 503 `data_delayed` (budget), 503 `upstream_busy` (429 after
+  retries), 502 `upstream_error`. Expired cache rows are not pruned yet; the poller (4.3) does it.
+- **CoinGecko client guards** (`services/coingecko.ts`): token bucket of 300/min per isolate (a caller that would
+  wait over 2 s gets `upstream_busy`), 10 s timeout, two retries with jittered exponential backoff on 429 / 5xx /
+  timeout / network error and none on other 4xx, one `usage_daily` increment per HTTP 200, and cache-only at
+  95 % of the 16,000 daily credits. The 80 % "reduced" level exists (`creditLevelFor`); the poller reads it in 4.3.
+- **Per-IP limit** for this public route: 60 requests a minute per isolate (`FixedWindowLimiter`), 429
+  `rate_limited` with `Retry-After`.
+- **Health reports credits.** `GET /v1/health` now fills the optional `creditsRemaining` from E12 (`/key`,
+  cached 5 minutes); when that call fails the field is left out and health stays `ok`.
+- **Rounding:** money and percentages round half away from zero, so a loss and a gain of the same size round
+  alike. Sums use unrounded values; each field is rounded once.
+- **Worked example corrected.** DATA.md's "≈ $273,400" for 1WIN is the value before the assumed 0.3 % fee;
+  with the fee it is ≈ $272,575 (gap 81.7 %). The doc now says both.
+- **Not done here, on purpose:** refreshing `alarm_rules.balance` on each portfolio fetch (ARCHITECTURE §4.2) —
+  no rules exist before 4.1, which wires it into this route.

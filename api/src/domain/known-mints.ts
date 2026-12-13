@@ -1,0 +1,27 @@
+// Mints whose exit value is their paper value (DATA.md §3, special case 2): native SOL and the stablecoin
+// allowlist. Their liquidity is deep enough that the Level-0 formula would only add noise.
+
+/** How CoinGecko's wallet balances (E1) name native SOL: the System Program id, token type `native`. */
+export const NATIVE_SOL_MINT = '11111111111111111111111111111111'
+export const WRAPPED_SOL_MINT = 'So11111111111111111111111111111111111111112'
+export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+export const USDT_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'
+export const PYUSD_MINT = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo'
+
+// Wrapped SOL is SOL in a token account (one unwrap away), so it is treated like native SOL (D-028).
+const ALWAYS_LIQUID: ReadonlySet<string> = new Set([
+  NATIVE_SOL_MINT,
+  WRAPPED_SOL_MINT,
+  USDC_MINT,
+  USDT_MINT,
+  PYUSD_MINT,
+])
+
+export function isAlwaysLiquid(mint: string): boolean {
+  return ALWAYS_LIQUID.has(mint)
+}
+
+/** Token metadata (icon, name) for native SOL lives under the wrapped SOL mint. */
+export function metadataMint(mint: string): string {
+  return mint === NATIVE_SOL_MINT ? WRAPPED_SOL_MINT : mint
+}
