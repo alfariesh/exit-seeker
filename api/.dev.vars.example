@@ -6,3 +6,5 @@ SOLANA_RPC_URL=https://rpc.example.invalid
 # Firebase service account for alarm pushes. Without real values, POST /v1/alarms/test answers push_unavailable.
 FCM_CLIENT_EMAIL=placeholder@example.invalid
 FCM_PRIVATE_KEY=placeholder
+# Guards POST /v1/admin/simulate (ARCHITECTURE.md §4.5).
+ADMIN_TOKEN=placeholder-admin-token-placeholder-admin-token

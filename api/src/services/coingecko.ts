@@ -339,7 +339,21 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
     await cacheDelete(env.DB, walletBalancesKey(address))
   }
 
-  return { getWalletBalances, forgetWalletBalances, getTokenMetadata, getRemainingCredits, cachedRequest }
+  /** Where today's credit use stands (DATA.md §5): the poller slows down at `reduced`. */
+  async function creditLevel(): Promise<CreditLevel> {
+    return creditLevelFor(await callsToday())
+  }
+
+  return {
+    getWalletBalances,
+    forgetWalletBalances,
+    getTokenMetadata,
+    getRemainingCredits,
+    cachedRequest,
+    /** An uncached call; the poller reads pool state live (DATA.md §2, E6). */
+    liveRequest: request,
+    creditLevel,
+  }
 }
 
 export type CoinGeckoClient = ReturnType<typeof createCoinGeckoClient>

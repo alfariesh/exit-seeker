@@ -25,8 +25,11 @@ export type RawPool = {
   buysH1: number | null
   sellsH1: number | null
   netBuyVolumeH1Usd: number | null
-  /** Price change of the pool's base token. */
+  /** Price changes of the pool's base token. */
   priceChange24hPct: number | null
+  priceChangeM5Pct?: number | null
+  priceChangeM15Pct?: number | null
+  priceChangeH1Pct?: number | null
 }
 
 /** A pool from the token's point of view: the token side `B` and the side a seller receives, `Q`. */

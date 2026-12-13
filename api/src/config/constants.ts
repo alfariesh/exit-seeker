@@ -148,3 +148,16 @@ export const FCM_MAX_RETRY_AFTER_MS = 5_000
 export const PUSH_CHANNEL_ALARM = 'exit_alarm_v1'
 export const PUSH_CHANNEL_PUSH = 'exit_push_v1'
 export const PUSH_CATEGORY_ALARM = 'exit_alarm'
+
+/** The poller (ARCHITECTURE.md §4.4, D-043). A token's pool list (E5) is refreshed at most this often. */
+export const POLLER_POOL_LIST_SECONDS = 60 * 60
+/** Pool lists refreshed per run at most, so a burst of new rules spreads its E5 credits over a few minutes. */
+export const POLLER_MAX_LIST_REFRESHES = 10
+/** POST /alarms/:id/snooze (DATA.md §6). */
+export const ALARM_SNOOZE_SECONDS = 15 * 60
+/** GET /alarms/history: the newest events (DATA.md §6). */
+export const ALARM_HISTORY_LIMIT = 50
+/** POST /admin/simulate: a few demonstrations a minute are plenty. */
+export const ADMIN_SIMULATIONS_PER_MINUTE = 6
+/** The simulation's default: a drain of 60 %, large enough to fire without a confirming sample. */
+export const SIMULATION_DEFAULT_DROP_PCT = 60

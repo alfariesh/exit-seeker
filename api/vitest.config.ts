@@ -19,6 +19,7 @@ export default defineConfig({
             COINGECKO_API_KEY: 'test',
             SESSION_SECRET: 'test-session-secret-placeholder-not-a-real-secret',
             SOLANA_RPC_URL: 'https://rpc.test/',
+            ADMIN_TOKEN: 'test-admin-token-placeholder-not-a-real-secret',
             FCM_CLIENT_EMAIL: 'exit-test@exit-test.iam.gserviceaccount.com',
             FCM_PRIVATE_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
             TEST_FCM_PUBLIC_KEY: publicKey.export({ type: 'spki', format: 'pem' }).toString(),

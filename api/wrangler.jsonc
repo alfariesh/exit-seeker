@@ -19,9 +19,18 @@
   ],
   // Values live only in Worker secrets (wrangler secret put) — ARCHITECTURE.md §4.5.
   "secrets": {
-    "required": ["COINGECKO_API_KEY", "SESSION_SECRET", "SOLANA_RPC_URL", "FCM_CLIENT_EMAIL", "FCM_PRIVATE_KEY"],
+    "required": [
+      "COINGECKO_API_KEY",
+      "SESSION_SECRET",
+      "SOLANA_RPC_URL",
+      "FCM_CLIENT_EMAIL",
+      "FCM_PRIVATE_KEY",
+      "ADMIN_TOKEN",
+    ],
   },
   // The favicon is bundled into the Worker as bytes (served at /favicon.ico for the wallet's identity icon).
+  // The poller (ARCHITECTURE.md §4.4).
+  "triggers": { "crons": ["* * * * *"] },
   "rules": [{ "type": "Data", "globs": ["**/*.png"], "fallthrough": true }],
   "vars": {
     "APP_ORIGIN": "https://exit-api.alfarieshsalman.workers.dev",

@@ -1,7 +1,7 @@
 // Alarm rules (alarm_rules, ARCHITECTURE.md §4.2). Inserts and re-enables carry the slot and capacity checks in
 // their own WHERE clause, so two requests at once cannot both take the last slot; the route reads the same
 // numbers first only to explain a refusal.
-import type { AlarmLevel, AlarmRule, AlarmRuleType, AlarmWindow } from '../contract'
+import type { AlarmEvent, AlarmLevel, AlarmRule, AlarmRuleType, AlarmWindow } from '../contract'
 
 type RuleRow = {
   id: string
@@ -203,4 +203,66 @@ export async function refreshRuleBalances(
     )
     .bind(wallet, pairs)
     .run()
+}
+
+/** Snoozes the rule until `until` and forgets any unconfirmed candidate. False when the rule is not the wallet's. */
+export async function snoozeRule(db: D1Database, wallet: string, id: string, until: number): Promise<boolean> {
+  const result = await db
+    .prepare('UPDATE alarm_rules SET snoozed_until = ?3, pending_since = NULL WHERE id = ?1 AND wallet_address = ?2')
+    .bind(id, wallet, until)
+    .run()
+  return result.meta.changes > 0
+}
+
+type EventRow = {
+  id: string
+  rule_id: string
+  mint: string
+  symbol: string
+  headline: string
+  speech: string
+  detail_json: string
+  fired_at: number
+  level: AlarmLevel
+  simulated: number
+}
+
+function money(detail: Record<string, unknown>, key: string): number | null {
+  const v = detail[key]
+  return typeof v === 'number' && Number.isFinite(v) ? v : null
+}
+
+function toAlarmEvent(row: EventRow): AlarmEvent {
+  let detail: Record<string, unknown> = {}
+  try {
+    const parsed: unknown = JSON.parse(row.detail_json)
+    if (parsed && typeof parsed === 'object') detail = parsed as Record<string, unknown>
+  } catch {
+    // An unreadable detail only loses the two values; the event itself still shows.
+  }
+  return {
+    id: row.id,
+    ruleId: row.rule_id,
+    mint: row.mint,
+    symbol: row.symbol,
+    headline: row.headline,
+    speech: row.speech,
+    paperValueUsd: money(detail, 'paperValueUsd'),
+    exitValueUsd: money(detail, 'exitValueUsd'),
+    level: row.level,
+    simulated: row.simulated === 1,
+    firedAt: new Date(row.fired_at * 1000).toISOString(),
+  }
+}
+
+/** The wallet's fired alarms, newest first. */
+export async function listAlarmEvents(db: D1Database, wallet: string, limit: number): Promise<AlarmEvent[]> {
+  const { results } = await db
+    .prepare(
+      'SELECT id, rule_id, mint, symbol, headline, speech, detail_json, fired_at, level, simulated FROM alarm_events ' +
+        'WHERE wallet_address = ?1 ORDER BY fired_at DESC, id LIMIT ?2',
+    )
+    .bind(wallet, limit)
+    .all<EventRow>()
+  return results.map(toAlarmEvent)
 }

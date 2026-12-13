@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
 
 import { handleError, handleNotFound } from './lib/errors'
+import { runPoller } from './poller/run'
+import { adminRoutes } from './routes/admin'
 import { alarmRoutes } from './routes/alarms'
 import { authRoutes } from './routes/auth'
 import { deviceRoutes } from './routes/devices'
@@ -28,8 +30,26 @@ app.route('/v1/tokens', tokenRoutes)
 app.route('/v1/exits', exitRoutes)
 app.route('/v1/alarms', alarmRoutes)
 app.route('/v1/devices', deviceRoutes)
+app.route('/v1/admin', adminRoutes)
 
 app.notFound(handleNotFound)
 app.onError(handleError)
 
-export default app
+export default {
+  fetch: app.fetch,
+  // The poller, every minute (ARCHITECTURE.md §4.4). A failed run is logged and the next minute tries again.
+  async scheduled(controller, env, ctx) {
+    try {
+      const report = await runPoller(env, (p) => ctx.waitUntil(p), controller.scheduledTime)
+      console.log(JSON.stringify({ msg: 'poller_run', ...report }))
+    } catch (err) {
+      console.error(
+        JSON.stringify({
+          msg: 'poller_failed',
+          name: err instanceof Error ? err.name : 'unknown',
+          message: err instanceof Error ? err.message : String(err),
+        }),
+      )
+    }
+  },
+} satisfies ExportedHandler<Env>

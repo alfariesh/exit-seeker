@@ -81,7 +81,7 @@ const poolsMultiSchema = z.object({
         quote_token_liquidity_usd: num,
         base_token_price_usd: num,
         quote_token_price_usd: num,
-        price_change_percentage: z.object({ h24: num }).partial().nullable().optional(),
+        price_change_percentage: z.object({ m5: num, m15: num, h1: num, h24: num }).partial().nullable().optional(),
         transactions: z
           .object({ h1: z.object({ buys: num, sells: num }).nullable().optional() })
           .nullable()
@@ -149,6 +149,51 @@ const ohlcvSchema = z.object({
 
 const NETWORK = '/onchain/networks/solana'
 
+/** E6 accepts up to 50 pool addresses per call. */
+export const POOLS_MULTI_BATCH = 50
+
+function largestExitPoolAddresses(list: z.infer<typeof poolListSchema>, mint: string, limit: number): string[] {
+  return list.data
+    .filter((d) => {
+      const base = mintFromTokenId(d.relationships.base_token.data.id)
+      const quote = mintFromTokenId(d.relationships.quote_token.data.id)
+      return base === mint ? isExitAsset(quote) : quote === mint && isExitAsset(base)
+    })
+    .map((d) => ({ address: d.attributes.address, reserve: toNumber(d.attributes.reserve_in_usd) ?? -1 }))
+    .sort((a, b) => b.reserve - a.reserve)
+    .slice(0, limit)
+    .map((d) => d.address)
+}
+
+function toRawPools(body: z.infer<typeof poolsMultiSchema>): RawPool[] {
+  const dexNames = new Map(
+    (body.included ?? []).filter((i) => i.type === 'dex').map((i) => [i.id, i.attributes.name ?? i.id]),
+  )
+  return body.data.map(({ attributes: a, relationships: r }) => ({
+    address: a.address,
+    name: a.name,
+    dexId: r.dex.data.id,
+    dexName: dexNames.get(r.dex.data.id) ?? r.dex.data.id,
+    baseTokenId: r.base_token.data.id,
+    quoteTokenId: r.quote_token.data.id,
+    baseBalance: toNumber(a.base_token_balance),
+    quoteBalance: toNumber(a.quote_token_balance),
+    baseLiquidityUsd: toNumber(a.base_token_liquidity_usd),
+    quoteLiquidityUsd: toNumber(a.quote_token_liquidity_usd),
+    basePriceUsd: toNumber(a.base_token_price_usd),
+    quotePriceUsd: toNumber(a.quote_token_price_usd),
+    reserveUsd: toNumber(a.reserve_in_usd),
+    volume24hUsd: toNumber(a.volume_usd?.h24),
+    buysH1: toNumber(a.transactions?.h1?.buys),
+    sellsH1: toNumber(a.transactions?.h1?.sells),
+    netBuyVolumeH1Usd: toNumber(a.net_buy_volume_usd?.h1),
+    priceChange24hPct: toNumber(a.price_change_percentage?.h24),
+    priceChangeM5Pct: toNumber(a.price_change_percentage?.m5),
+    priceChangeM15Pct: toNumber(a.price_change_percentage?.m15),
+    priceChangeH1Pct: toNumber(a.price_change_percentage?.h1),
+  }))
+}
+
 function isNotFound(err: unknown): boolean {
   return err instanceof CoinGeckoError && err.status === 404
 }
@@ -193,16 +238,7 @@ export function createTokenData(coingecko: CoinGeckoClient) {
       throw err
     }
     // Only pools that pay out SOL or a stablecoin count as exits (D-033); the rest are not fetched.
-    const addresses = list.value.data
-      .filter((d) => {
-        const base = mintFromTokenId(d.relationships.base_token.data.id)
-        const quote = mintFromTokenId(d.relationships.quote_token.data.id)
-        return base === mint ? isExitAsset(quote) : quote === mint && isExitAsset(base)
-      })
-      .map((d) => ({ address: d.attributes.address, reserve: toNumber(d.attributes.reserve_in_usd) ?? -1 }))
-      .sort((a, b) => b.reserve - a.reserve)
-      .slice(0, limit)
-      .map((d) => d.address)
+    const addresses = largestExitPoolAddresses(list.value, mint, limit)
     if (addresses.length === 0) return { value: [], fetchedAtMs: list.fetchedAtMs, source: list.source }
 
     // Keyed by the sorted pool set, so a reordered list reuses the cached state.
@@ -215,29 +251,7 @@ export function createTokenData(coingecko: CoinGeckoClient) {
       POOL_STATE_FRESH_SECONDS,
       TOKEN_DETAIL_KEEP_SECONDS,
     )
-    const dexNames = new Map(
-      (res.value.included ?? []).filter((i) => i.type === 'dex').map((i) => [i.id, i.attributes.name ?? i.id]),
-    )
-    const pools: RawPool[] = res.value.data.map(({ attributes: a, relationships: r }) => ({
-      address: a.address,
-      name: a.name,
-      dexId: r.dex.data.id,
-      dexName: dexNames.get(r.dex.data.id) ?? r.dex.data.id,
-      baseTokenId: r.base_token.data.id,
-      quoteTokenId: r.quote_token.data.id,
-      baseBalance: toNumber(a.base_token_balance),
-      quoteBalance: toNumber(a.quote_token_balance),
-      baseLiquidityUsd: toNumber(a.base_token_liquidity_usd),
-      quoteLiquidityUsd: toNumber(a.quote_token_liquidity_usd),
-      basePriceUsd: toNumber(a.base_token_price_usd),
-      quotePriceUsd: toNumber(a.quote_token_price_usd),
-      reserveUsd: toNumber(a.reserve_in_usd),
-      volume24hUsd: toNumber(a.volume_usd?.h24),
-      buysH1: toNumber(a.transactions?.h1?.buys),
-      sellsH1: toNumber(a.transactions?.h1?.sells),
-      netBuyVolumeH1Usd: toNumber(a.net_buy_volume_usd?.h1),
-      priceChange24hPct: toNumber(a.price_change_percentage?.h24),
-    }))
+    const pools = toRawPools(res.value)
     // The oldest of the two answers is the age of this block.
     return { value: pools, fetchedAtMs: Math.min(list.fetchedAtMs, res.fetchedAtMs), source: res.source }
   }
@@ -335,7 +349,62 @@ export function createTokenData(coingecko: CoinGeckoClient) {
     }
   }
 
-  return { getToken, getLargestPools, getSecurity, getTopHolders, getWalletPnl, getCandles }
+  /**
+   * E5 for the poller: the `limit` largest exit pools of a token, addresses only. Shares the token-detail cache.
+   * An unknown token has none.
+   */
+  async function getExitPoolAddresses(mint: string, limit: number): Promise<string[]> {
+    try {
+      const list = await coingecko.cachedRequest(
+        `cg:e5:${mint}`,
+        `${NETWORK}/tokens/${mint}/pools`,
+        { page: 1 },
+        poolListSchema,
+        POOL_LIST_FRESH_SECONDS,
+        TOKEN_DETAIL_KEEP_SECONDS,
+      )
+      return largestExitPoolAddresses(list.value, mint, limit)
+    } catch (err) {
+      if (isNotFound(err)) return []
+      throw err
+    }
+  }
+
+  /**
+   * E6 for the poller, live and uncached, 50 pools a call. A batch that fails leaves its pools out: the caller
+   * treats a missing pool as unknown. Returns the pools found and the number of failed batches.
+   */
+  async function getPoolsLive(addresses: string[]): Promise<{ pools: RawPool[]; failedBatches: number }> {
+    const pools: RawPool[] = []
+    let failedBatches = 0
+    for (let i = 0; i < addresses.length; i += POOLS_MULTI_BATCH) {
+      const batch = addresses.slice(i, i + POOLS_MULTI_BATCH)
+      try {
+        const body = await coingecko.liveRequest(
+          `${NETWORK}/pools/multi/${batch.join(',')}`,
+          { include: 'dex', include_composition: 'true' },
+          poolsMultiSchema,
+        )
+        pools.push(...toRawPools(body))
+      } catch (err) {
+        if (!(err instanceof CoinGeckoError)) throw err
+        failedBatches++
+        console.warn(JSON.stringify({ msg: 'poller_pools_failed', kind: err.kind, status: err.status ?? null }))
+      }
+    }
+    return { pools, failedBatches }
+  }
+
+  return {
+    getToken,
+    getLargestPools,
+    getSecurity,
+    getTopHolders,
+    getWalletPnl,
+    getCandles,
+    getExitPoolAddresses,
+    getPoolsLive,
+  }
 }
 
 export type TokenData = ReturnType<typeof createTokenData>

@@ -1,7 +1,14 @@
 import { Hono } from 'hono'
 
-import { ALARM_TESTS_PER_MINUTE, ALARM_WRITES_PER_MINUTE, AUTHED_READS_PER_MINUTE } from '../config/constants'
 import {
+  ALARM_HISTORY_LIMIT,
+  ALARM_SNOOZE_SECONDS,
+  ALARM_TESTS_PER_MINUTE,
+  ALARM_WRITES_PER_MINUTE,
+  AUTHED_READS_PER_MINUTE,
+} from '../config/constants'
+import {
+  type AlarmHistoryResponse,
   type AlarmRule,
   alarmRuleCreateSchema,
   alarmRuleUpdateSchema,
@@ -12,9 +19,11 @@ import {
   deleteRule,
   firstArmedToken,
   insertRule,
+  listAlarmEvents,
   readRule,
   readRuleState,
   type RuleState,
+  snoozeRule,
   toAlarmRule,
   updateRule,
 } from '../db/alarm-rules'
@@ -34,8 +43,8 @@ import { positionFor } from '../services/alarm-position'
 import { fcmConfigFrom, FcmError } from '../services/fcm'
 import { deliverToWallet } from '../services/push'
 
-// Alarm rules and the test push (DATA.md §6). Every route is for the session wallet only (ARCHITECTURE.md §10).
-// History and snooze arrive with the poller (Phase 4.3).
+// Alarm rules, history, snooze and the test push (DATA.md §6). Every route is for the session wallet only
+// (ARCHITECTURE.md §10).
 export const alarmRoutes = new Hono<{ Bindings: Env; Variables: SessionVariables }>()
 
 const readLimiter = new FixedWindowLimiter(AUTHED_READS_PER_MINUTE, 60_000)
@@ -89,6 +98,28 @@ alarmRoutes.get('/', requireSession, async (c) => {
     slotsUsed: slotsOf(state).size,
   }
   return c.json(body)
+})
+
+// GET /v1/alarms/history 🔒 — fired alarms, newest first; simulated ones carry `simulated: true`.
+alarmRoutes.get('/history', requireSession, async (c) => {
+  const wallet = c.var.wallet
+  checkLimit(readLimiter, wallet, (n, v) => c.header(n, v))
+  const body: AlarmHistoryResponse = { events: await listAlarmEvents(c.env.DB, wallet, ALARM_HISTORY_LIMIT) }
+  return c.json(body)
+})
+
+// POST /v1/alarms/:id/snooze 🔒 — quiet for 15 minutes; the rule stays armed.
+alarmRoutes.post('/:id/snooze', requireSession, async (c) => {
+  const wallet = c.var.wallet
+  checkLimit(writeLimiter, wallet, (n, v) => c.header(n, v))
+  const id = c.req.param('id')
+  const now = nowSec()
+  if (!(await snoozeRule(c.env.DB, wallet, id, now + ALARM_SNOOZE_SECONDS))) {
+    throw new AppError(404, 'rule_not_found', 'This alarm does not exist any more.')
+  }
+  const row = await readRule(c.env.DB, wallet, id)
+  if (!row) throw new AppError(404, 'rule_not_found', 'This alarm does not exist any more.')
+  return c.json(toAlarmRule(row, now))
 })
 
 // POST /v1/alarms 🔒 — arm one rule. A slot is one token; the watcher has room for MAX_ARMED_TOKENS tokens.

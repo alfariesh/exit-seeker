@@ -335,6 +335,46 @@ export const alarmTestResponseSchema = z.object({
 })
 export type AlarmTestResponse = z.infer<typeof alarmTestResponseSchema>
 
+// GET /alarms/history 🔒 — fired alarms of the session wallet, newest first (50).
+export const alarmHistoryResponseSchema = z.object({ events: z.array(alarmEventSchema) })
+export type AlarmHistoryResponse = z.infer<typeof alarmHistoryResponseSchema>
+
+// POST /admin/simulate — admin only (`Authorization: Bearer ADMIN_TOKEN`). Feeds a synthetic reading of an armed
+// token's pools through the real rules and alarm path; every event it causes is labelled "simulated".
+export const simulationKindSchema = z.enum(['drain', 'dump'])
+export type SimulationKind = z.infer<typeof simulationKindSchema>
+export const adminSimulateRequestSchema = z.object({
+  wallet: z.string().min(32).max(44),
+  mint: z.string().min(32).max(44),
+  /** How far liquidity (drain) or price (dump) falls, in percent. Default 60. */
+  dropPct: z.number().min(1).max(99).optional(),
+  kind: simulationKindSchema.optional(),
+})
+export type AdminSimulateRequest = z.infer<typeof adminSimulateRequestSchema>
+
+export const simulationOutcomeSchema = z.enum([
+  'fired',
+  'needs_confirmation',
+  'not_triggered',
+  'unknown',
+  'no_position',
+])
+export const adminSimulateResponseSchema = z.object({
+  simulated: z.literal(true),
+  results: z.array(
+    z.object({
+      ruleId: z.string(),
+      type: alarmRuleTypeSchema,
+      outcome: simulationOutcomeSchema,
+      eventId: z.string().nullable(),
+      headline: z.string().nullable(),
+      devices: z.number().int(),
+      delivered: z.number().int(),
+    }),
+  ),
+})
+export type AdminSimulateResponse = z.infer<typeof adminSimulateResponseSchema>
+
 // The `body` field of an alarm push (DATA.md §7), sent as a JSON string inside the FCM data. `type: 'test'` is a
 // test alarm from POST /alarms/test; it has a token only when the wallet has an armed rule.
 export const pushBodySchema = z.object({
