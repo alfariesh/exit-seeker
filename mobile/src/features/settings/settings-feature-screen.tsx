@@ -22,7 +22,7 @@ import type { ViewMode } from '@/lib/view-mode'
 import { useViewMode } from '@/lib/view-mode'
 import { $alarmSound, $alarmVoice, $hideDust } from './data-access/preferences'
 import { settingsCopy } from './settings-copy'
-import { SettingsUiDataState } from './ui/settings-ui-data-state'
+import { SettingsUiDataState, SettingsUiExitRehearsal } from './ui/settings-ui-data-state'
 import { SettingsUiSection } from './ui/settings-ui-section'
 
 const modeLabel: Record<ViewMode['kind'], string> = {
@@ -205,6 +205,7 @@ export function SettingsFeatureScreen() {
             <SettingRow icon="server" onPress={() => router.push('/dev/cluster')} title={settingsCopy.devCluster} />
           </SettingsUiSection>
           <SettingsUiDataState />
+          <SettingsUiExitRehearsal />
         </Animated.View>
       ) : null}
 

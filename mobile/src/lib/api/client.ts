@@ -3,9 +3,12 @@ import type { z } from 'zod'
 import { apiUrl } from '@/lib/env'
 import { currentSessionToken } from '@/lib/session'
 import { ApiError } from './api-error'
-import type { ChartRange, SiwsVerifyRequest } from './contract'
+import type { ChartRange, ExitQuoteRequest, ExitSubmitRequest, SiwsVerifyRequest } from './contract'
 import {
   errorEnvelopeSchema,
+  exitQuoteSchema,
+  exitStatusSchema,
+  exitSubmitResponseSchema,
   healthResponseSchema,
   meSchema,
   portfolioSchema,
@@ -17,6 +20,8 @@ import {
 } from './contract'
 
 const DEFAULT_TIMEOUT_MS = 15_000
+// The backend waits up to 45 s for the aggregator to land an exit before it answers `pending` (D-036).
+const EXIT_SUBMIT_TIMEOUT_MS = 60_000
 
 export interface ApiClientConfig {
   baseUrl: string | undefined
@@ -30,6 +35,7 @@ export interface ApiRequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+  timeoutMs?: number
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>
@@ -43,7 +49,7 @@ export function createApiClient({
   async function request<S extends z.ZodType>(
     path: string,
     schema: S,
-    { method = 'GET', body, signal }: ApiRequestOptions = {},
+    { method = 'GET', body, signal, timeoutMs: requestTimeoutMs = timeoutMs }: ApiRequestOptions = {},
   ): Promise<z.infer<S>> {
     if (!baseUrl) {
       throw new Error('EXPO_PUBLIC_API_URL is not set. Copy mobile/.env.example to mobile/.env and reload.')
@@ -60,7 +66,7 @@ export function createApiClient({
     const timer = setTimeout(() => {
       timedOut = true
       controller.abort()
-    }, timeoutMs)
+    }, requestTimeoutMs)
     const onCallerAbort = () => controller.abort()
     signal?.addEventListener('abort', onCallerAbort)
 
@@ -77,7 +83,7 @@ export function createApiClient({
       if (signal?.aborted) throw cause
       throw new ApiError(
         'network',
-        timedOut ? `Request timed out after ${timeoutMs} ms` : `Network request failed: ${describe(cause)}`,
+        timedOut ? `Request timed out after ${requestTimeoutMs} ms` : `Network request failed: ${describe(cause)}`,
       )
     } finally {
       clearTimeout(timer)
@@ -127,6 +133,16 @@ export function createApiClient({
     verifySiws: (body: SiwsVerifyRequest) =>
       request('/v1/auth/siws/verify', sessionResponseSchema, { method: 'POST', body }),
     getMe: (signal?: AbortSignal) => request('/v1/me', meSchema, { signal }),
+    quoteExit: (body: ExitQuoteRequest, signal?: AbortSignal) =>
+      request('/v1/exits/quote', exitQuoteSchema, { method: 'POST', body, signal }),
+    submitExit: (body: ExitSubmitRequest) =>
+      request('/v1/exits/submit', exitSubmitResponseSchema, {
+        method: 'POST',
+        body,
+        timeoutMs: EXIT_SUBMIT_TIMEOUT_MS,
+      }),
+    getExitStatus: (signature: string, signal?: AbortSignal) =>
+      request(`/v1/exits/${encodeURIComponent(signature)}`, exitStatusSchema, { signal }),
   }
 }
 

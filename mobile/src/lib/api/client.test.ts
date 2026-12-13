@@ -233,3 +233,54 @@ describe('sign-in endpoints', () => {
     expect(headers.authorization).toBe('Bearer session-1')
   })
 })
+
+describe('exit endpoints', () => {
+  const never = (_url: RequestInfo | URL, init?: RequestInit) =>
+    new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+    })
+
+  it('asks for a quote by percent and keeps the code of a refusal', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      jsonResponse({ error: { code: 'insufficient_balance', message: 'This wallet holds none of this token.' } }, 422),
+    )
+    const body = { mint: 'M'.repeat(43), output: 'USDC' as const, percent: 100 as const }
+    const error = await failure(clientWith(fetchImpl, { token: 's' }).quoteExit(body))
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/exits/quote')
+    expect(fetchImpl.mock.calls[0]?.[1]?.method).toBe('POST')
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))).toEqual(body)
+    expect(error.status).toBe(422)
+    expect(error.code).toBe('insufficient_balance')
+  })
+
+  it('submits the signed transaction and parses the result', async () => {
+    const result = { signature: 'sig', status: 'pending', receivedAmount: null, failure: null }
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(result))
+    const body = { requestId: 'r-1', signedTransaction: 'AQID' }
+    expect(await clientWith(fetchImpl).submitExit(body)).toEqual(result)
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))).toEqual(body)
+  })
+
+  it('gives a submit longer than the usual timeout, because the backend waits for the swap to land', async () => {
+    vi.useFakeTimers()
+    try {
+      const fetchImpl = vi.fn<typeof fetch>(never)
+      const pending = failure(clientWith(fetchImpl).submitExit({ requestId: 'r', signedTransaction: 'AQID' }))
+      await vi.advanceTimersByTimeAsync(50_000)
+      expect(fetchImpl.mock.calls[0]?.[1]?.signal?.aborted).toBe(false)
+      await vi.advanceTimersByTimeAsync(10_000)
+      const error = await pending
+      expect(error.kind).toBe('network')
+      expect(error.message).toContain('60000 ms')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('reads the status of a signature', async () => {
+    const status = { signature: 'abc', status: 'confirmed', failure: null }
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(status))
+    expect(await clientWith(fetchImpl).getExitStatus('abc')).toEqual(status)
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/exits/abc')
+  })
+})

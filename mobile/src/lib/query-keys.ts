@@ -8,4 +8,9 @@ export const queryKeys = {
   portfolios: (address: string) => ['portfolio', address] as const,
   token: (mint: string, wallet: string | null) => ['token', mint, { wallet }] as const,
   tokenChart: (mint: string, range: '24h' | '7d') => ['token-chart', mint, range] as const,
+  /** Every cached token detail of one mint, whoever's wallet it was asked for. */
+  tokens: (mint: string) => ['token', mint] as const,
+  exitQuote: (wallet: string, mint: string, percent: number, output: 'USDC' | 'SOL') =>
+    ['exit-quote', wallet, mint, { percent, output }] as const,
+  exitStatus: (signature: string) => ['exit-status', signature] as const,
 }
