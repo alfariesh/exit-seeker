@@ -751,3 +751,44 @@
   `docs/evidence/phase-3.3-live-check.txt`. The first real `/execute` happens in Phase 3.5 with the owner.
 - **Found:** `api.mainnet-beta.solana.com` answers 403 to local `workerd`; for local live checks use the deployed
   `/v1/rpc` proxy as `SOLANA_RPC_URL` (in an `--env-file` outside the repo; `.dev.vars` wins over `--var`).
+
+## D-037 — Exit screen: amounts by percent, React Query flow, dev rehearsal (Phase 3.4)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Quotes are asked for by percent.** `POST /v1/exits/quote` now also takes `percent: 25 | 50 | 100` instead of
+  `amountRaw` (exactly one of the two). The backend reads the on-chain balance it already checks first and sells
+  `held × percent / 100`, rounded down to a whole raw unit; a share that rounds to 0 is 422 `amount_too_small`, an
+  empty wallet stays 422 `insufficient_balance` ("nothing to sell"). Why: hard rule 4 (the app does no arithmetic
+  on amounts), and the portfolio's balance is a decimal string up to 60 s old — "100 %" computed in the app could
+  ask for more than is held. `amountRaw` still works (tests, scripts). DATA.md §6 and ARCHITECTURE.md §6 updated.
+- **Path A confirmed in code, Path B not built.** The app decodes the quote's base64 with `@solana/kit`
+  `getTransactionDecoder()`, signs with wallet-ui's `signTransactions` (the singular is deprecated in 4.4.2), and
+  encodes with `getBase64EncodedWireTransaction`. The message bytes are never touched (unit-tested round trip).
+  Solflare on the S23+ received and displayed the decoded transaction (D-006's "decode/sign snippet inferred from
+  types" is now run on a phone). Sign-only stays the plan: the Fake Wallet reports `solana:signTransactions` (D-021),
+  and Phantom/Solflare are re-checked with a real sale in 3.5.
+- **The flow is React Query plus one state value.** One hook per endpoint (`useExitQuote` — `gcTime 0`, no
+  refetch on focus/reconnect, never persisted; `useSubmitExit` — never retried; `useExitStatus` — polls every 2 s,
+  paused offline). `useExitFlow` keeps only the sale's own step and derives the screen state on each render, so no
+  state is set inside an effect (the `react-hooks/set-state-in-effect` rule) and every error lands in a state with
+  a way back. A quote's age is counted from when the phone received it (lifetime = `expiresAt − quotedAt`, at most
+  20 s), so a wrong phone clock cannot stretch it. Confirm on an expired quote refreshes it and says whether the
+  payout changed; it never opens the wallet with a stale quote.
+- **After the wallet signs.** `/submit` answers `confirmed` → done; `failed` → the reason; `pending` → poll the
+  status. If the connection drops during `/submit`, the app knows the transaction id (its first signature) and
+  checks the chain instead of guessing; a sale the network has not seen 120 s after signing can no longer land
+  (blockhash ≈ 150 blocks) and is reported as "did not reach the network, nothing was sold". When the id is unknown
+  (gasless, someone else signs first) the app says the result is unknown and to check the wallet before retrying.
+  A success invalidates the wallet's portfolio and the token's detail.
+- **Development rehearsal.** An empty wallet never gets a real quote, so the wallet, expiry and cancel paths could
+  not be seen otherwise. Settings → Developer → "Exit rehearsal" (dev builds only, not persisted) makes the quote
+  hook return a labelled sample quote whose transaction is a memo from the wallet on a real blockhash; a signed
+  rehearsal is never sent ("Rehearsal signed … nothing was sold"). Release builds never read the switch.
+- **Found:** Solflare (S23+, empty wallet) shows **"Scam site detected — We blocked the transaction to protect your
+  assets"** for a transaction request from `exit-api.alfarieshsalman.workers.dev` (a memo from an unfunded wallet;
+  only Close is offered). Sign-in from the same origin worked in 3.2. Unverified whether it is the domain
+  (`workers.dev` hosts are common on phishing blocklists), the missing asset links (D-035), or the failing
+  simulation of an unfunded fee payer. Phase 3.5 must check it with a real quote from a funded wallet, in Solflare
+  and Phantom; if it is the domain, the likely fixes are a custom domain for the Worker (costs money — the owner
+  decides) and a false-positive report to the wallet's scanner.
+- **Not verified on the phone:** the success screen, a failed execution, `pending` polling and a connection lost
+  after signing — they need a sale that is really sent (3.5). Their mapping is unit-tested.

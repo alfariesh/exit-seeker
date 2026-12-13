@@ -5,7 +5,8 @@
 
 ## Current state
 
-- **Next phase:** 3.4 (Exit screen and signing). 3.3 is done: the Exit API is live (keyless Jupiter, D-036).
+- **Next phase:** 3.5 (Real exit and release-mode rehearsal) — needs owner item 8 (a funded test wallet holding one
+  long-tail token). 3.4 is done: the Exit screen works up to the wallet signature (D-037).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -16,8 +17,8 @@
   real-wallet check starts from Welcome → Leave or Settings → Sign out).
   A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Redmi 10C — Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13).
-  Galaxy S23+ (`RRCW3043Z7L`) — Phantom and Solflare (the owner's, empty wallets), and Exit's release APK with the
-  D-035 fix, signed in with the Solflare wallet (DVLt…WVuy).
+  Galaxy S23+ (`RRCW3043Z7L`) — Phantom and Solflare (the owner's, empty wallets), and Exit's release-variant APK
+  with the 3.4 JS (2026-12-13), signed in with the Solflare wallet (DVLt…WVuy).
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
 
@@ -44,7 +45,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
 | 3.2 | Connect and sign in from the app | ✅ | 2026-12-13 | D-031, D-035; Fake Wallet (Redmi) and Phantom + Solflare (S23+), debug and release variant; `docs/evidence/phase-3.2-*.png` |
 | 3.3 | Exit API | ✅ | 2026-12-13 | D-036; quote/submit/status live, keyless Jupiter, 238 api tests; `docs/evidence/phase-3.3-live-check.txt` |
-| 3.4 | Exit screen and signing | ⬜ | | |
+| 3.4 | Exit screen and signing | ✅ | 2026-12-13 | D-037; quote by percent, live empty-wallet result, cancel/expiry/offline recover on the S23+ (Solflare); `docs/evidence/phase-3.4-*.png` |
 | 3.5 | Real exit and release-mode rehearsal | ⬜ | | |
 | 4.1 | Alarm rules API and push sending | ⬜ | | |
 | 4.2 | Notifications in the app (baseline alarm) | ⬜ | | |
@@ -82,6 +83,21 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (3.4) **Solflare blocks Exit's transaction requests** on the S23+: "Scam site detected — We blocked the
+  transaction to protect your assets" for `exit-api.alfarieshsalman.workers.dev` (only Close; sign-in worked in 3.2).
+  Cause not known yet (domain blocklist, missing asset links, or an unfunded fee payer's failing simulation). Check
+  first thing in 3.5 with a real quote, in Solflare and Phantom (D-037).
+- (3.4) Solflare's Close on a blocked request, and Back on Android's "Open with" chooser, both reach the app as a
+  cancel (`wallet_cancelled`): the app returns to the quote with "Not signed … Nothing was sold".
+- (3.4) The S23+ shows the "Open with" chooser (Phantom / Solflare) for every transaction request too. Choosing
+  Phantom while the cached authorization is Solflare's would start a new connect request — pick the signed-in wallet.
+- (3.4) Expo's dev-client "Tools" bubble sits over the quote card's refresh button at its default spot; drag it
+  aside (argent `gesture-swipe` from the bubble) before tapping refresh in a dev build.
+- (3.4) A paused React Query quote (offline) resumes by itself when the connection returns, even with
+  `refetchOnReconnect: false` — the Exit screen went from "No connection" to "Nothing to sell" without a tap.
+- (3.4) Gradle reported the debug APK of 14:28 as up to date (no native change since); only the release variant
+  needs a rebuild to carry new JS, because it bundles it.
 
 - (3.3) Jupiter Swap API v2 works keyless from this Mac and from Cloudflare's network; `/order` keyless is 30 a
   minute. `/order` without `taker` gives a quote but `transaction: null`; with a taker that lacks the token it gives
@@ -312,10 +328,33 @@ Record here anything a later session must know and that is not obvious from the 
 - 6.1 (or sooner — judges will see it): serve `/.well-known/assetlinks.json` from the Worker with the signing
   key's SHA-256 so wallets verify our identity. Today the Fake Wallet shows "Verification failed" and Phantom a red
   "This app's identity could not be verified. It may be impersonating another app." on Connect (D-031, D-035).
+- 5.3: haptics on a completed exit (DESIGN §7: "success on a completed exit") need `expo-haptics`, a new native
+  module; 3.4 did not add it (not in the phase's list). Also add light haptics on primary actions then.
 - Report upstream once the repository is public: wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug, and
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Phase 3.4 done
+- API (deployed, version `4c76fa15`): `POST /v1/exits/quote` also takes `percent` (25/50/100); the backend sells
+  that share of the on-chain balance, rounded down; a share that rounds to 0 is `amount_too_small` (D-037).
+- App: the Exit screen is live — amount (25/50/100 %) and output (USDC/SOL), the exact quote card (You receive,
+  paper value and what is left behind, amount sold, impact, minimum, fees as one total with Jupiter's share and
+  "Exit adds no fee", route), a 20-second countdown with refresh, "Refresh and review" on an expired quote with a
+  "quote changed" note, the >15 % impact warning with "Sell 25 % instead", then wallet signing (decode →
+  `signTransactions` → encode), sending, status polling, success with "View on explorer", and a failure screen with
+  the reason and Try again. Read-only modes still get "Selling needs your own wallet".
+- Dev builds: Settings → Developer → "Exit rehearsal" and "Open Exit for the example token" (D-037).
+- On the Galaxy S23+ (owner signed in with the empty Solflare wallet): live quote → "Nothing to sell" (clean, no
+  error); rehearsal → countdown, expiry → "Refresh and review" → "The quote changed … 12.34 instead of 12.21",
+  high-impact warning → "Sell 25 % instead"; Confirm → Solflare showed the transaction (then blocked it as a scam
+  site, see Facts) → Close → back on the quote with "Not signed"; Back on the "Open with" chooser → same; airplane
+  mode (owner's yes) → "No connection" + Try again → network back → resumed by itself to "Nothing to sell".
+  One bug found and fixed on the phone: the "quote changed" note stayed after a wallet attempt.
+- Not verified on the phone (needs a real send, 3.5): success screen, failed execution, pending polling, a
+  connection lost after signing. Unit-tested instead.
+- Checks: `npm run check` green in `api/` (245 tests, 7 new) and `mobile/` (192 tests, 21 new: client, transaction
+  round trip, quote timing, problem mapping, rehearsal); `check-secrets.sh` clean.
 
 ### 2026-12-13 — Phase 3.3 done
 - Exit API (D-036): `POST /v1/exits/quote`, `POST /v1/exits/submit`, `GET /v1/exits/:signature`, all for the

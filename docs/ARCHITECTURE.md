@@ -334,15 +334,16 @@ Aggregator: **Jupiter Swap API v2** (`https://api.jup.ag/swap/v2`), called only 
 
 Path A — default (sign-only + Jupiter execute):
 ```
-app → POST /v1/exits/quote {mint, output: 'USDC'|'SOL', amountRaw} (auth; taker = session wallet)
-api: balance check first (getTokenAccountsByOwner / getBalance): an empty wallet or too large an amount → 422
-     insufficient_balance without calling Jupiter
+app → POST /v1/exits/quote {mint, output: 'USDC'|'SOL', percent: 25|50|100} (auth; taker = session wallet; D-037)
+api: balance check first (getTokenAccountsByOwner / getBalance): an empty wallet → 422 insufficient_balance without
+     calling Jupiter; otherwise amount = held × percent / 100, rounded down (0 → 422 amount_too_small).
+     `amountRaw` instead of `percent` is still accepted (too large → insufficient_balance)
 api → GET  /order?inputMint&outputMint&amount&taker             → { outAmount, outUsdValue, priceImpact, otherAmountThreshold,
                                                                      routePlan, feeBps, transaction (base64), requestId, expireAt }
 api → app: ExitQuote (decimal amounts, paper vs receive, gap, impact as a positive loss, fees as one USD total, route,
            the transaction unchanged, expiresAt = min(now + 20 s, expireAt))
 app shows the exact quote (You receive, impact, minimum, route, fees incl. Jupiter's)
-app → wallet: signTransaction(decoded v0 transaction)
+app → wallet: signTransactions(getTransactionDecoder().decode(base64 bytes))   (wallet-ui; the message is never touched)
 app → POST /v1/exits/submit {requestId, signedTransaction}      api: session wallet must have signed → POST /execute
 app ← { signature, status: confirmed | failed (+ reason) | pending }
       on pending (Jupiter slower than 45 s) the app polls GET /v1/exits/:signature until confirmed/failed (`err` first)
