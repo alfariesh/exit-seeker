@@ -8,46 +8,49 @@
  * Exit theme (docs/DESIGN.md §2). The app is dark only: the light variant repeats the dark values so a wrong
  * first frame is still dark. Change a colour in both blocks, and only here.
  *
+ * Palette (D-038): Apple-like system colours on a midnight blue base, lime green as the accent.
+ *
  * The first group in each block is Exit's tokens. The second group is HeroUI's own dark defaults for tokens
- * DESIGN.md does not set, copied so the light variant matches the dark one — except `--danger-foreground`, dark
- * instead of white: white on `--danger` measured 3.4:1, dark text 5.1:1 (Phase 1.2 contrast check, D-025).
+ * DESIGN.md does not set (the neutral ones re-tinted to the midnight blue), copied so the light variant matches
+ * the dark one — except `--danger-foreground`, dark instead of white: white on `--danger` measured 3.4:1, dark
+ * text 5.1:1 (Phase 1.2 contrast check, D-025).
  */
 @layer theme {
   :root {
     @variant dark {
-      --background: oklch(0.145 0.008 250);
-      --foreground: oklch(0.97 0.004 250);
-      --surface: oklch(0.195 0.01 250);
-      --surface-secondary: oklch(0.235 0.012 250);
-      --surface-tertiary: oklch(0.275 0.012 250);
-      --muted: oklch(0.68 0.012 250);
-      --border: oklch(0.3 0.012 250);
-      --separator: oklch(0.26 0.01 250);
-      --accent: oklch(0.8 0.19 152);
-      --accent-foreground: oklch(0.17 0.03 152);
-      --success: oklch(0.8 0.19 152);
-      --warning: oklch(0.82 0.16 78);
-      --danger: oklch(0.66 0.22 25);
-      --info: oklch(0.76 0.1 235);
+      --background: oklch(0.17 0.045 264);
+      --foreground: oklch(0.97 0.008 264);
+      --surface: oklch(0.215 0.048 264);
+      --surface-secondary: oklch(0.255 0.05 264);
+      --surface-tertiary: oklch(0.295 0.052 264);
+      --muted: oklch(0.74 0.035 262);
+      --border: oklch(0.34 0.048 264);
+      --separator: oklch(0.29 0.045 264);
+      --accent: oklch(0.89 0.2 128);
+      --accent-foreground: oklch(0.24 0.06 130);
+      --success: oklch(0.89 0.2 128);
+      --warning: oklch(0.8 0.16 66);
+      --danger: oklch(0.68 0.2 28);
+      --info: oklch(0.82 0.12 225);
 
       --surface-foreground: var(--foreground);
       --surface-secondary-foreground: var(--foreground);
       --surface-tertiary-foreground: var(--foreground);
-      --overlay: oklch(0.2103 0.0059 285.89);
+      --overlay: oklch(0.235 0.05 264);
       --overlay-foreground: var(--foreground);
       --backdrop: oklch(0% 0 0 / 20%);
-      --default: oklch(27.4% 0.006 286.033);
+      --default: oklch(0.3 0.05 264);
       --default-foreground: var(--snow);
       --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
       --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
-      --field-background: oklch(0.2103 0.0059 285.89);
+      --field-background: oklch(0.255 0.05 264);
       --field-foreground: var(--foreground);
       --field-placeholder: var(--muted);
       --field-border: transparent;
       --success-foreground: var(--eclipse);
       --warning-foreground: var(--eclipse);
       --danger-foreground: var(--eclipse);
-      --segment: oklch(0.3964 0.01 285.93);
+      --segment: oklch(0.38 0.055 264);
       --segment-foreground: var(--foreground);
       --focus: var(--accent);
       --link: var(--foreground);
@@ -57,39 +60,39 @@
     }
 
     @variant light {
-      --background: oklch(0.145 0.008 250);
-      --foreground: oklch(0.97 0.004 250);
-      --surface: oklch(0.195 0.01 250);
-      --surface-secondary: oklch(0.235 0.012 250);
-      --surface-tertiary: oklch(0.275 0.012 250);
-      --muted: oklch(0.68 0.012 250);
-      --border: oklch(0.3 0.012 250);
-      --separator: oklch(0.26 0.01 250);
-      --accent: oklch(0.8 0.19 152);
-      --accent-foreground: oklch(0.17 0.03 152);
-      --success: oklch(0.8 0.19 152);
-      --warning: oklch(0.82 0.16 78);
-      --danger: oklch(0.66 0.22 25);
-      --info: oklch(0.76 0.1 235);
+      --background: oklch(0.17 0.045 264);
+      --foreground: oklch(0.97 0.008 264);
+      --surface: oklch(0.215 0.048 264);
+      --surface-secondary: oklch(0.255 0.05 264);
+      --surface-tertiary: oklch(0.295 0.052 264);
+      --muted: oklch(0.74 0.035 262);
+      --border: oklch(0.34 0.048 264);
+      --separator: oklch(0.29 0.045 264);
+      --accent: oklch(0.89 0.2 128);
+      --accent-foreground: oklch(0.24 0.06 130);
+      --success: oklch(0.89 0.2 128);
+      --warning: oklch(0.8 0.16 66);
+      --danger: oklch(0.68 0.2 28);
+      --info: oklch(0.82 0.12 225);
 
       --surface-foreground: var(--foreground);
       --surface-secondary-foreground: var(--foreground);
       --surface-tertiary-foreground: var(--foreground);
-      --overlay: oklch(0.2103 0.0059 285.89);
+      --overlay: oklch(0.235 0.05 264);
       --overlay-foreground: var(--foreground);
       --backdrop: oklch(0% 0 0 / 20%);
-      --default: oklch(27.4% 0.006 286.033);
+      --default: oklch(0.3 0.05 264);
       --default-foreground: var(--snow);
       --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
       --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
-      --field-background: oklch(0.2103 0.0059 285.89);
+      --field-background: oklch(0.255 0.05 264);
       --field-foreground: var(--foreground);
       --field-placeholder: var(--muted);
       --field-border: transparent;
       --success-foreground: var(--eclipse);
       --warning-foreground: var(--eclipse);
       --danger-foreground: var(--eclipse);
-      --segment: oklch(0.3964 0.01 285.93);
+      --segment: oklch(0.38 0.055 264);
       --segment-foreground: var(--foreground);
       --focus: var(--accent);
       --link: var(--foreground);

@@ -27,7 +27,7 @@ export function SignalRow({ icon, segments, tone = 'neutral', value }: SignalRow
   const sentence = segments.map((segment) => segment.text).join('')
 
   return (
-    <View accessible accessibilityLabel={sentence} className="min-h-12 flex-row items-center gap-3 py-2">
+    <View accessible accessibilityLabel={sentence} className="min-h-12 flex-row items-center gap-3 px-4 py-2">
       <Icon color={toneColor[tone]} name={icon} size={20} />
       <Typography className="flex-1" type="body-sm">
         {segments.map((segment, index) =>

@@ -10,7 +10,8 @@
 weight goes to **exit**. Paper is the quiet number; exit is the loud one. The gap between them is the story.
 
 The brand borrows from the emergency exit sign: a calm dark room, one clear green sign. Green means
-"the way out is open". Amber and red appear only when the door is closing.
+"the way out is open". Amber and red appear only when the door is closing. The room is midnight blue and the sign
+lime green; status colours are Apple's vivid system colours (D-038).
 
 Tone: a calm, precise instrument. Not a casino, not a trading terminal. No hype words, no emoji, no confetti.
 
@@ -23,21 +24,21 @@ repeats the same values so a wrong first frame is still dark. Do not hard-code c
 @layer theme {
   :root {
     @variant dark {
-      --background: oklch(0.145 0.008 250);        /* app background, near-black, slightly cool */
-      --foreground: oklch(0.97 0.004 250);         /* primary text and the EXIT number */
-      --surface: oklch(0.195 0.010 250);           /* cards, list rows */
-      --surface-secondary: oklch(0.235 0.012 250); /* nested blocks, input fills */
-      --surface-tertiary: oklch(0.275 0.012 250);
-      --muted: oklch(0.68 0.012 250);              /* secondary text and the PAPER number */
-      --border: oklch(0.30 0.012 250);
-      --separator: oklch(0.26 0.010 250);
-      --accent: oklch(0.80 0.19 152);              /* exit-sign green: primary actions, Liquid */
-      --accent-foreground: oklch(0.17 0.03 152);
-      --success: oklch(0.80 0.19 152);
-      --warning: oklch(0.82 0.16 78);              /* Tight */
-      --danger: oklch(0.66 0.22 25);               /* Trapped, No exit, alarms */
+      --background: oklch(0.17 0.045 264);         /* app background, midnight blue (#070f21) */
+      --foreground: oklch(0.97 0.008 264);         /* primary text and the EXIT number */
+      --surface: oklch(0.215 0.048 264);           /* cards, list rows */
+      --surface-secondary: oklch(0.255 0.050 264); /* nested blocks, input fills */
+      --surface-tertiary: oklch(0.295 0.052 264);
+      --muted: oklch(0.74 0.035 262);              /* secondary text and the PAPER number (7.6:1 on surface) */
+      --border: oklch(0.34 0.048 264);
+      --separator: oklch(0.29 0.045 264);
+      --accent: oklch(0.89 0.20 128);              /* lime green: primary actions, Liquid, the chart line */
+      --accent-foreground: oklch(0.24 0.06 130);   /* dark text on lime: 12:1 */
+      --success: oklch(0.89 0.20 128);
+      --warning: oklch(0.80 0.16 66);              /* Tight — Apple orange */
+      --danger: oklch(0.68 0.20 28);               /* Trapped, No exit, alarms — Apple red */
       --danger-foreground: var(--eclipse);         /* dark text on solid danger: 5.1:1 (white was 3.4:1, D-025) */
-      --info: oklch(0.76 0.10 235);                /* Thin */
+      --info: oklch(0.82 0.12 225);                /* Thin — Apple cyan */
       --radius: 0.25rem;                           /* HeroUI × 3 = 12px cards; buttons 8px; chips pills (D-026) */
     }
     @variant light { /* identical values — the app is dark only */ }
@@ -71,8 +72,12 @@ Colour is never the only signal: every chip has its label, and gaps always carry
 
 - Font: **Inter** (Regular 400, Medium 500, SemiBold 600, Bold 700) loaded with `expo-font`, mapped to
   `--font-normal/-medium/-semibold/-bold`. If the font fails to load, the system font is acceptable.
+- Amounts of money (exit value, paper value, prices, the quote's "You receive") are set in **Zen Dots** (one
+  weight, `amountFont` in `number-style.ts`, D-038) through `<Money>`; other numbers stay in Inter.
 - All numbers use tabular figures: `style={{ fontVariant: ['tabular-nums'] }}` through the shared `<Money>` and
   `<Percent>` components — never format money inline.
+- Section labels above a card (`SectionLabel`) are displayed in capitals (`text-xs`, semibold, muted, wide
+  tracking); their copy stays in sentence case.
 - Scale (Tailwind classes): hero number `text-5xl font-bold`, section number `text-2xl font-semibold`,
   title `text-lg font-semibold`, body `text-base`, secondary `text-sm text-muted`, caption `text-xs text-muted`.
 - Headings in Sentence case. Buttons are verbs: "Connect wallet", "Exit position", "Send test alarm".
@@ -96,7 +101,10 @@ a no-break space before `%`; compact units K/M/B/T; `just now` under a minute.
 
 ## 4. Layout
 
-- 4-pt spacing grid. Screen padding `px-4`. Card padding `p-4`. Vertical rhythm between sections `gap-6`.
+- 4-pt spacing grid. Screen padding `px-4`. Card padding `p-4`. Vertical rhythm between sections `gap-6` (24 dp);
+  a section label sits 4 dp above its card (`gap-1`, D-038).
+- The price chart's card has no padding around the chart: its text keeps `px-4`, the line runs edge to edge.
+- The exit meter (the paper vs exit bar) is 16 dp tall.
 - One column. Minimum touch target 48 × 48 dp. Primary action sits at the bottom, within thumb reach.
 - Respect safe areas (provider already includes the listener). Edge-to-edge with a dark system bar.
 - No nested cards. Use `Surface` once, then `Separator` or spacing inside it.
@@ -112,7 +120,7 @@ HeroUI primitives ad hoc.
 |---|---|---|
 | Buttons | `Button` (`primary`, `secondary`, `ghost`, `danger`) | — |
 | Cards / blocks | `Card`, `Surface` | `TwoNumberCard` (paper vs exit, with `ExitMeter`: one bar, green = what comes out, coloured end = what is left behind) |
-| Floating bars | — (`expo-blur`) | `GlassBar` (tab bar, sticky action bar) · `ScreenTitle`, `BackHeader`, `SectionLabel` (`screen-header.tsx`) |
+| Floating bars | — (`expo-blur`) | `GlassBar` (progressive blur: tab bar, headers, sticky action bar) · `ScreenTitle`, `BackHeader`, `FloatingHeader`, `SectionLabel` (`screen-header.tsx`) |
 | Status | `Chip` | `GradeChip` |
 | Rows | `ListGroup` | `HoldingRow`, `SignalRow`, `SettingRow` |
 | Tabs in a screen | `Tabs` | chart range switch |
@@ -139,7 +147,11 @@ Conventions:
   36 / 48 / 52 dp (sm / md / lg).
 - Cards are flat fills: no border, no shadow (`--surface-shadow: none`). Segmented controls and switches use 8px
   corners, not pills.
-- Rows in a list card are separated by `<ListDivider>`: a hairline from where the text starts to the card edge.
+- Rows in a list card are separated by `<ListDivider>`: rows with a leading icon get a hairline from where the text
+  starts to the card edge (`token`, `icon`, `signal`); rows of text only get one across the whole card (`full`).
+  List cards have no side padding; each row pads itself (D-038).
+- Token logos: the squircle behind a logo is filled with the logo itself, drawn 1.6 × larger and blurred, so a
+  round logo's corners take its own edge colour instead of an unrelated tint (D-038).
 - Text centred next to a chip uses `tightLineBox` (Inter's natural line height, no Android font padding);
   otherwise Android sits the text 3 dp low and the chip looks raised.
 
@@ -226,9 +238,10 @@ with its grade, updated time. No interactive controls. Text only — it must be 
   - *Screens:* tabs and token cross-fade; Exit, Sign in and developer screens slide from the right; the alarm
     rises from the bottom. Numbers never count up. The one attention-seeking animation is the alarm pulse.
   - Honour Reduce Motion (Reanimated skips the above; the pulse and meter check it themselves).
-- Glass (D-027): frosted glass only on bars that float over scrolling content — the tab bar and the token
-  screen's sticky action bar — and at most **one blur per screen**. Never on cards (nothing moves behind them on
-  a near-black page, and each blur costs frames on slow phones). The strip behind the status bar is solid.
+- Glass (D-027, D-038): **progressive blur** on what floats over scrolling content — the tab bar, the strip behind
+  the status bar on tab screens, the title bar of the token and Exit screens, and the token screen's sticky action
+  bar. The blur is strongest at the screen edge and fades out 20 dp into the content (`GlassBar`: three blur bands
+  under a page-colour gradient). Never on cards (each blur costs frames on slow phones).
 - Heavy screens draw in two steps: what is visible first, the rest ~240 ms later (`useDeferredMount`), so a
   screen opens fast and the transition is not competing with layout work.
 - Haptics: light on primary actions, notification-warning on the alarm, success on a completed exit.

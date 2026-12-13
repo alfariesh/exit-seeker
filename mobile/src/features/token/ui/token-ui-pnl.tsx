@@ -1,8 +1,8 @@
-import { Separator } from 'heroui-native/separator'
 import { Typography } from 'heroui-native/text'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
+import { ListDivider } from '@/components/list-divider'
 import { Money } from '@/components/money'
 import { Percent } from '@/components/percent'
 import type { TokenPnl } from '@/lib/api/contract'
@@ -21,16 +21,16 @@ export function TokenUiPnl({ pnl, isUnavailable }: { pnl: TokenPnl | null; isUna
   }
 
   return (
-    <View className="rounded-3xl bg-surface px-4 py-1">
+    <View className="rounded-3xl bg-surface py-1">
       <Line label={tokenCopy.pnlCostBasis}>
         <Money type="body-sm" value={pnl.costBasisUsd} weight="semibold" />
       </Line>
-      <Separator variant="thin" />
+      <ListDivider inset="full" />
       <Line label={tokenCopy.pnlUnrealized}>
         <Percent color="muted" kind="change" type="body-xs" value={pnl.unrealizedPct} />
         <Money type="body-sm" value={pnl.unrealizedUsd} weight="semibold" />
       </Line>
-      <Separator variant="thin" />
+      <ListDivider inset="full" />
       <Line label={tokenCopy.pnlRealized}>
         <Money type="body-sm" value={pnl.realizedUsd} weight="semibold" />
       </Line>
@@ -40,7 +40,7 @@ export function TokenUiPnl({ pnl, isUnavailable }: { pnl: TokenPnl | null; isUna
 
 function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View className="min-h-12 flex-row items-center justify-between gap-3">
+    <View className="min-h-12 flex-row items-center justify-between gap-3 px-4">
       <Typography color="muted" type="body-sm">
         {label}
       </Typography>

@@ -8,7 +8,7 @@ import { Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { GlassBar } from '@/components/glass-bar'
+import { GLASS_FADE, GlassBar } from '@/components/glass-bar'
 import type { IconName } from '@/components/icon/icon'
 import { Icon } from '@/components/icon/icon'
 import { shellCopy } from '../shell-copy'
@@ -24,9 +24,14 @@ const tabs: { key: TabKey; href: Href; path: string; icon: IconName; label: stri
   { key: 'settings', href: '/settings', path: '/settings', icon: 'settings', label: shellCopy.tabSettings },
 ]
 
-/** Space a tab screen leaves at the bottom so its last content can scroll clear of the floating bar. */
+/** Space a tab screen leaves at the bottom so its last content can scroll clear of the bar and its fading blur. */
 export function useTabBarSpace(): number {
-  return TAB_BAR_HEIGHT + useSafeAreaInsets().bottom
+  return TAB_BAR_HEIGHT + useSafeAreaInsets().bottom + GLASS_FADE
+}
+
+/** Space a tab screen leaves at the top: the status bar and the blur fading out below it. */
+export function useStatusBarSpace(): number {
+  return useSafeAreaInsets().top + GLASS_FADE
 }
 
 // The bar stays on screen while a pushed screen fades in over the tabs; the path is then no longer a tab's, so
@@ -40,18 +45,22 @@ function useActiveTab(): TabKey {
 }
 
 /**
- * A strip of the page colour behind the status bar, so scrolling content never runs under the clock. Solid, not
- * glass: a second blur cost a few milliseconds a frame on the Redmi 10C for a strip nobody looks at.
+ * A progressive blur behind the status bar, so scrolling content fades out under the clock instead of running
+ * into it (D-038; it was a solid strip before).
  */
-export function ShellUiStatusBarVeil() {
+export function ShellUiStatusBarVeil({ blurTarget }: { blurTarget: RefObject<ComponentRef<typeof View> | null> }) {
   const insets = useSafeAreaInsets()
-  return <View className="absolute inset-x-0 top-0 bg-background" pointerEvents="none" style={{ height: insets.top }} />
+  return (
+    <GlassBar blurTarget={blurTarget} className="absolute inset-x-0 top-0" edge="top">
+      <View pointerEvents="none" style={{ height: insets.top }} />
+    </GlassBar>
+  )
 }
 
 export function ShellUiTabBar({ blurTarget }: { blurTarget: RefObject<ComponentRef<typeof View> | null> }) {
   const insets = useSafeAreaInsets()
   const active = useActiveTab()
-  const [foreground, muted, ripple] = useThemeColor(['foreground', 'muted', 'surface-tertiary'])
+  const [accent, muted, ripple] = useThemeColor(['accent', 'muted', 'surface-tertiary'])
 
   return (
     <GlassBar blurTarget={blurTarget} className="absolute inset-x-0 bottom-0" edge="bottom">
@@ -74,7 +83,7 @@ export function ShellUiTabBar({ blurTarget }: { blurTarget: RefObject<ComponentR
             >
               <View className="h-8 w-16 items-center justify-center">
                 <Animated.View
-                  className="absolute inset-0 rounded-full bg-foreground/10"
+                  className="absolute inset-0 rounded-full bg-accent/15"
                   style={{
                     opacity: isActive ? 1 : 0,
                     transform: [{ scaleX: isActive ? 1 : 0.6 }],
@@ -83,10 +92,10 @@ export function ShellUiTabBar({ blurTarget }: { blurTarget: RefObject<ComponentR
                     transitionTimingFunction: 'ease-out',
                   }}
                 />
-                <Icon color={isActive ? foreground : muted} name={tab.icon} size={22} />
+                <Icon color={isActive ? accent : muted} name={tab.icon} size={22} />
               </View>
               <Typography
-                className={isActive ? 'text-foreground' : 'text-muted'}
+                className={isActive ? 'text-accent' : 'text-muted'}
                 type="body-xs"
                 weight={isActive ? 'semibold' : 'medium'}
               >

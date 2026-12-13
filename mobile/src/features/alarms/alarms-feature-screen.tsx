@@ -1,15 +1,14 @@
-import { Separator } from 'heroui-native/separator'
 import { Tabs } from 'heroui-native/tabs'
 import { Typography } from 'heroui-native/text'
 import { Fragment, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
+import { ListDivider } from '@/components/list-divider'
 import { ScreenTitle } from '@/components/screen-header'
-import { useTabBarSpace } from '@/features/shell'
+import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
 import { enterFade, enterUp } from '@/lib/motion'
 import { isReadOnly, setViewMode, useViewMode } from '@/lib/view-mode'
 import { alarmsCopy } from './alarms-copy'
@@ -21,8 +20,8 @@ import { AlarmsUiRuleRow } from './ui/alarms-ui-rule-row'
 type Section = 'armed' | 'history'
 
 export function AlarmsFeatureScreen() {
-  const insets = useSafeAreaInsets()
   const tabBarSpace = useTabBarSpace()
+  const statusBarSpace = useStatusBarSpace()
   const mode = useViewMode()
   const { rules, events, slots } = useAlarms()
   const [section, setSection] = useState<Section>('armed')
@@ -31,8 +30,8 @@ export function AlarmsFeatureScreen() {
   return (
     <ScrollView
       className="flex-1 bg-background"
-      contentContainerClassName="gap-5 px-4"
-      contentContainerStyle={{ paddingBottom: tabBarSpace + 16, paddingTop: insets.top + 8 }}
+      contentContainerClassName="gap-6 px-4"
+      contentContainerStyle={{ paddingBottom: tabBarSpace + 16, paddingTop: statusBarSpace }}
       showsVerticalScrollIndicator={false}
     >
       <ScreenTitle title={alarmsCopy.title} />
@@ -73,7 +72,7 @@ export function AlarmsFeatureScreen() {
                 <View className="overflow-hidden rounded-3xl bg-surface">
                   {rules.map((rule, index) => (
                     <Fragment key={rule.id}>
-                      {index > 0 ? <Separator variant="thin" /> : null}
+                      {index > 0 ? <ListDivider inset="token" /> : null}
                       <AlarmsUiRuleRow rule={rule} />
                     </Fragment>
                   ))}
@@ -100,7 +99,7 @@ export function AlarmsFeatureScreen() {
                 <View className="overflow-hidden rounded-3xl bg-surface">
                   {events.map((event, index) => (
                     <Fragment key={event.id}>
-                      {index > 0 ? <Separator variant="thin" /> : null}
+                      {index > 0 ? <ListDivider inset="token" /> : null}
                       <AlarmsUiEventRow event={event} />
                     </Fragment>
                   ))}

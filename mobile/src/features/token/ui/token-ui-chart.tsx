@@ -47,9 +47,10 @@ export function TokenUiChart({ mint, priceUsd, change24hPct, isPriceUnavailable 
   const rangeLabel = ranges.find((item) => item.value === range)?.label ?? tokenCopy.range24h
 
   return (
-    <View className="gap-4 rounded-3xl bg-surface p-4">
+    // The text keeps the card's padding; the chart runs edge to edge so the line gets the card's full width.
+    <View className="gap-4 overflow-hidden rounded-3xl bg-surface pt-4 pb-4">
       <LineChart.Provider data={data}>
-        <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-row items-start justify-between gap-3 px-4">
           <PriceHeader
             change24hPct={change24hPct}
             isPriceUnavailable={isPriceUnavailable}
@@ -75,11 +76,9 @@ export function TokenUiChart({ mint, priceUsd, change24hPct, isPriceUnavailable 
           </Tabs>
         </View>
         <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ minHeight: CHART_HEIGHT }}>
-          {view.status === 'loading' ? (
-            <Skeleton className="w-full rounded-xl" style={{ height: CHART_HEIGHT }} />
-          ) : null}
+          {view.status === 'loading' ? <Skeleton className="mx-4 rounded-xl" style={{ height: CHART_HEIGHT }} /> : null}
           {view.status === 'error' ? (
-            <View className="items-center justify-center gap-3 px-2" style={{ height: CHART_HEIGHT }}>
+            <View className="items-center justify-center gap-3 px-6" style={{ height: CHART_HEIGHT }}>
               <Typography align="center" color="muted" type="body-sm">
                 {view.message}
               </Typography>
@@ -109,7 +108,7 @@ export function TokenUiChart({ mint, priceUsd, change24hPct, isPriceUnavailable 
         </View>
       </LineChart.Provider>
       {view.status === 'ready' && data.length >= 2 ? (
-        <Typography color="muted" type="body-xs">
+        <Typography className="px-4" color="muted" type="body-xs">
           {tokenCopy.chartHint}
         </Typography>
       ) : null}
@@ -118,11 +117,11 @@ export function TokenUiChart({ mint, priceUsd, change24hPct, isPriceUnavailable 
 }
 
 function Line({ width, a11yLabel }: { width: number; a11yLabel: string }) {
-  const [lineColor, accent] = useThemeColor(['foreground', 'accent'])
+  const accent = useThemeColor('accent')
   return (
     <Animated.View accessibilityLabel={a11yLabel} accessible entering={enterFade()}>
       <LineChart height={CHART_HEIGHT} width={width} yGutter={8}>
-        <StaticPath color={lineColor} />
+        <StaticPath color={accent} />
         <LineChart.CursorCrosshair color={accent} outerSize={28} size={10} />
       </LineChart>
     </Animated.View>
@@ -141,12 +140,12 @@ function StaticPath({ color }: { color: string }) {
     <Svg height={height} width={width}>
       <Defs>
         <LinearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-          <Stop offset="0" stopColor={color} stopOpacity={0.16} />
+          <Stop offset="0" stopColor={color} stopOpacity={0.28} />
           <Stop offset="1" stopColor={color} stopOpacity={0} />
         </LinearGradient>
       </Defs>
       <Path d={area} fill={`url(#${gradientId})`} />
-      <Path d={path} fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} />
+      <Path d={path} fill="none" stroke={color} strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
     </Svg>
   )
 }

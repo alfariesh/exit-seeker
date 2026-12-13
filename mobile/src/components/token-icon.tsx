@@ -2,7 +2,7 @@ import { Typography } from 'heroui-native/text'
 import { useId, useState } from 'react'
 import { StyleSheet } from 'react-native'
 import Animated from 'react-native-reanimated'
-import Svg, { ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg'
+import Svg, { ClipPath, Defs, FeGaussianBlur, Filter, G, Image as SvgImage, Path } from 'react-native-svg'
 
 import { sharedMove } from '@/lib/motion'
 import { squirclePath } from '@/lib/squircle-path'
@@ -21,6 +21,12 @@ const sizes: Record<TokenIconSize, { box: number; letters: 'body-xs' | 'body-sm'
 const RADIUS_RATIO = 0.25
 const SMOOTHING = 1
 
+// Round logos leave the squircle's corners empty. Behind the logo the same image is drawn larger and blurred, so
+// the corners take the colour of the logo's own outer edge — usually its dominant background — instead of a
+// tint that does not belong to it (D-038). 1.6 × the side puts a round logo's edge past the squircle's corners.
+const BACKDROP_SCALE = 1.6
+const BACKDROP_BLUR_RATIO = 0.12
+
 export type TokenIconProps = {
   symbol: string
   iconUrl: string | null | undefined
@@ -34,8 +40,12 @@ export function TokenIcon({ symbol, iconUrl, size = 'md', sharedTag }: TokenIcon
   const tint = tokenTint(symbol)
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
   // useId gives ":r1:"-style ids; SVG url(#…) references need a plain name.
-  const clipId = `squircle-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
+  const baseId = useId().replace(/[^a-zA-Z0-9-]/g, '')
+  const clipId = `squircle-${baseId}`
+  const blurId = `backdrop-${baseId}`
   const { box, letters } = sizes[size]
+  const backdrop = box * BACKDROP_SCALE
+  const backdropOffset = (box - backdrop) / 2
   const path = squirclePath({ size: box, radius: box * RADIUS_RATIO, smoothing: SMOOTHING })
   const isLoaded = Boolean(iconUrl) && loadedUrl === iconUrl
 
@@ -63,15 +73,30 @@ export function TokenIcon({ symbol, iconUrl, size = 'md', sharedTag }: TokenIcon
             <ClipPath id={clipId}>
               <Path d={path} />
             </ClipPath>
+            <Filter height="200%" id={blurId} width="200%" x="-50%" y="-50%">
+              <FeGaussianBlur stdDeviation={box * BACKDROP_BLUR_RATIO} />
+            </Filter>
           </Defs>
-          <SvgImage
-            clipPath={`url(#${clipId})`}
-            height={box}
-            href={{ uri: iconUrl }}
-            onLoad={() => setLoadedUrl(iconUrl)}
-            preserveAspectRatio="xMidYMid slice"
-            width={box}
-          />
+          <G clipPath={`url(#${clipId})`}>
+            {/* Not gated on the load event, which Android does not always send (cached images in the title bar):
+                until the image arrives both layers are simply empty and the letters show through. */}
+            <SvgImage
+              filter={`url(#${blurId})`}
+              height={backdrop}
+              href={{ uri: iconUrl }}
+              preserveAspectRatio="xMidYMid slice"
+              width={backdrop}
+              x={backdropOffset}
+              y={backdropOffset}
+            />
+            <SvgImage
+              height={box}
+              href={{ uri: iconUrl }}
+              onLoad={() => setLoadedUrl(iconUrl)}
+              preserveAspectRatio="xMidYMid slice"
+              width={box}
+            />
+          </G>
         </Svg>
       ) : null}
     </Animated.View>

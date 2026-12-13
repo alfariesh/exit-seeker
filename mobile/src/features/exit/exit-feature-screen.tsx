@@ -1,8 +1,11 @@
+import { BlurTargetView } from 'expo-blur'
 import { router } from 'expo-router'
 import { Alert } from 'heroui-native/alert'
 import { Button } from 'heroui-native/button'
 import { Tabs } from 'heroui-native/tabs'
 import { Typography } from 'heroui-native/text'
+import type { ComponentRef } from 'react'
+import { useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,11 +13,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AlertIcon } from '@/components/alert-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
+import { GLASS_FADE } from '@/components/glass-bar'
 import { Icon } from '@/components/icon/icon'
 import { tabularNums } from '@/components/number-style'
 import type { SellPercent } from '@/components/percent-picker'
 import { PercentPicker } from '@/components/percent-picker'
-import { BackHeader, SectionLabel } from '@/components/screen-header'
+import { BACK_HEADER_HEIGHT, BackHeader, FloatingHeader, SectionLabel } from '@/components/screen-header'
 import { TokenIcon } from '@/components/token-icon'
 import { TwoNumberCard } from '@/components/two-number-card'
 import { useToken, useTokenPreview } from '@/features/token'
@@ -56,6 +60,8 @@ function leave() {
 
 function ExitFlow({ mint, wallet }: { mint: string; wallet: string }) {
   const insets = useSafeAreaInsets()
+  const blurTarget = useRef<ComponentRef<typeof View> | null>(null)
+  const [headerHeight, setHeaderHeight] = useState(insets.top + BACK_HEADER_HEIGHT)
   const token = useToken(mint, wallet)
   const preview = useTokenPreview(mint, wallet)
   const { state, percent, output, choose, refresh, confirm } = useExitFlow({ mint, wallet })
@@ -67,85 +73,94 @@ function ExitFlow({ mint, wallet }: { mint: string; wallet: string }) {
   const busy = state.step === 'signing' || state.step === 'sending' || state.step === 'checking'
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <BackHeader>
-        {symbol ? <TokenIcon iconUrl={iconUrl} symbol={symbol} /> : null}
-        <Typography accessibilityRole="header" className="flex-1" numberOfLines={1} weight="semibold">
-          {symbol ? exitCopy.title(symbol) : exitCopy.titleUnknown}
-        </Typography>
-      </BackHeader>
-      <ScrollView
-        contentContainerClassName="grow gap-6 px-4 pt-2"
-        contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        {state.step === 'done' ? (
-          <ExitUiSuccess
-            expectedAmount={state.quoted.quote.outAmount}
-            onDone={() => router.navigate('/')}
-            output={state.quoted.quote.output}
-            receivedAmount={state.receivedAmount}
-            signature={state.signature}
-          />
-        ) : state.step === 'failed' ? (
-          <ExitUiFailure onBack={leave} onRetry={() => refresh()} problem={state.problem} signature={state.signature} />
-        ) : state.step === 'quote_failed' && isFinalQuoteProblem(state.problem) ? (
-          <ExitUiFailure onBack={leave} problem={state.problem} signature={null} />
-        ) : busy ? (
-          <ExitUiProgress isOffline={!isOnline} step={state.step} />
-        ) : (
-          <>
-            <Animated.View className="gap-3" entering={enterUp(0)}>
-              <SectionLabel title={percentPickerCopy.label} />
-              <PercentPicker onChange={(next) => choose({ percent: next })} value={percent} />
-            </Animated.View>
-            <Animated.View className="gap-3" entering={enterUp(1)}>
-              <SectionLabel title={exitCopy.output} />
-              <Tabs onValueChange={(next) => choose({ output: next === 'SOL' ? 'SOL' : 'USDC' })} value={output}>
-                <Tabs.List accessibilityLabel={exitCopy.a11yOutput} className="w-full">
-                  <Tabs.Indicator />
-                  <Tabs.Trigger className="min-h-12 flex-1" value="USDC">
-                    <Tabs.Label>{exitCopy.outputUsdc}</Tabs.Label>
-                  </Tabs.Trigger>
-                  <Tabs.Trigger className="min-h-12 flex-1" value="SOL">
-                    <Tabs.Label>{exitCopy.outputSol}</Tabs.Label>
-                  </Tabs.Trigger>
-                </Tabs.List>
-              </Tabs>
-            </Animated.View>
-            {detail?.position ? (
-              <Animated.View className="gap-3" entering={enterUp(2)}>
-                <SectionLabel title={exitCopy.position} />
-                <TwoNumberCard
-                  exitValueUsd={detail.position.exitValueUsd}
-                  gapPct={detail.position.gapPct}
-                  gapUsd={detail.position.gapUsd}
-                  grade={detail.grade ?? 'unpriced'}
-                  paperValueUsd={detail.position.paperValueUsd}
-                  size="section"
-                />
-                <Typography className="px-1" color="muted" type="body-xs">
-                  {exitCopy.positionNote}
-                </Typography>
+    <View className="flex-1 bg-background">
+      <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerClassName="grow gap-6 px-4"
+          contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingTop: headerHeight + GLASS_FADE }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {state.step === 'done' ? (
+            <ExitUiSuccess
+              expectedAmount={state.quoted.quote.outAmount}
+              onDone={() => router.navigate('/')}
+              output={state.quoted.quote.output}
+              receivedAmount={state.receivedAmount}
+              signature={state.signature}
+            />
+          ) : state.step === 'failed' ? (
+            <ExitUiFailure
+              onBack={leave}
+              onRetry={() => refresh()}
+              problem={state.problem}
+              signature={state.signature}
+            />
+          ) : state.step === 'quote_failed' && isFinalQuoteProblem(state.problem) ? (
+            <ExitUiFailure onBack={leave} problem={state.problem} signature={null} />
+          ) : busy ? (
+            <ExitUiProgress isOffline={!isOnline} step={state.step} />
+          ) : (
+            <>
+              <Animated.View className="gap-1" entering={enterUp(0)}>
+                <SectionLabel title={percentPickerCopy.label} />
+                <PercentPicker onChange={(next) => choose({ percent: next })} value={percent} />
               </Animated.View>
-            ) : null}
-            <Animated.View className="gap-3" entering={enterUp(3)}>
-              <ExitQuoteSection
-                onRefresh={() => refresh()}
-                onSellQuarter={() => choose({ percent: 25 })}
-                percent={percent}
-                state={state}
-                symbol={symbol ?? ''}
-              />
-            </Animated.View>
-            <View className="mt-auto gap-3">
-              <ConfirmButton onConfirm={() => void confirm()} state={state} />
-              <CoinGeckoAttribution />
-            </View>
-          </>
-        )}
-      </ScrollView>
+              <Animated.View className="gap-1" entering={enterUp(1)}>
+                <SectionLabel title={exitCopy.output} />
+                <Tabs onValueChange={(next) => choose({ output: next === 'SOL' ? 'SOL' : 'USDC' })} value={output}>
+                  <Tabs.List accessibilityLabel={exitCopy.a11yOutput} className="w-full">
+                    <Tabs.Indicator />
+                    <Tabs.Trigger className="min-h-12 flex-1" value="USDC">
+                      <Tabs.Label>{exitCopy.outputUsdc}</Tabs.Label>
+                    </Tabs.Trigger>
+                    <Tabs.Trigger className="min-h-12 flex-1" value="SOL">
+                      <Tabs.Label>{exitCopy.outputSol}</Tabs.Label>
+                    </Tabs.Trigger>
+                  </Tabs.List>
+                </Tabs>
+              </Animated.View>
+              {detail?.position ? (
+                <Animated.View className="gap-1" entering={enterUp(2)}>
+                  <SectionLabel title={exitCopy.position} />
+                  <TwoNumberCard
+                    exitValueUsd={detail.position.exitValueUsd}
+                    gapPct={detail.position.gapPct}
+                    gapUsd={detail.position.gapUsd}
+                    grade={detail.grade ?? 'unpriced'}
+                    paperValueUsd={detail.position.paperValueUsd}
+                    size="section"
+                  />
+                  <Typography className="px-1" color="muted" type="body-xs">
+                    {exitCopy.positionNote}
+                  </Typography>
+                </Animated.View>
+              ) : null}
+              <Animated.View className="gap-1" entering={enterUp(3)}>
+                <ExitQuoteSection
+                  onRefresh={() => refresh()}
+                  onSellQuarter={() => choose({ percent: 25 })}
+                  percent={percent}
+                  state={state}
+                  symbol={symbol ?? ''}
+                />
+              </Animated.View>
+              <View className="mt-auto gap-3">
+                <ConfirmButton onConfirm={() => void confirm()} state={state} />
+                <CoinGeckoAttribution />
+              </View>
+            </>
+          )}
+        </ScrollView>
+      </BlurTargetView>
+      <FloatingHeader blurTarget={blurTarget} onHeight={setHeaderHeight}>
+        <BackHeader>
+          {symbol ? <TokenIcon iconUrl={iconUrl} symbol={symbol} /> : null}
+          <Typography accessibilityRole="header" className="flex-1" numberOfLines={1} weight="semibold">
+            {symbol ? exitCopy.title(symbol) : exitCopy.titleUnknown}
+          </Typography>
+        </BackHeader>
+      </FloatingHeader>
     </View>
   )
 }
@@ -199,60 +214,62 @@ function ExitQuoteSection({
           </View>
         }
       />
-      {ready?.notice ? (
-        <Notice
-          description={exitProblemCopy[ready.notice].description}
-          status="warning"
-          title={exitProblemCopy[ready.notice].title}
-        />
-      ) : null}
-      {ready?.refreshed && quote ? (
-        ready.changedFrom ? (
+      <View className="gap-3">
+        {ready?.notice ? (
           <Notice
-            description={exitCopy.changedDescription(
-              formatTokenAmount(ready.changedFrom.outAmount, ready.changedFrom.output),
-              formatTokenAmount(quote.outAmount, quote.output),
-            )}
-            status="accent"
-            title={exitCopy.changedTitle}
+            description={exitProblemCopy[ready.notice].description}
+            status="warning"
+            title={exitProblemCopy[ready.notice].title}
           />
-        ) : (
-          <Notice description={exitCopy.unchangedDescription} status="default" title={exitCopy.unchangedTitle} />
-        )
-      ) : null}
-      {quote && isRehearsalQuote(quote) ? (
-        <Notice description={exitCopy.rehearsalDescription} status="warning" title={exitCopy.rehearsalTitle} />
-      ) : null}
-      {quote && isHighImpact(quote) ? (
-        <Alert accessibilityLiveRegion="polite" status="danger">
-          <Alert.Indicator>
-            <AlertIcon status="danger" />
-          </Alert.Indicator>
-          <Alert.Content className="gap-2">
-            <Alert.Title>{exitCopy.highImpactTitle(formatPercent(quote.priceImpactPct))}</Alert.Title>
-            <Alert.Description>{exitCopy.highImpactDescription}</Alert.Description>
-            {percent !== 25 ? (
-              <Button className="self-start" onPress={onSellQuarter} size="sm" variant="secondary">
-                {exitCopy.sellQuarter}
-              </Button>
-            ) : null}
-          </Alert.Content>
-        </Alert>
-      ) : null}
-      {state.step === 'quoting' ? <ExitUiQuoteSkeleton /> : null}
-      {quote ? <ExitUiQuoteCard quote={quote} symbol={symbol} /> : null}
-      {state.step === 'quote_failed' ? (
-        <View className="gap-3 rounded-3xl bg-surface p-4">
-          <Notice
-            description={exitProblemCopy[state.problem].description}
-            status="danger"
-            title={exitProblemCopy[state.problem].title}
-          />
-          <Button onPress={onRefresh} variant="secondary">
-            {exitCopy.tryAgain}
-          </Button>
-        </View>
-      ) : null}
+        ) : null}
+        {ready?.refreshed && quote ? (
+          ready.changedFrom ? (
+            <Notice
+              description={exitCopy.changedDescription(
+                formatTokenAmount(ready.changedFrom.outAmount, ready.changedFrom.output),
+                formatTokenAmount(quote.outAmount, quote.output),
+              )}
+              status="accent"
+              title={exitCopy.changedTitle}
+            />
+          ) : (
+            <Notice description={exitCopy.unchangedDescription} status="default" title={exitCopy.unchangedTitle} />
+          )
+        ) : null}
+        {quote && isRehearsalQuote(quote) ? (
+          <Notice description={exitCopy.rehearsalDescription} status="warning" title={exitCopy.rehearsalTitle} />
+        ) : null}
+        {quote && isHighImpact(quote) ? (
+          <Alert accessibilityLiveRegion="polite" status="danger">
+            <Alert.Indicator>
+              <AlertIcon status="danger" />
+            </Alert.Indicator>
+            <Alert.Content className="gap-2">
+              <Alert.Title>{exitCopy.highImpactTitle(formatPercent(quote.priceImpactPct))}</Alert.Title>
+              <Alert.Description>{exitCopy.highImpactDescription}</Alert.Description>
+              {percent !== 25 ? (
+                <Button className="self-start" onPress={onSellQuarter} size="sm" variant="secondary">
+                  {exitCopy.sellQuarter}
+                </Button>
+              ) : null}
+            </Alert.Content>
+          </Alert>
+        ) : null}
+        {state.step === 'quoting' ? <ExitUiQuoteSkeleton /> : null}
+        {quote ? <ExitUiQuoteCard quote={quote} symbol={symbol} /> : null}
+        {state.step === 'quote_failed' ? (
+          <View className="gap-3 rounded-3xl bg-surface p-4">
+            <Notice
+              description={exitProblemCopy[state.problem].description}
+              status="danger"
+              title={exitProblemCopy[state.problem].title}
+            />
+            <Button onPress={onRefresh} variant="secondary">
+              {exitCopy.tryAgain}
+            </Button>
+          </View>
+        ) : null}
+      </View>
     </>
   )
 }

@@ -11,7 +11,7 @@
       "package": "com.exitapp.mobile",
       "predictiveBackGestureEnabled": false,
       "versionCode": 1,
-      "backgroundColor": "#080a0d"
+      "backgroundColor": "#070f21"
     },
     "experiments": {
       "reactCompiler": true,
@@ -39,7 +39,7 @@
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
           },
-          "backgroundColor": "#080a0d"
+          "backgroundColor": "#070f21"
         }
       ],
       "expo-status-bar",
@@ -50,7 +50,8 @@
             "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
             "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
             "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
-            "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+            "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf",
+            "./node_modules/@expo-google-fonts/zen-dots/400Regular/ZenDots_400Regular.ttf"
           ]
         }
       ],
@@ -65,6 +66,6 @@
       "output": "static"
     },
     "version": "0.1.0",
-    "backgroundColor": "#080a0d"
+    "backgroundColor": "#070f21"
   }
 }

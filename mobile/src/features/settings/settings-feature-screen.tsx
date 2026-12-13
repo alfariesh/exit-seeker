@@ -4,7 +4,6 @@ import { router } from 'expo-router'
 import { Typography } from 'heroui-native/text'
 import { Linking, ScrollView, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { ListDivider } from '@/components/list-divider'
@@ -12,7 +11,7 @@ import { ScreenTitle, SectionLabel } from '@/components/screen-header'
 import { SettingRow } from '@/components/setting-row'
 import { signOut } from '@/features/auth'
 import { enterSampleWallet, SamplesUiList } from '@/features/samples'
-import { useTabBarSpace } from '@/features/shell'
+import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
 import { appBuild, appVersion } from '@/lib/app-info'
 import { attributionCopy } from '@/lib/copy'
 import { UNKNOWN } from '@/lib/format'
@@ -38,8 +37,8 @@ const leaveLabel: Record<ViewMode['kind'], string> = {
 }
 
 export function SettingsFeatureScreen() {
-  const insets = useSafeAreaInsets()
   const tabBarSpace = useTabBarSpace()
+  const statusBarSpace = useStatusBarSpace()
   const mode = useViewMode()
   const { account, disconnect } = useMobileWallet()
   const hideDust = useStore($hideDust)
@@ -55,7 +54,7 @@ export function SettingsFeatureScreen() {
     <ScrollView
       className="flex-1 bg-background"
       contentContainerClassName="gap-6 px-4"
-      contentContainerStyle={{ paddingBottom: tabBarSpace + 16, paddingTop: insets.top + 8 }}
+      contentContainerStyle={{ paddingBottom: tabBarSpace + 16, paddingTop: statusBarSpace }}
       showsVerticalScrollIndicator={false}
     >
       <ScreenTitle title={settingsCopy.title} />
@@ -138,7 +137,7 @@ export function SettingsFeatureScreen() {
       </Animated.View>
 
       <Animated.View entering={enterUp(5)}>
-        <View className="gap-2">
+        <View className="gap-1">
           <SectionLabel title={settingsCopy.samples} />
           <SamplesUiList
             onPick={(wallet) => {
@@ -186,7 +185,7 @@ export function SettingsFeatureScreen() {
       </Animated.View>
 
       {__DEV__ ? (
-        <Animated.View className="gap-3" entering={enterUp(7)}>
+        <Animated.View className="gap-6" entering={enterUp(7)}>
           <SettingsUiSection note={settingsCopy.developerNote} title={settingsCopy.developer}>
             <SettingRow icon="palette" onPress={() => router.push('/dev/gallery')} title={settingsCopy.devGallery} />
             <ListDivider inset="icon" />

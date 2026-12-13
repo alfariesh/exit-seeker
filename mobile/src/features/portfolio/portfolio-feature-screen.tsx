@@ -24,7 +24,7 @@ import { TwoNumberCard } from '@/components/two-number-card'
 import { useAlarms } from '@/features/alarms'
 import { enterSampleWallet, SamplesUiPickerSheet } from '@/features/samples'
 import { $hideDust } from '@/features/settings'
-import { useTabBarSpace } from '@/features/shell'
+import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
 import type { Holding, Portfolio } from '@/lib/api/contract'
 import { commonCopy, stateCopy } from '@/lib/copy'
 import type { DataView } from '@/lib/data-view'
@@ -54,6 +54,7 @@ export function PortfolioFeatureScreen() {
 function PortfolioList({ mode }: { mode: ViewMode }) {
   const insets = useSafeAreaInsets()
   const tabBarSpace = useTabBarSpace()
+  const statusBarSpace = useStatusBarSpace()
   const isFocused = useIsFocused()
   const view = usePortfolio(mode)
   const { rules } = useAlarms()
@@ -87,7 +88,7 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
         }
         ListHeaderComponent={<Header mode={mode} view={view} />}
         className="flex-1 bg-background"
-        contentContainerStyle={{ paddingBottom: tabBarSpace + 8, paddingHorizontal: 16, paddingTop: insets.top + 8 }}
+        contentContainerStyle={{ paddingBottom: tabBarSpace + 8, paddingHorizontal: 16, paddingTop: statusBarSpace }}
         data={holdings}
         initialNumToRender={STAGGERED_ROWS}
         keyExtractor={(holding) => holding.mint}
@@ -152,7 +153,7 @@ function Header({ mode, view }: { mode: ViewMode; view: DataView<Portfolio> }) {
   const ageMinutes = isReady ? minutesSince(view.updatedAt, now) : undefined
 
   return (
-    <View className="gap-4 pb-3">
+    <View className="gap-4 pb-1">
       <ScreenTitle title={portfolioCopy.title} trailing={<PortfolioUiWalletChip mode={mode} />} />
       <PortfolioUiModeBanner mode={mode} />
       {isReady && view.isOffline ? <OfflineBanner updatedAt={view.updatedAt} /> : null}

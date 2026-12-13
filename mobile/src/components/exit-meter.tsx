@@ -8,7 +8,7 @@ import type { Grade } from '@/lib/api/contract'
 // The gap as a picture: the green part is what would come out through the exit, the coloured end is what would
 // be left behind. A gap under one percent shows no second part at all.
 const lost = tv({
-  base: 'min-w-1.5 rounded-full',
+  base: 'min-w-4 rounded-full',
   variants: {
     grade: {
       liquid: 'bg-info',
@@ -44,7 +44,7 @@ export function ExitMeter({ gapPct, grade, className }: ExitMeterProps) {
   return (
     <View
       accessibilityElementsHidden
-      className={cn('h-1.5 overflow-hidden rounded-full bg-surface-tertiary', className)}
+      className={cn('h-4 overflow-hidden rounded-full bg-surface-tertiary', className)}
       importantForAccessibility="no-hide-descendants"
     >
       {isKnown ? (

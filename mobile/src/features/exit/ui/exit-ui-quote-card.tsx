@@ -1,11 +1,11 @@
-import { Separator } from 'heroui-native/separator'
 import { Skeleton } from 'heroui-native/skeleton'
 import { Typography } from 'heroui-native/text'
 import type { ReactNode } from 'react'
 import { Fragment } from 'react'
 import { View } from 'react-native'
 
-import { tabularNums } from '@/components/number-style'
+import { ListDivider } from '@/components/list-divider'
+import { amountFont, tabularNums } from '@/components/number-style'
 import type { ExitQuote } from '@/lib/api/contract'
 import { formatPercent, formatTokenAmount, formatUsd } from '@/lib/format'
 import { exitCopy } from '../exit-copy'
@@ -15,7 +15,7 @@ const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
 function QuoteLine({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
   return (
-    <View className="gap-0.5 py-3">
+    <View className="gap-0.5 px-4 py-3">
       <View className="flex-row items-center justify-between gap-3">
         <Typography color="muted" type="body-sm">
           {label}
@@ -90,12 +90,12 @@ export function ExitUiQuoteCard({ quote, symbol }: { quote: ExitQuote; symbol: s
   ]
 
   return (
-    <View className="rounded-3xl bg-surface px-4 pb-1 pt-4">
-      <View accessibilityRole="summary" accessible className="gap-1 pb-3">
+    <View className="rounded-3xl bg-surface pt-4 pb-1">
+      <View accessibilityRole="summary" accessible className="gap-1 px-4 pb-3">
         <Typography color="muted" type="body-sm">
           {exitCopy.receive}
         </Typography>
-        <Typography className="text-4xl leading-tight" style={tabularNums} weight="bold">
+        <Typography adjustsFontSizeToFit className="text-3xl leading-tight" numberOfLines={1} style={amountFont}>
           {formatTokenAmount(quote.outAmount, quote.output)}
         </Typography>
         <Typography color="muted" style={tabularNums} type="body-sm">
@@ -104,7 +104,7 @@ export function ExitUiQuoteCard({ quote, symbol }: { quote: ExitQuote; symbol: s
       </View>
       {lines.map((line) => (
         <Fragment key={line.key}>
-          <Separator variant="thin" />
+          <ListDivider inset="full" />
           {line}
         </Fragment>
       ))}

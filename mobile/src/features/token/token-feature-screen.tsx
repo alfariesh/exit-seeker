@@ -2,7 +2,6 @@ import { BlurTargetView } from 'expo-blur'
 import { useIsFocused } from 'expo-router'
 import { Alert } from 'heroui-native/alert'
 import type { BottomSheetRef } from 'heroui-native/bottom-sheet'
-import { Separator } from 'heroui-native/separator'
 import { Typography } from 'heroui-native/text'
 import type { ComponentRef } from 'react'
 import { Fragment, useRef, useState } from 'react'
@@ -14,9 +13,11 @@ import { AlertIcon } from '@/components/alert-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
+import { GLASS_FADE } from '@/components/glass-bar'
 import { GradeChip } from '@/components/grade-chip'
+import { ListDivider } from '@/components/list-divider'
 import { OfflineBanner } from '@/components/offline-banner'
-import { BackHeader, SectionLabel } from '@/components/screen-header'
+import { BACK_HEADER_HEIGHT, BackHeader, FloatingHeader, SectionLabel } from '@/components/screen-header'
 import { SignalRow } from '@/components/signal-row'
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
@@ -58,6 +59,7 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
   const infoSheet = useRef<BottomSheetRef>(null)
   const [infoTopic, setInfoTopic] = useState<InfoTopic>('exitValue')
   const [footerHeight, setFooterHeight] = useState(96)
+  const [headerHeight, setHeaderHeight] = useState(insets.top + BACK_HEADER_HEIGHT)
 
   const token = view.status === 'ready' ? view.data : null
   const symbol = token?.symbol ?? preview?.symbol
@@ -70,30 +72,13 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
   return (
     <View className="flex-1 bg-background">
       <SharedTransitionBoundary isActive={isFocused}>
-        {/* The title bar and the position card are where the row's icon and grade chip land, so they are in
-            place from the first frame and are never faded: a shared element takes on the opacity of the views
-            around its target. Everything below rises in after them. */}
-        <View style={{ paddingTop: insets.top }}>
-          <BackHeader>
-            {symbol ? (
-              <TokenIcon iconUrl={token?.iconUrl ?? preview?.iconUrl} sharedTag={tokenIconTag(mint)} symbol={symbol} />
-            ) : null}
-            <Animated.View className="flex-1" entering={enterFade()}>
-              <Typography accessibilityRole="header" numberOfLines={1} weight="semibold">
-                {name}
-              </Typography>
-              {symbol ? (
-                <Typography color="muted" numberOfLines={1} type="body-xs">
-                  {symbol}
-                </Typography>
-              ) : null}
-            </Animated.View>
-          </BackHeader>
-        </View>
         <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
           <ScrollView
-            contentContainerClassName="gap-6 px-4 pt-2"
-            contentContainerStyle={{ paddingBottom: footerHeight + 16 }}
+            contentContainerClassName="gap-6 px-4"
+            contentContainerStyle={{
+              paddingBottom: footerHeight + GLASS_FADE + 8,
+              paddingTop: headerHeight + GLASS_FADE,
+            }}
             showsVerticalScrollIndicator={false}
           >
             {view.status === 'loading' ? <TokenUiSkeleton /> : null}
@@ -120,6 +105,26 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
             ) : null}
           </ScrollView>
         </BlurTargetView>
+        {/* The title bar and the position card are where the row's icon and grade chip land, so they are in
+            place from the first frame and are never faded: a shared element takes on the opacity of the views
+            around its target. Everything below rises in after them. */}
+        <FloatingHeader blurTarget={blurTarget} onHeight={setHeaderHeight}>
+          <BackHeader>
+            {symbol ? (
+              <TokenIcon iconUrl={token?.iconUrl ?? preview?.iconUrl} sharedTag={tokenIconTag(mint)} symbol={symbol} />
+            ) : null}
+            <Animated.View className="flex-1" entering={enterFade()}>
+              <Typography accessibilityRole="header" numberOfLines={1} weight="semibold">
+                {name}
+              </Typography>
+              {symbol ? (
+                <Typography color="muted" numberOfLines={1} type="body-xs">
+                  {symbol}
+                </Typography>
+              ) : null}
+            </Animated.View>
+          </BackHeader>
+        </FloatingHeader>
         <TokenUiFooter
           blurTarget={blurTarget}
           grade={view.status === 'ready' ? (token?.grade ?? null) : undefined}
@@ -196,25 +201,25 @@ function TokenBody({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyPr
         ) : null}
       </View>
 
-      <Animated.View className="gap-3" entering={enterUp(2)}>
+      <Animated.View className="gap-1" entering={enterUp(2)}>
         <SectionLabel title={tokenCopy.why} trailing={<TokenUiInfoButton onPress={onInfo} topic="why" />} />
-        <View className="rounded-3xl bg-surface px-4 py-1">
+        <View className="rounded-3xl bg-surface py-1">
           {lines.length === 0 ? (
-            <Typography className="py-3" color="muted" type="body-sm">
+            <Typography className="px-4 py-3" color="muted" type="body-sm">
               {token.method === 'known_liquid' ? tokenCopy.whyNone : tokenCopy.whyEmpty}
             </Typography>
           ) : (
             lines.map((line, index) => (
               <Fragment key={line.id}>
-                {index > 0 ? <Separator variant="thin" /> : null}
+                {index > 0 ? <ListDivider inset="signal" /> : null}
                 <SignalRow icon={line.icon} segments={line.segments} tone={line.tone} />
               </Fragment>
             ))
           )}
           {missingSignals.length > 0 ? (
             <>
-              <Separator variant="thin" />
-              <Typography className="py-3" color="muted" type="body-xs">
+              {lines.length > 0 ? <ListDivider inset="full" /> : null}
+              <Typography className="px-4 py-3" color="muted" type="body-xs">
                 {tokenCopy.whyPartlyUnavailable(missingSignals.map((block) => tokenCopy.blockName[block]).join(', '))}
               </Typography>
             </>
@@ -241,7 +246,7 @@ function TokenRest({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyPr
         />
       </Animated.View>
 
-      <Animated.View className="gap-3" entering={enterUp(1)}>
+      <Animated.View className="gap-1" entering={enterUp(1)}>
         <SectionLabel
           title={tokenCopy.pools}
           trailing={
@@ -257,14 +262,14 @@ function TokenRest({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyPr
       </Animated.View>
 
       {wallet ? (
-        <Animated.View className="gap-3" entering={enterUp(2)}>
+        <Animated.View className="gap-1" entering={enterUp(2)}>
           <SectionLabel title={tokenCopy.pnl} trailing={<TokenUiInfoButton onPress={onInfo} topic="pnl" />} />
           <TokenUiPnl isUnavailable={token.unavailable.includes('pnl')} pnl={token.pnl} />
         </Animated.View>
       ) : null}
 
       {token.position ? (
-        <Animated.View className="gap-3" entering={enterUp(3)}>
+        <Animated.View className="gap-1" entering={enterUp(3)}>
           <SectionLabel title={tokenCopy.alarm} />
           {isReadOnly(mode) ? <Note>{tokenCopy.alarmReadOnly}</Note> : <TokenUiAlarmEditor mint={mint} />}
         </Animated.View>

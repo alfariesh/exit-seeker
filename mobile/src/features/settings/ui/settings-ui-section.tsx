@@ -8,7 +8,7 @@ import { SectionLabel } from '@/components/screen-header'
 /** A titled group of setting rows, with an optional note under it. */
 export function SettingsUiSection({ title, note, children }: PropsWithChildren<{ title: string; note?: string }>) {
   return (
-    <View className="gap-2">
+    <View className="gap-1">
       <SectionLabel title={title} />
       <ListGroup>{children}</ListGroup>
       {note ? (

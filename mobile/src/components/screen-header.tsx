@@ -1,10 +1,12 @@
 import { router } from 'expo-router'
 import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
-import type { ReactNode } from 'react'
+import type { ComponentRef, ReactNode, RefObject } from 'react'
 import { Pressable, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { commonCopy } from '@/lib/copy'
+import { GlassBar } from './glass-bar'
 import { Icon } from './icon/icon'
 
 /** The large title at the top of a tab screen. */
@@ -39,11 +41,46 @@ export function BackHeader({ children, trailing }: { children?: ReactNode; trail
   )
 }
 
-/** A small caps-free label above a group of content ("Holdings", "Why", "Pools"). */
+/**
+ * The top bar of a pushed screen floating over its content, which scrolls under it and blurs progressively toward
+ * the top (D-038). The screen pads its content by the height reported through `onHeight`.
+ */
+export function FloatingHeader({
+  blurTarget,
+  onHeight,
+  children,
+}: {
+  blurTarget: RefObject<ComponentRef<typeof View> | null>
+  onHeight: (height: number) => void
+  children: ReactNode
+}) {
+  const insets = useSafeAreaInsets()
+  return (
+    <GlassBar blurTarget={blurTarget} className="absolute inset-x-0 top-0" edge="top">
+      <View onLayout={(event) => onHeight(event.nativeEvent.layout.height)} style={{ paddingTop: insets.top }}>
+        {children}
+      </View>
+    </GlassBar>
+  )
+}
+
+/** The height a `BackHeader` adds below the status bar, used until the floating header has measured itself. */
+export const BACK_HEADER_HEIGHT = 56
+
+/**
+ * The label above a group of content ("HOLDINGS", "WHY", "POOLS"), in capitals and 4 dp above its card: put it
+ * in a `gap-1` column with the card (D-038). The copy stays in sentence case; only the display is capitalised.
+ */
 export function SectionLabel({ title, trailing }: { title: string; trailing?: ReactNode }) {
   return (
-    <View className="flex-row items-baseline justify-between gap-3 px-1">
-      <Typography accessibilityRole="header" type="body-sm" weight="semibold">
+    <View className="min-h-6 flex-row items-center justify-between gap-3 px-1">
+      <Typography
+        accessibilityRole="header"
+        className="tracking-wider uppercase"
+        color="muted"
+        type="body-xs"
+        weight="semibold"
+      >
         {title}
       </Typography>
       {trailing}

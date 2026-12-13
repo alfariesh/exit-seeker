@@ -36,6 +36,7 @@
   "version": "0.0.0",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/zen-dots": "^0.4.2",
     "@expo/metro-runtime": "~58.0.15",
     "@expo/vector-icons": "^15.0.2",
     "@lodev09/react-native-true-sheet": "^4.2.1",
