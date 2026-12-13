@@ -16,7 +16,7 @@ import { TwoNumberCard } from '@/components/two-number-card'
 import { enterUp } from '@/lib/motion'
 import { isReadOnly, useViewMode } from '@/lib/view-mode'
 import { alarmsCopy } from './alarms-copy'
-import { useAlarmEvent } from './data-access/use-alarms'
+import { silenceAlarm, useRingingAlarm } from './data-access/alarm-notifications'
 
 // The one attention-seeking animation in the app (DESIGN.md §7): a ring that swells out from the bell and fades.
 const pulse = {
@@ -29,16 +29,19 @@ function leave() {
   else router.replace('/')
 }
 
-/** The full-screen alarm (DESIGN.md §6.7). Sound and speech join in Phase 4.5; the buttons already lead on. */
+/**
+ * The full-screen alarm (DESIGN.md §6.7) for an alarm that reached this phone. Every button takes the notification
+ * away, which stops its sound; speech joins in Phase 4.5.
+ */
 export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
   const insets = useSafeAreaInsets()
-  const event = useAlarmEvent(eventId)
+  const alarm = useRingingAlarm(eventId)
   const mode = useViewMode()
   const { toast } = useToast()
   const reduceMotion = useReducedMotion()
   const danger = useThemeColor('danger')
 
-  if (!event) {
+  if (!alarm) {
     return (
       <View className="flex-1 justify-center bg-background px-4" style={{ paddingBottom: insets.bottom }}>
         <EmptyState
@@ -51,8 +54,10 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
     )
   }
 
-  const { mint } = event
+  const { mint } = alarm
   const canExit = !isReadOnly(mode)
+  // A test carries no numbers; it says in words that nothing happened instead.
+  const hasNumbers = alarm.paperValueUsd !== null || alarm.exitValueUsd !== null
 
   return (
     <View className="flex-1 bg-background">
@@ -80,11 +85,20 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
           </Animated.View>
           <Animated.View className="items-center gap-3" entering={enterUp(1)}>
             <View className="flex-row items-center gap-2">
-              <TokenIcon iconUrl={null} size="sm" symbol={event.symbol} />
-              <Typography className="text-xl" weight="semibold">
-                {event.symbol}
-              </Typography>
-              {event.simulated ? (
+              {alarm.symbol ? (
+                <>
+                  <TokenIcon iconUrl={null} size="sm" symbol={alarm.symbol} />
+                  <Typography className="text-xl" weight="semibold">
+                    {alarm.symbol}
+                  </Typography>
+                </>
+              ) : null}
+              {alarm.type === 'test' ? (
+                <Chip className="rounded-full" color="default" size="sm" variant="soft">
+                  <Chip.Label>{alarmsCopy.ringingTest}</Chip.Label>
+                </Chip>
+              ) : null}
+              {alarm.simulated ? (
                 <Chip className="rounded-full" color="default" size="sm" variant="soft">
                   <Chip.Label>{alarmsCopy.simulated}</Chip.Label>
                 </Chip>
@@ -97,29 +111,40 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
               className="text-3xl leading-tight"
               weight="bold"
             >
-              {event.headline}
+              {alarm.headline}
             </Typography>
+            {hasNumbers ? null : (
+              <Typography align="center" color="muted">
+                {alarm.message}
+              </Typography>
+            )}
           </Animated.View>
-          <Animated.View className="gap-2 self-stretch" entering={enterUp(2)}>
-            <TwoNumberCard exitValueUsd={event.exitValueUsd} paperValueUsd={event.paperValueUsd} size="section" />
-            <CoinGeckoAttribution />
-          </Animated.View>
+          {hasNumbers ? (
+            <Animated.View className="gap-2 self-stretch" entering={enterUp(2)}>
+              <TwoNumberCard exitValueUsd={alarm.exitValueUsd} paperValueUsd={alarm.paperValueUsd} size="section" />
+              <CoinGeckoAttribution />
+            </Animated.View>
+          ) : null}
         </View>
         <Animated.View className="gap-3" entering={enterUp(3)}>
-          <Button
-            onPress={() =>
-              router.replace(
-                canExit
-                  ? { pathname: '/exit/[mint]', params: { mint } }
-                  : { pathname: '/token/[mint]', params: { mint } },
-              )
-            }
-            size="lg"
-          >
-            {canExit ? alarmsCopy.ringingExit : alarmsCopy.ringingViewToken}
-          </Button>
+          {mint ? (
+            <Button
+              onPress={() => {
+                void silenceAlarm(alarm)
+                router.replace(
+                  canExit
+                    ? { pathname: '/exit/[mint]', params: { mint } }
+                    : { pathname: '/token/[mint]', params: { mint } },
+                )
+              }}
+              size="lg"
+            >
+              {canExit ? alarmsCopy.ringingExit : alarmsCopy.ringingViewToken}
+            </Button>
+          ) : null}
           <Button
             onPress={() => {
+              void silenceAlarm(alarm)
               toast.show({
                 description: alarmsCopy.ringingSnoozedDescription,
                 label: alarmsCopy.ringingSnoozed,
@@ -132,7 +157,14 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
           >
             {alarmsCopy.ringingSnooze}
           </Button>
-          <Button onPress={leave} size="lg" variant="ghost">
+          <Button
+            onPress={() => {
+              void silenceAlarm(alarm)
+              leave()
+            }}
+            size="lg"
+            variant="ghost"
+          >
             {alarmsCopy.ringingDismiss}
           </Button>
         </Animated.View>

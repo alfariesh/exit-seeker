@@ -1,0 +1,133 @@
+import * as Notifications from 'expo-notifications'
+import { router } from 'expo-router'
+import { useEffect } from 'react'
+
+import { isSessionExpired, useSession } from '@/lib/session'
+import { $viewMode, useViewMode } from '@/lib/view-mode'
+import type { RingingAlarm } from '../util/ringing-alarm'
+import { ALARM_ACTION, routeForAction } from '../util/ringing-alarm'
+import {
+  alarmFromNotification,
+  ensureNotificationSetup,
+  presentPushInForeground,
+  rememberRingingAlarm,
+  silenceAlarm,
+  useNotificationPermission,
+  watchNotificationPermission,
+} from './alarm-notifications'
+import { registerChangedPushToken, registerPushDevice } from './push-device'
+
+// With the app open, an alarm still shows as a notification with its sound (the alarm screen opens on top).
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+})
+
+// A response can reach the app twice: as the "last response" after a cold start and through the listener.
+const handled = new Set<string>()
+
+function openAlarm(alarm: RingingAlarm, action: string) {
+  const route = routeForAction(action, alarm, $viewMode.get())
+  if (route) router.push(route)
+}
+
+function handleResponse(response: Notifications.NotificationResponse) {
+  const key = `${response.notification.request.identifier}:${response.actionIdentifier}`
+  if (handled.has(key)) return
+  handled.add(key)
+  const alarm = alarmFromNotification(response.notification)
+  if (!alarm) return
+  rememberRingingAlarm(alarm)
+  // Android leaves a notification in place after an action button, and with it the sound.
+  if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) void silenceAlarm(alarm)
+  if (response.actionIdentifier === ALARM_ACTION.snooze || response.actionIdentifier === ALARM_ACTION.dismiss) return
+  openAlarm(alarm, response.actionIdentifier)
+}
+
+function isPush(trigger: Notifications.NotificationTrigger | null): boolean {
+  return trigger !== null && 'type' in trigger && trigger.type === 'push'
+}
+
+// The alarm screens opened since start, so an alarm and its foreground copy open it once.
+const opened = new Set<string>()
+
+function handleReceived(notification: Notifications.Notification) {
+  const alarm = alarmFromNotification(notification)
+  if (!alarm) return
+  const { request } = notification
+  if (isPush(request.trigger) && alarm.level !== 'silent') {
+    // Not shown by the library while Exit is open; show it, and handle the copy when it arrives.
+    void presentPushInForeground(alarm, request.content.data ?? {}).catch(() => {
+      rememberRingingAlarm(alarm)
+      openOnce(alarm)
+    })
+    return
+  }
+  rememberRingingAlarm(alarm)
+  openOnce(alarm)
+}
+
+// An alarm that arrives while Exit is open also takes over the screen; a plain notification does not.
+function openOnce(alarm: RingingAlarm) {
+  if (alarm.level !== 'alarm' || opened.has(alarm.eventId)) return
+  opened.add(alarm.eventId)
+  openAlarm(alarm, Notifications.DEFAULT_ACTION_IDENTIFIER)
+}
+
+/**
+ * Alarm notifications for the whole app (mounted once in the root layout): sets up channels and actions, opens the
+ * right screen for a tapped alarm (also when the tap started the app), and keeps this phone registered for the
+ * signed-in wallet's pushes.
+ */
+export function useAlarmNotifications() {
+  useEffect(() => {
+    void ensureNotificationSetup().catch(() => undefined)
+    const stopWatching = watchNotificationPermission()
+    const received = Notifications.addNotificationReceivedListener(handleReceived)
+    const responded = Notifications.addNotificationResponseReceivedListener(handleResponse)
+    const last = Notifications.getLastNotificationResponse()
+    if (last) {
+      handleResponse(last)
+      Notifications.clearLastNotificationResponse()
+    }
+    return () => {
+      stopWatching()
+      received.remove()
+      responded.remove()
+    }
+  }, [])
+
+  usePushRegistration()
+}
+
+/** The owner's wallet, while its session is valid; alarms are only sent to signed-in owners. */
+function useSignedInOwner(): string | null {
+  const mode = useViewMode()
+  const session = useSession()
+  if (mode?.kind !== 'owner' || session?.address !== mode.address || isSessionExpired(session)) return null
+  return mode.address
+}
+
+function usePushRegistration() {
+  const owner = useSignedInOwner()
+  const permission = useNotificationPermission()
+
+  useEffect(() => {
+    if (owner === null || permission !== 'granted') return
+    // A failure (offline, server busy) is tried again at the next start or permission change; the Alarms tab's
+    // test registers again before it sends, and says so when that fails.
+    void registerPushDevice(owner).catch(() => undefined)
+  }, [owner, permission])
+
+  useEffect(() => {
+    if (owner === null) return
+    const subscription = Notifications.addPushTokenListener(({ data }) => {
+      void registerChangedPushToken(owner, String(data)).catch(() => undefined)
+    })
+    return () => subscription.remove()
+  }, [owner])
+}

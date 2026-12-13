@@ -1,5 +1,5 @@
 import type { AlarmEvent, AlarmRule } from '@/lib/api/contract'
-import { fixtureAlarmEvent, fixtureAlarmEvents, fixtureAlarmRules, fixtureSlots } from '@/lib/fixtures/alarms'
+import { fixtureAlarmEvents, fixtureAlarmRules, fixtureSlots } from '@/lib/fixtures/alarms'
 import { isReadOnly, useViewMode } from '@/lib/view-mode'
 
 export type Alarms = {
@@ -12,7 +12,7 @@ const none: Alarms = { rules: [], events: [], slots: { used: 0, limit: fixtureSl
 const fixtures: Alarms = { rules: fixtureAlarmRules, events: fixtureAlarmEvents, slots: fixtureSlots }
 
 /**
- * Armed rules and fired alarms of the signed-in wallet. Fixture data until `GET /alarms` exists (Phase 4.2);
+ * Armed rules and fired alarms of the signed-in wallet. Fixture data until the Armed and History lists go live (Phase 4.4);
  * read-only modes have no alarms, because alarms belong to an owner.
  */
 export function useAlarms(): Alarms {
@@ -23,9 +23,4 @@ export function useAlarms(): Alarms {
 /** The rule armed for one token, if any. */
 export function useAlarmRule(mint: string): AlarmRule | undefined {
   return useAlarms().rules.find((rule) => rule.mint === mint)
-}
-
-/** One fired alarm, for the full-screen alarm route. Known in every mode: a test alarm needs no owner. */
-export function useAlarmEvent(eventId: string): AlarmEvent | undefined {
-  return fixtureAlarmEvent(eventId)
 }

@@ -11,7 +11,8 @@
       "package": "com.exitapp.mobile",
       "predictiveBackGestureEnabled": false,
       "versionCode": 1,
-      "backgroundColor": "#070f21"
+      "backgroundColor": "#070f21",
+      "googleServicesFile": "./google-services.json"
     },
     "experiments": {
       "reactCompiler": true,
@@ -56,6 +57,14 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#b4f24e",
+          "sounds": ["./assets/sounds/alarm.wav"]
+        }
+      ],
       "./plugins/with-wallet-query"
     ],
     "scheme": "exit",

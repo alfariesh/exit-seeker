@@ -1,4 +1,6 @@
 export { alarmLevelCopy, alarmRuleSentence } from './alarms-copy'
 export { AlarmsFeatureRinging } from './alarms-feature-ringing'
 export { AlarmsFeatureScreen } from './alarms-feature-screen'
+export { unregisterPushDevice } from './data-access/push-device'
+export { useAlarmNotifications } from './data-access/use-alarm-notifications'
 export { useAlarmRule, useAlarms } from './data-access/use-alarms'

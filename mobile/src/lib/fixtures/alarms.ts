@@ -63,10 +63,6 @@ export const fixtureAlarmEvents: AlarmEvent[] = [
   },
 ]
 
-export function fixtureAlarmEvent(eventId: string): AlarmEvent | undefined {
-  return fixtureAlarmEvents.find((event) => event.id === eventId)
-}
-
 export function fixtureRuleForMint(mint: string): AlarmRule | undefined {
   return fixtureAlarmRules.find((rule) => rule.mint === mint)
 }

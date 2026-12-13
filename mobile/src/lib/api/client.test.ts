@@ -284,3 +284,40 @@ describe('exit endpoints', () => {
     expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/exits/abc')
   })
 })
+
+describe('push endpoints', () => {
+  it('registers this phone with its push token and parses the device id', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse({ id: 'device-1' }))
+    const body = { fcmToken: 'token:' + 'a'.repeat(40), model: 'SM-S916B', appVersion: '0.1.0' }
+    expect(await clientWith(fetchImpl, { token: 's' }).registerDevice(body)).toEqual({ id: 'device-1' })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/devices')
+    expect(fetchImpl.mock.calls[0]?.[1]?.method).toBe('POST')
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))).toEqual(body)
+  })
+
+  it('accepts the empty 204 answer when a phone is removed', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }))
+    await expect(clientWith(fetchImpl, { token: 's' }).unregisterDevice('device 1')).resolves.toBeUndefined()
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/devices/device%201')
+    expect(fetchImpl.mock.calls[0]?.[1]?.method).toBe('DELETE')
+  })
+
+  it('still refuses an empty 200 answer', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => new Response(null, { status: 200 }))
+    const error = await failure(clientWith(fetchImpl).sendTestAlarm())
+    expect(error.kind).toBe('invalid_response')
+  })
+
+  it('sends a test alarm and keeps the code of a phone that is not registered', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      jsonResponse(
+        { error: { code: 'no_devices', message: 'Turn on notifications in Exit on this phone first.' } },
+        409,
+      ),
+    )
+    const error = await failure(clientWith(fetchImpl, { token: 's' }).sendTestAlarm())
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/alarms/test')
+    expect(fetchImpl.mock.calls[0]?.[1]?.method).toBe('POST')
+    expect(error.code).toBe('no_devices')
+  })
+})

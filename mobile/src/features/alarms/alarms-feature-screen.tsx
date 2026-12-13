@@ -38,9 +38,11 @@ export function AlarmsFeatureScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenTitle title={alarmsCopy.title} />
-        <Animated.View entering={enterUp(0)}>
-          <AlarmsUiDeliveryCard />
-        </Animated.View>
+        {mode ? (
+          <Animated.View entering={enterUp(0)}>
+            <AlarmsUiDeliveryCard mode={mode} />
+          </Animated.View>
+        ) : null}
         {readOnly ? (
           <Animated.View entering={enterUp(1)}>
             <EmptyState

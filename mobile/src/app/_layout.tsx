@@ -2,6 +2,7 @@ import '../global.css'
 
 import { Stack } from 'expo-router/stack'
 
+import { useAlarmNotifications } from '@/features/alarms'
 import { useSessionGuard } from '@/features/auth'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -23,6 +24,7 @@ function RootStack() {
   const mode = useViewMode()
   const { backgroundColor } = useTheme()
   useSessionGuard()
+  useAlarmNotifications()
   const hasWallet = mode !== null
 
   return (

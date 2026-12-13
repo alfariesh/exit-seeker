@@ -1,10 +1,12 @@
-import type { z } from 'zod'
+import { z } from 'zod'
 
 import { apiUrl } from '@/lib/env'
 import { currentSessionToken } from '@/lib/session'
 import { ApiError } from './api-error'
-import type { ChartRange, ExitQuoteRequest, ExitSubmitRequest, SiwsVerifyRequest } from './contract'
+import type { ChartRange, DeviceRegister, ExitQuoteRequest, ExitSubmitRequest, SiwsVerifyRequest } from './contract'
 import {
+  alarmTestResponseSchema,
+  deviceResponseSchema,
   errorEnvelopeSchema,
   exitQuoteSchema,
   exitStatusSchema,
@@ -22,6 +24,8 @@ import {
 const DEFAULT_TIMEOUT_MS = 15_000
 // The backend waits up to 45 s for the aggregator to land an exit before it answers `pending` (D-036).
 const EXIT_SUBMIT_TIMEOUT_MS = 60_000
+// What a route that answers 204 (no body) parses to.
+const noContentSchema = z.undefined()
 
 export interface ApiClientConfig {
   baseUrl: string | undefined
@@ -90,7 +94,7 @@ export function createApiClient({
       signal?.removeEventListener('abort', onCallerAbort)
     }
 
-    const payload = await readJson(response)
+    const payload = response.status === 204 ? undefined : await readJson(response)
 
     if (!response.ok) {
       const envelope = errorEnvelopeSchema.safeParse(payload)
@@ -99,7 +103,7 @@ export function createApiClient({
       throw new ApiError(kindForStatus(response.status), message, { status: response.status, code })
     }
 
-    if (payload === undefined) {
+    if (payload === undefined && response.status !== 204) {
       throw new ApiError('invalid_response', `Response from ${path} is not JSON`, { status: response.status })
     }
     const parsed = schema.safeParse(payload)
@@ -143,6 +147,10 @@ export function createApiClient({
       }),
     getExitStatus: (signature: string, signal?: AbortSignal) =>
       request(`/v1/exits/${encodeURIComponent(signature)}`, exitStatusSchema, { signal }),
+    registerDevice: (body: DeviceRegister) => request('/v1/devices', deviceResponseSchema, { method: 'POST', body }),
+    unregisterDevice: (id: string) =>
+      request(`/v1/devices/${encodeURIComponent(id)}`, noContentSchema, { method: 'DELETE' }),
+    sendTestAlarm: () => request('/v1/alarms/test', alarmTestResponseSchema, { method: 'POST' }),
   }
 }
 
