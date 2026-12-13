@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 0.2 — Scaffold the app from the template (needs the owner's package-id answer, item 3)
+- **Next phase:** 0.2 — Scaffold the app from the template (package id `com.exitapp.mobile` confirmed)
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -60,7 +60,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 |---|---|---|---|
 | 1 | Rename the project folder to a path without spaces, then open a new session there | before 0.1 | done 2026-12-13 |
 | 2 | Approve freeing disk space to ≥ 15 GB (12 GB free on 2026-12-13) | 0.1 | done 2026-12-13 (23 GB free) |
-| 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | open |
+| 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | done 2026-12-13 — confirmed `com.exitapp.mobile` |
 | 4 | Install Solflare or Phantom on the Redmi 10C and create a new, empty test wallet | 3.2 at the latest (0.3 uses the Fake Wallet) | open |
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | open |
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | open |
