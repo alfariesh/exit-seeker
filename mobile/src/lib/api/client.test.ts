@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { ApiError, isRetryableError } from './api-error'
 import { createApiClient } from './client'
 
+// The real session module reads expo-secure-store, a native module; these tests pass their own token.
+vi.mock('@/lib/session', () => ({ currentSessionToken: () => undefined }))
+
 const BASE = 'https://api.example.test/'
 
 function jsonResponse(body: unknown, status = 200) {
@@ -169,5 +172,57 @@ describe('getPortfolio', () => {
 describe('isRetryableError', () => {
   it('does not retry errors that are not API errors', () => {
     expect(isRetryableError(new Error('boom'))).toBe(false)
+  })
+})
+
+describe('sign-in endpoints', () => {
+  const payload = {
+    domain: 'exit-api.example.test',
+    uri: 'https://exit-api.example.test',
+    statement: 'Sign in to Exit.',
+    nonce: '0123456789abcdef0123456789abcdef',
+    issuedAt: '2026-12-13T10:00:00.000Z',
+    expirationTime: '2026-12-13T10:10:00.000Z',
+    version: '1',
+    chainId: 'solana:mainnet',
+  }
+  const wallet = { address: 'A', skrName: null, isSeeker: false, slotLimit: 3, slotsUsed: 0 }
+
+  it('asks for a nonce with POST and returns the payload unchanged', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse({ payload }))
+    expect(await clientWith(fetchImpl).createSiwsNonce()).toEqual({ payload })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/auth/siws/nonce')
+    expect(fetchImpl.mock.calls[0]?.[1]?.method).toBe('POST')
+  })
+
+  it('sends the signed message as JSON and parses the session', async () => {
+    const session = { token: 't', expiresAt: '2027-01-12T10:00:00.000Z', wallet }
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(session))
+    const body = { address: 'A'.repeat(43), signedMessage: 'bWVzc2FnZQ==', signature: 'c2ln', nonce: payload.nonce }
+    expect(await clientWith(fetchImpl).verifySiws(body)).toEqual(session)
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))).toEqual(body)
+  })
+
+  it('keeps the code of an expired nonce so the app can retry once', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      jsonResponse({ error: { code: 'nonce_expired', message: 'This sign-in request expired.' } }, 401),
+    )
+    const error = await failure(
+      clientWith(fetchImpl).verifySiws({
+        address: 'A'.repeat(43),
+        signedMessage: 'x',
+        signature: 'y',
+        nonce: 'z'.repeat(8),
+      }),
+    )
+    expect(error.kind).toBe('unauthorized')
+    expect(error.code).toBe('nonce_expired')
+  })
+
+  it('reads the profile with the session token attached', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(wallet))
+    expect(await clientWith(fetchImpl, { token: 'session-1' }).getMe()).toEqual(wallet)
+    const headers = fetchImpl.mock.calls[0]?.[1]?.headers as Record<string, string>
+    expect(headers.authorization).toBe('Bearer session-1')
   })
 })

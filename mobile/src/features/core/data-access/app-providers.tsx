@@ -11,10 +11,14 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { forceDarkTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
+import { apiUrl } from '@/lib/env'
 import { queryClient, queryPersistOptions } from '@/lib/query-client'
 import { setupOnlineManager, useAppFocusManager } from '@/lib/query-network'
 
-const identity: AppIdentity = { name: 'Mobile', uri: 'mobile://mobile' }
+// The wallet shows this during connect and sign-in. An https origin that serves /favicon.ico, the same origin the
+// server puts in the sign-in message (D-030), so wallets can verify it (ARCHITECTURE.md §5). `icon` is relative
+// to `uri`.
+const identity: AppIdentity = { name: 'Exit', uri: apiUrl, icon: 'favicon.ico' }
 const clusterConfig = createClusterProps()
 
 // Layouts must survive 1.5x system font scaling (docs/DESIGN.md §10). Toasts sit at the top, away from the

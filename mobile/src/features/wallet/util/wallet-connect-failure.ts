@@ -1,5 +1,6 @@
-// Why a wallet connection did not complete, from the error shapes recorded on the phone in D-021.
-export type WalletConnectFailure = 'cancelled' | 'declined' | 'no_wallet' | 'other'
+// Why a wallet request (connect or sign-in) did not complete, from the error shapes recorded on the phone in
+// D-021. `timeout` covers a wallet that never answered or a session that dropped before it did.
+export type WalletConnectFailure = 'cancelled' | 'declined' | 'no_wallet' | 'timeout' | 'other'
 
 function errorCode(error: unknown): string {
   if (error !== null && typeof error === 'object' && 'code' in error) return String(error.code)
@@ -26,8 +27,22 @@ export function walletConnectFailure(error: unknown): WalletConnectFailure {
   ) {
     return 'cancelled'
   }
-  if (code === '-1' || code === 'ERROR_AUTHORIZATION_FAILED' || message.includes('authorization request failed')) {
+  if (
+    code === '-1' ||
+    code === 'ERROR_AUTHORIZATION_FAILED' ||
+    message.includes('authorization request failed') ||
+    // A declined sign request (D-021).
+    message.includes('sign request declined')
+  ) {
     return 'declined'
+  }
+  if (
+    code === 'ERROR_SESSION_TIMEOUT' ||
+    code === 'ERROR_SESSION_CLOSED' ||
+    /timed? ?out/i.test(message) ||
+    message.includes('TimeoutException')
+  ) {
+    return 'timeout'
   }
   return 'other'
 }

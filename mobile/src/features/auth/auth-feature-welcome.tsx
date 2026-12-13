@@ -14,6 +14,7 @@ import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TwoNumberCard } from '@/components/two-number-card'
 import { shellCopy, ShellUiExitMark } from '@/features/shell'
+import { hasWalletApp } from '@/features/wallet/util/has-wallet-app'
 import { walletConnectFailure } from '@/features/wallet/util/wallet-connect-failure'
 import { FIXTURE_SAMPLE_WALLET } from '@/lib/fixtures/portfolio'
 import { enterUp } from '@/lib/motion'
@@ -39,6 +40,11 @@ export function AuthFeatureWelcome() {
     toast.hide(CONNECT_TOAST_ID)
     setIsConnecting(true)
     try {
+      // Ask Android first, so a phone without a wallet gets the explanation instead of a failed connect.
+      if (!(await hasWalletApp())) {
+        setIsNoWalletOpen(true)
+        return
+      }
       await connect()
       router.push('/sign-in')
     } catch (error) {
@@ -49,6 +55,7 @@ export function AuthFeatureWelcome() {
         const copy = {
           cancelled: { label: authCopy.cancelledTitle, description: authCopy.cancelledDescription },
           declined: { label: authCopy.declinedTitle, description: authCopy.declinedDescription },
+          timeout: { label: authCopy.timeoutTitle, description: authCopy.timeoutDescription },
           other: { label: authCopy.failedTitle, description: authCopy.failedDescription },
         }[failure]
         toast.show({ ...copy, id: CONNECT_TOAST_ID, variant: failure === 'other' ? 'danger' : 'warning' })

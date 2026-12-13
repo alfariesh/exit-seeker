@@ -5,13 +5,16 @@
 
 ## Current state
 
-- **Next phase:** 3.2 — Connect and sign in from the app
+- **Next phase:** finish 3.2 — the owner's real-wallet check (~10 min, owner item 4); then 2.5. Everything else in
+  3.2 is built and passed on the phone with the Fake Wallet (2026-12-13).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 2.2 native modules (adds expo-clipboard), installed 2026-12-13
+- **App on the phone:** **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, with the 3.2 native
+  modules (adds expo-secure-store and the wallet `<queries>` entry), installed 2026-12-13 — runs without Metro.
+  A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
@@ -37,7 +40,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 2.4 | Token detail screen, live | ⬜ | | |
 | 2.5 | Sample wallets and first-run polish | ⬜ | | |
 | 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
-| 3.2 | Connect and sign in from the app | ⬜ | | |
+| 3.2 | Connect and sign in from the app | 🟨 | 2026-12-13 | D-031; all done with the Fake Wallet, debug and release variant; waiting for the owner's real-wallet check; `docs/evidence/phase-3.2-*.png` |
 | 3.3 | Exit API | ⬜ | | |
 | 3.4 | Exit screen and signing | ⬜ | | |
 | 3.5 | Real exit and release-mode rehearsal | ⬜ | | |
@@ -62,7 +65,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 1 | Rename the project folder to a path without spaces, then open a new session there | before 0.1 | done 2026-12-13 |
 | 2 | Approve freeing disk space to ≥ 15 GB (12 GB free on 2026-12-13) | 0.1 | done 2026-12-13 (23 GB free) |
 | 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | done 2026-12-13 — confirmed `com.exitapp.mobile` |
-| 4 | Install Solflare or Phantom on the Redmi 10C and create a new, empty test wallet | 3.2 at the latest (0.3 uses the Fake Wallet) | open |
+| 4 | Install Solflare or Phantom on the Redmi 10C, create a new, empty test wallet, then in Exit: Connect → approve, Sign in → approve, close and reopen Exit, Settings → Sign out (steps in the 3.2 log) | 3.2 (last open check) | open |
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | done 2026-12-13 |
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` | 3.3 | open |
@@ -77,6 +80,22 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (3.2) wallet-ui 4.4.2 `signIn()` returns the sign-in signature and message as the UTF-8 of their base64 text
+  (88-byte "signature"); `features/auth/util/sign-in-request.ts` decodes it (D-031).
+- (3.2) wallet-ui 4.4.2 `disconnect()` only clears the cached authorization on the phone; it does not open the wallet.
+  After it, the next Connect shows the wallet's Authorize screen again, and the Fake Wallet hands out a **new**
+  account (the address changes).
+- (3.2) With a cached authorization, `signIn` goes straight to the Fake Wallet's "Sign message(s)" screen (no second
+  Authorize screen); declining it rejects with `-3/sign request declined`.
+- (3.2) `expo run:android` does not re-run prebuild when `android/` exists: after adding a config plugin or a native
+  package, run `npx expo prebuild -p android --no-install` first, or the change is silently missing.
+- (3.2) Release variant: `cd mobile/android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a`
+  (≈ 3.5 min, R8 on, debug-signed, 50 MB at `android/app/build/outputs/apk/release/app-release.apk`); install with
+  `adb -s ee0761e9 install -r`. Release JS cannot be reached from argent's debugger — test it by the screen.
+- (3.2) argent's debugger reaches app modules as before; `Linking` is found by `verboseName` ending in
+  `Libraries/Linking/Linking.js` (there is no `require` in the evaluate scope). Never return the session object
+  itself from an evaluate — it holds the token.
 
 - (3.1) The Fake Wallet's SIWS text comes from `@solana/wallet-standard-util` `createSignInMessageText`; the
   server parses with the same grammar (`api/src/domain/siws.ts`). End-to-end check against the deployed Worker
@@ -221,7 +240,6 @@ Record here anything a later session must know and that is not obvious from the 
 
 - Settings switches alarm sound and speak the alarm are saved but nothing reads them yet (4.5); each says so on
   screen. Hide dust is wired since 2.2.
-- Sign in (1.3) enters owner mode without a signature and says so; the real SIWS flow is 3.1 / 3.2.
 - Token-detail fixture types (`mobile/src/lib/fixtures/tokens.ts`) move into `api/src/contract.ts` in 2.3.
 - `@solana-mobile/skr-genesis-token` and `@solana-mobile/skr-domain` are still installed but unused after the
   template hooks were removed (D-027); 5.2 decides whether the app needs them at all.
@@ -234,8 +252,32 @@ Record here anything a later session must know and that is not obvious from the 
 - 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
   `creditLevelFor()` to slow down above 80 % of the daily budget.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
+- 6.1: serve `/.well-known/assetlinks.json` from the Worker with the release key's SHA-256 so wallets show
+  "Verification successful" for our identity (the Fake Wallet shows "Verification failed" today, D-031).
+- Report the wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug upstream once the repository is public (D-031).
 
 ## Session log
+
+### 2026-12-13 — Phase 3.2 built and checked with the Fake Wallet (real wallet pending)
+- Welcome → Connect (wallet shows "Exit", our https origin, mainnet) → Sign in (server nonce → wallet signs →
+  `verify` → 30-day session in expo-secure-store → owner mode) → Portfolio. Owner mode is checked on every start
+  (`GET /v1/me`); a refused session returns to Welcome with "You are signed out". Settings → Sign out clears the
+  mode, the session and the cached wallet authorization. Mainnet through `/v1/rpc`. "No wallet app" is asked of
+  Android before connecting. Fixed on the way: wallet-ui hands the signature over as base64 text (D-031).
+- On the Redmi with the Fake Wallet (debug build): connect cancelled (Back) → Welcome toast · connect declined →
+  Welcome toast · sign-in declined and cancelled → Sign in toast · sign in → owner mode, empty portfolio with
+  "Explore a sample wallet" · force-close and reopen → still signed in, `/v1/me` fetched fresh · tampered token →
+  back to Welcome with "You are signed out" · no-wallet dialog (detection answers `true` with the Fake Wallet;
+  dialog shown with the answer forced to `false` from the debugger) · sign out → reopen → Welcome, no session.
+- Release variant (R8 on, no extra keep rules): connect, sign in, close and reopen (still signed in), sign out — all
+  pass on the Redmi. It is left installed for the owner's real-wallet check.
+- Not done yet: the same with a real wallet (Solflare or Phantom), owner item 4 — this keeps 3.2 at 🟨. Owner's
+  steps: (1) install Solflare or Phantom from the Play Store, (2) create a new, empty wallet (write the recovery
+  phrase on paper), (3) open Exit → Connect wallet → pick that wallet → approve, (4) Sign in → approve the message,
+  (5) the empty portfolio shows, (6) close Exit fully and open it again: still signed in, (7) Settings → Sign out.
+  Then tell Claude, who checks the server side and records the result.
+- Checks: `npm run check` green in `mobile/` (168 tests); no `api/` change; `check-secrets.sh` clean (repo and
+  release APK). Evidence: `docs/evidence/phase-3.2-*.png`.
 
 ### 2026-12-13 — Phase 3.1 done
 - `POST /v1/auth/siws/nonce` (server-built payload, 10-min single-use nonce), `POST /v1/auth/siws/verify`

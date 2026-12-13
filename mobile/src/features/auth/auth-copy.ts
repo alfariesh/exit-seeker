@@ -12,6 +12,8 @@ export const authCopy = {
   declinedDescription: 'Nothing was shared. Connect again and approve the request in your wallet.',
   failedTitle: 'Could not connect the wallet',
   failedDescription: 'The wallet did not respond. Open your wallet app and try again.',
+  timeoutTitle: 'The wallet did not answer in time',
+  timeoutDescription: 'Open your wallet app, make sure it is unlocked, and try again.',
 
   noWalletTitle: 'No wallet app found',
   noWalletDescription:
@@ -30,9 +32,25 @@ export const authCopy = {
   signInBody: 'Proves this wallet is yours so alarms can reach this phone. It costs nothing and moves nothing.',
   signInConnected: 'Connected wallet',
   signInButton: 'Sign in',
+  signingIn: 'Waiting for your wallet',
   signInSkip: 'Skip — view only',
-  signInBuildNote:
-    'This build enters owner mode without asking the wallet to sign. The signature check arrives with the server session in a later build.',
+  signInWalletNote: 'Your wallet will ask you to sign a short message. Check that it names Exit.',
+
+  signInCancelledTitle: 'Sign-in cancelled',
+  signInCancelledDescription: 'Nothing was signed. Sign in again, or skip to view only.',
+  signInDeclinedTitle: 'The wallet declined to sign',
+  signInDeclinedDescription: 'Nothing was signed. Sign in again and approve the message in your wallet.',
+  signInExpiredTitle: 'The sign-in request expired',
+  signInExpiredDescription: 'It waited in the wallet too long. Sign in again.',
+  signInRejectedTitle: 'Exit could not confirm the signature',
+  signInRejectedDescription: 'The signed message did not check out. Sign in again from the start.',
+  signInNetworkTitle: 'Could not reach the Exit server',
+  signInNetworkDescription: 'Check your connection and try again.',
+  signInFailedTitle: 'Sign-in did not finish',
+  signInFailedDescription: 'Something went wrong on the way. Try again.',
+
+  sessionEndedTitle: 'You are signed out',
+  sessionEndedDescription: 'Your sign-in ended. Connect your wallet and sign in again.',
   signInPoints: [
     'Exit never holds your keys.',
     'Nothing is sold unless you confirm it in your wallet.',

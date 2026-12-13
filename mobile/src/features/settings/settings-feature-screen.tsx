@@ -9,6 +9,7 @@ import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { ListDivider } from '@/components/list-divider'
 import { ScreenTitle } from '@/components/screen-header'
 import { SettingRow } from '@/components/setting-row'
+import { signOut } from '@/features/auth'
 import { useTabBarSpace } from '@/features/shell'
 import { appBuild, appVersion } from '@/lib/app-info'
 import { attributionCopy } from '@/lib/copy'
@@ -44,10 +45,9 @@ export function SettingsFeatureScreen() {
   const alarmSound = useStore($alarmSound)
   const alarmVoice = useStore($alarmVoice)
 
-  async function leave() {
+  function leave() {
     // A wallet that connected stays authorised until it is told otherwise; a sample or pasted address has none.
-    if (account) await disconnect().catch(() => undefined)
-    setViewMode(null)
+    void signOut(account ? disconnect : undefined)
   }
 
   return (
@@ -74,7 +74,7 @@ export function SettingsFeatureScreen() {
                 mode.kind === 'owner' ? settingsCopy.walletLeaveOwnerDescription : settingsCopy.walletLeaveDescription
               }
               icon="logout"
-              onPress={() => void leave()}
+              onPress={leave}
               title={leaveLabel[mode.kind]}
             />
           </SettingsUiSection>

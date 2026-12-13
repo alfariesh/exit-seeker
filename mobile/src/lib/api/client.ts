@@ -1,15 +1,24 @@
 import type { z } from 'zod'
 
 import { apiUrl } from '@/lib/env'
+import { currentSessionToken } from '@/lib/session'
 import { ApiError } from './api-error'
-import { errorEnvelopeSchema, healthResponseSchema, portfolioSchema } from './contract'
+import type { SiwsVerifyRequest } from './contract'
+import {
+  errorEnvelopeSchema,
+  healthResponseSchema,
+  meSchema,
+  portfolioSchema,
+  sessionResponseSchema,
+  siwsNonceResponseSchema,
+} from './contract'
 
 const DEFAULT_TIMEOUT_MS = 15_000
 
 export interface ApiClientConfig {
   baseUrl: string | undefined
   fetchImpl?: typeof fetch
-  // The session token arrives with sign-in (Phase 3.2); until then nothing is attached.
+  // The Sign in with Solana session, attached to every request while it is valid.
   getSessionToken?: () => string | null | undefined
   timeoutMs?: number
 }
@@ -102,10 +111,14 @@ export function createApiClient({
         portfolioSchema,
         { signal },
       ),
+    createSiwsNonce: () => request('/v1/auth/siws/nonce', siwsNonceResponseSchema, { method: 'POST' }),
+    verifySiws: (body: SiwsVerifyRequest) =>
+      request('/v1/auth/siws/verify', sessionResponseSchema, { method: 'POST', body }),
+    getMe: (signal?: AbortSignal) => request('/v1/me', meSchema, { signal }),
   }
 }
 
-export const apiClient = createApiClient({ baseUrl: apiUrl })
+export const apiClient = createApiClient({ baseUrl: apiUrl, getSessionToken: () => currentSessionToken() })
 
 function joinUrl(baseUrl: string, path: string) {
   return `${baseUrl.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`

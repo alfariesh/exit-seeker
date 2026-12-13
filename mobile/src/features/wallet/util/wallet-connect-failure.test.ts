@@ -22,6 +22,19 @@ describe('walletConnectFailure', () => {
     expect(walletConnectFailure({ code: -1, message: '-1/authorization request failed' })).toBe('declined')
   })
 
+  it('recognises a declined sign request', () => {
+    expect(walletConnectFailure(new Error('sign request declined'))).toBe('declined')
+  })
+
+  it('recognises a wallet that never answered or dropped the session', () => {
+    expect(walletConnectFailure({ code: 'ERROR_SESSION_TIMEOUT', message: 'x' })).toBe('timeout')
+    expect(walletConnectFailure({ code: 'ERROR_SESSION_CLOSED', message: 'The wallet session dropped' })).toBe(
+      'timeout',
+    )
+    expect(walletConnectFailure(new Error('java.util.concurrent.TimeoutException'))).toBe('timeout')
+    expect(walletConnectFailure(new Error('Request timed out'))).toBe('timeout')
+  })
+
   it('reports anything else as other', () => {
     expect(walletConnectFailure(new Error('socket closed'))).toBe('other')
     expect(walletConnectFailure(undefined)).toBe('other')

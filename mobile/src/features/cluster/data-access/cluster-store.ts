@@ -8,6 +8,7 @@ import {
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 
 import type { SyncCache } from '@/features/cluster/data-access/sync-cache'
+import { apiUrl } from '@/lib/env'
 
 export interface AppCluster {
   id: SolanaClusterId
@@ -35,7 +36,10 @@ interface StoredClusterState {
   clusters?: StoredCluster[]
 }
 
-const DEFAULT_CLUSTER_ID = 'solana:devnet' as SolanaClusterId
+// Exit runs on mainnet through our own RPC proxy, which keeps the provider key on the server and allows only the
+// methods the app needs (ARCHITECTURE.md §5). The other clusters stay for the developer screens.
+const DEFAULT_CLUSTER_ID = 'solana:mainnet' as SolanaClusterId
+const MAINNET_PROXY_URL = apiUrl ? `${apiUrl.replace(/\/+$/, '')}/v1/rpc` : ''
 
 export const DEFAULT_CLUSTERS = [
   {
@@ -56,7 +60,7 @@ export const DEFAULT_CLUSTERS = [
   {
     id: 'solana:mainnet' as SolanaClusterId,
     label: 'Mainnet',
-    url: '',
+    url: MAINNET_PROXY_URL,
   },
 ] as const satisfies readonly Omit<AppCluster, 'isEnabled'>[]
 

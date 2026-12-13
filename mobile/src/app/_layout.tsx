@@ -2,6 +2,7 @@ import '../global.css'
 
 import { Stack } from 'expo-router/stack'
 
+import { useSessionGuard } from '@/features/auth'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { useViewMode } from '@/lib/view-mode'
@@ -21,6 +22,7 @@ export default function Layout() {
 function RootStack() {
   const mode = useViewMode()
   const { backgroundColor } = useTheme()
+  useSessionGuard()
   const hasWallet = mode !== null
 
   return (

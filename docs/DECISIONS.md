@@ -38,7 +38,7 @@
 - **Decision:** Use it as is; keep its library choices (including nanostores and MMKV) instead of swapping in
   personal preferences. Use `@solana/kit`, never `@solana/web3.js`. One wallet layer only (MWA).
 - **Unverified, to confirm in Phase 0.3:** behaviour of the wallet with our https identity URI; exact error shapes
-  for cancel / no wallet. (Phases amended by D-015: error shapes in 0.3, https identity in 3.2.) Error shapes resolved in D-021.
+  for cancel / no wallet. (Phases amended by D-015: error shapes in 0.3, https identity in 3.2.) Error shapes resolved in D-021; https identity accepted by the Fake Wallet in D-031 (real wallet still to check).
 - **Would change it:** if MWA cannot complete sign-in on the Seeker wallet, evaluate `expo-kit-minimal` (Seeker Connect).
 
 ## D-005 — Backend on Cloudflare Workers (Free plan) + D1 + one cron trigger
@@ -549,3 +549,43 @@
   Token lookup at sign-in come in 5.2 (`skrName` null, `isSeeker` false until then).
 - **To check in 3.2:** that a real wallet signing natively (not through the adapter's fallback) writes the same
   layout, including `Chain ID: solana:mainnet`; if one differs, relax only the formatting, never a field check.
+
+## D-031 — Connect and sign in from the app (Phase 3.2)
+- **Date:** 2026-12-13 · **Status:** accepted (Fake Wallet part); the real-wallet check is still open (owner item 4)
+- **Identity and cluster:** the wallet identity is `{ name: 'Exit', uri: EXPO_PUBLIC_API_URL, icon: 'favicon.ico' }`
+  — the same https origin the server writes into the sign-in message (D-030), so no second variable. The app runs
+  on `solana:mainnet` through `<API>/v1/rpc`. The cluster store moved to a new MMKV key (`exit:cluster`): the
+  template's key held a saved devnet choice and an empty mainnet URL that would outrank the new default on phones
+  that ran earlier builds. Devnet, testnet and localnet stay for the developer screens.
+- **https identity (resolves that item of D-004 for the Fake Wallet):** the Fake Wallet shows "Exit",
+  `https://exit-api.alfarieshsalman.workers.dev`, cluster `mainnet-beta`, and authorizes and signs. It reports
+  "Verification failed": its check is Android Digital Asset Links (a `/.well-known/assetlinks.json` naming our
+  package and signing certificate), which we do not serve. It does not block anything; serving asset links needs
+  the release keystore's fingerprint (6.1) and is parked in PROGRESS. A real wallet's behaviour is checked when the
+  owner installs one.
+- **wallet-ui 4.4.2 hands over base64 text, not bytes.** `convertSignInResult` passes the protocol's base64
+  strings (`signed_message`, `signature`) through `TextEncoder`, so `signIn()` returns the UTF-8 of the base64 text
+  (an 88-byte "signature"). The server rightly refused it (`invalid_request`). The app decodes it back
+  (`features/auth/util/sign-in-request.ts`): a 64-byte signature is used as is; otherwise both fields are decoded
+  from strict base64. This covers the adapter's sign-in fallback (Fake Wallet) and a wallet that signs in natively,
+  because both arrive as base64 strings. If wallet-ui fixes it, the first branch takes over by itself.
+- **No wallet installed** is detected before connect with `Linking.canOpenURL('solana-wallet:/v1/associate/local')`.
+  Android 11+ only answers for schemes the app declares, so the config plugin `mobile/plugins/with-wallet-query.js`
+  adds a `<queries>` entry. On the Redmi with the Fake Wallet it answers `true`; the dialog was checked by making
+  it answer `false` from the debugger (the Fake Wallet was not uninstalled). The `ERROR_WALLET_NOT_FOUND` branch
+  stays as the fallback (D-021).
+- **Where failures land:** a cancelled, declined or timed-out *connect* stays on Welcome with a toast (DESIGN §6.1).
+  A failed *sign-in* stays on the Sign in screen with a toast that says what happened, so the user can try again or
+  skip without connecting a second time — the wallet is already connected at that point. Sign-in maps: cancelled,
+  declined (`-3/sign request declined`), timeout (`ERROR_SESSION_TIMEOUT`, `ERROR_SESSION_CLOSED`), no wallet,
+  expired nonce (retried once without a message first), signature or message refused (401), network, other.
+- **Session:** token, expiry and address in expo-secure-store (`exit-session`), read synchronously at start so the
+  API client can attach it. A guard in the root layout (`useSessionGuard`) checks owner mode on every start: the
+  stored session must exist, match the owner address and be unexpired, and `GET /v1/me` must not answer 401;
+  otherwise it clears the session and returns to Welcome with "You are signed out". Offline is not a failure.
+  Sign out clears the mode first, then the session, then wallet-ui's cached authorization (`disconnect` is local
+  only in wallet-ui 4.4.2 — it does not open the wallet).
+- **Release variant:** `./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a` (R8 on — Expo 58's
+  `android.enableMinifyInReleaseBuilds=true`, debug-signed, 50 MB). Connect, sign in, close and reopen, and sign
+  out all work on the Redmi with **no extra keep rules**, so none were added. Re-check after each native
+  dependency is added (alarms, widget).

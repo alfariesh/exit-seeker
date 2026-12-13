@@ -2,7 +2,9 @@ import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Redirect } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { useThemeColor } from 'heroui-native/hooks'
+import { Spinner } from 'heroui-native/spinner'
 import { Typography } from 'heroui-native/text'
+import { useToast } from 'heroui-native/toast'
 import { ScrollView, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -13,16 +15,53 @@ import { enterUp } from '@/lib/motion'
 import { shortAddress } from '@/lib/solana-address'
 import { setViewMode } from '@/lib/view-mode'
 import { authCopy } from './auth-copy'
+import { useSignIn } from './data-access/use-sign-in'
+import type { SignInFailure } from './util/sign-in-request'
+import { signInFailure } from './util/sign-in-request'
 
-/** After a wallet connects: sign in (owner mode) or skip (watch the connected address). */
+const SIGN_IN_TOAST_ID = 'wallet-sign-in'
+
+const failureToast: Record<SignInFailure, { label: string; description: string; variant: 'warning' | 'danger' }> = {
+  cancelled: {
+    label: authCopy.signInCancelledTitle,
+    description: authCopy.signInCancelledDescription,
+    variant: 'warning',
+  },
+  declined: {
+    label: authCopy.signInDeclinedTitle,
+    description: authCopy.signInDeclinedDescription,
+    variant: 'warning',
+  },
+  timeout: { label: authCopy.timeoutTitle, description: authCopy.timeoutDescription, variant: 'warning' },
+  no_wallet: { label: authCopy.noWalletTitle, description: authCopy.noWalletDescription, variant: 'danger' },
+  expired: { label: authCopy.signInExpiredTitle, description: authCopy.signInExpiredDescription, variant: 'warning' },
+  rejected: { label: authCopy.signInRejectedTitle, description: authCopy.signInRejectedDescription, variant: 'danger' },
+  network: { label: authCopy.signInNetworkTitle, description: authCopy.signInNetworkDescription, variant: 'danger' },
+  other: { label: authCopy.signInFailedTitle, description: authCopy.signInFailedDescription, variant: 'danger' },
+}
+
+/**
+ * After a wallet connects: sign in (owner mode) or skip (watch the connected address). A failed sign-in stays on
+ * this screen with a message, so the user can try again or skip without connecting a second time.
+ */
 export function AuthFeatureSignIn() {
   const insets = useSafeAreaInsets()
   const { account } = useMobileWallet()
+  const { toast } = useToast()
+  const signIn = useSignIn()
   const [muted, success] = useThemeColor(['muted', 'success'])
 
   // Opened without a connected wallet (a stale deep link): there is nothing to sign in with.
   if (!account) return <Redirect href="/welcome" />
   const address = String(account.address)
+  const isSigning = signIn.isPending
+
+  function startSignIn() {
+    toast.hide(SIGN_IN_TOAST_ID)
+    signIn.mutate(undefined, {
+      onError: (error) => toast.show({ ...failureToast[signInFailure(error)], id: SIGN_IN_TOAST_ID }),
+    })
+  }
 
   return (
     <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
@@ -65,12 +104,18 @@ export function AuthFeatureSignIn() {
         </View>
         <Animated.View className="gap-3" entering={enterUp(3)}>
           <Typography align="center" color="muted" type="body-xs">
-            {authCopy.signInBuildNote}
+            {authCopy.signInWalletNote}
           </Typography>
-          <Button onPress={() => setViewMode({ kind: 'owner', address })} size="lg">
-            {authCopy.signInButton}
+          <Button isDisabled={isSigning} onPress={startSignIn} size="lg">
+            {isSigning ? <Spinner color="default" size="sm" /> : null}
+            <Button.Label>{isSigning ? authCopy.signingIn : authCopy.signInButton}</Button.Label>
           </Button>
-          <Button onPress={() => setViewMode({ kind: 'watch', address })} size="lg" variant="ghost">
+          <Button
+            isDisabled={isSigning}
+            onPress={() => setViewMode({ kind: 'watch', address })}
+            size="lg"
+            variant="ghost"
+          >
             {authCopy.signInSkip}
           </Button>
         </Animated.View>

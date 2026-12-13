@@ -293,6 +293,12 @@ keystore) live in `~/keys/`, outside the repo, and Claude never opens them.
 - Provider: `MobileWalletProvider` with `cluster = createSolanaMainnet({ url: <API>/v1/rpc })` and
   `identity = { name: 'Exit', uri: APP_ORIGIN (https), icon: 'favicon.ico' }`. The Worker serves `/favicon.ico`.
   The Seeker wallet is reported to end sessions for non-https identity URIs — use https from day one.
+  In the app `APP_ORIGIN` is `EXPO_PUBLIC_API_URL` (the Worker's origin); the cluster choice lives under MMKV key
+  `exit:cluster` (D-031).
+- "No wallet installed" is asked of Android before connect (`Linking.canOpenURL('solana-wallet:…')`, made visible
+  by the `<queries>` entry of `mobile/plugins/with-wallet-query.js`).
+- wallet-ui 4.4.2 returns the sign-in signature and message as the UTF-8 of their base64 text; the app decodes them
+  before `verify` (D-031).
 - `useMobileWallet()` gives `account`, `connect`, `disconnect`, `signIn`, `signMessage(s)`,
   `signTransaction(s)`, `signAndSendTransaction(s)`. Authorization caching and re-authorization are automatic.
 - RPC proxy `POST /v1/rpc`: forwards an **allowlist** of JSON-RPC methods (`getLatestBlockhash`,
@@ -309,7 +315,8 @@ server: check the message fields match the issued payload (nonce known, unused, 
         verify Ed25519 signature over signedMessage (WebCrypto) → consume nonce atomically (D-030) → upsert wallet →
         resolve .skr name and Seeker Genesis Token via RPC (best effort, never blocks sign-in; added in Phase 5.2) →
         issue session JWT (HS256, 30 days)
-app: store token in expo-secure-store → GET /v1/me → register device push token (added in Phase 4.2)
+app: store token in expo-secure-store → owner mode → GET /v1/me on every start (401 → back to Welcome) →
+     register device push token (added in Phase 4.2)
 ```
 
 Error handling the UI must cover (exact shapes measured in Phase 0.3, D-021): user cancelled (code
