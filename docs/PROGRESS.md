@@ -5,15 +5,15 @@
 
 ## Current state
 
-- **Next phase:** 0.4 — Backend skeleton, deployed
+- **Next phase:** 0.5 — App talks to the backend
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
-- **Cloudflare plan:** Workers Paid, as stated by the owner (D-018); confirm at the first deploy in 0.4.
+- **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
 - **App on the phone:** template debug build `com.exitapp.mobile` 0.1.0 (1), installed 2026-12-13
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
-- **Backend URL:** not deployed yet
+- **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
 
 ## Phase status
@@ -26,7 +26,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 0.1 | Prepare the Mac and the phone | ✅ | 2026-12-13 | 23 GB free, doctor passes, phone `device`, `scripts/env.sh` |
 | 0.2 | Scaffold the app from the template | ✅ | 2026-12-13 | D-020; three template tabs on the Redmi (`docs/evidence/phase-0.2-template-tabs.png`) |
 | 0.3 | Wallet on the phone, connect and sign | ✅ | 2026-12-13 | D-021; Fake Wallet only (real wallet in 3.2); `docs/evidence/phase-0.3-*.png` |
-| 0.4 | Backend skeleton, deployed | ⬜ | | |
+| 0.4 | Backend skeleton, deployed | 🟨 | 2026-12-13 | D-022; all checks pass; waiting on owner item 5 (secrets) |
 | 0.5 | App talks to the backend | ⬜ | | |
 | 1.1 | Theme and base setup | ⬜ | | |
 | 1.2 | Shared components and gallery | ⬜ | | |
@@ -114,6 +114,11 @@ Record here anything a later session must know and that is not obvious from the 
   `adb -s ee0761e9 reverse tcp:8081 tcp:8081` then
   `adb -s ee0761e9 shell am start -a android.intent.action.VIEW -d "exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" com.exitapp.mobile`.
 - (0.2) First debug build: 4 min 30 s, arm64 only, Gradle 9.4.1; APK 108 MB.
+- (0.4) `wrangler secret put` needs the Worker to exist, and `secrets.required` blocks deploys while a secret is
+  missing: deploy without the gate first, set the secrets, then restore the gate (D-022).
+- (0.4) Set `WRANGLER_HIDE_BANNER=true` to drop Wrangler's "use cf" banner from command output.
+- (0.4) npm 11 on this Mac blocks package install scripts (workerd, esbuild) by default; Wrangler, `wrangler dev`
+  and the vitest plugin work without them.
 - (0.3) Fake Wallet: wait ~1.5 s after its prompt appears before tapping Authorize/Decline — a tap made before
   the request arrives is lost. Decline on connect is asked twice (wallet-ui retries `authorize` on code -1).
 - (0.3) Fake Wallet account 0 is `FzMbvozjoXVS6juZNzrtc5JLSvYu33muquSfGwRXWPwo` (0 SOL on devnet).
@@ -129,6 +134,14 @@ Record here anything a later session must know and that is not obvious from the 
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 0.4 built and deployed
+- `api/`: Hono 5 + zod 4, TypeScript strict, ESLint, Prettier, vitest 5 with `@cloudflare/vitest-plugin` (4 tests:
+  health, poller field, error envelope, all 9 tables). `GET /v1/health`, error envelope, `contract.ts`.
+- `scripts/sync-contract.mjs` (write and `--check`) and `scripts/check-secrets.sh` (repo, and an APK path).
+- D1 `exit-db` created, migration applied remotely; Worker deployed; Workers Paid confirmed; Cache API on
+  workers.dev verified (D-022).
+- Waiting on owner item 5: set `COINGECKO_API_KEY` and `SESSION_SECRET`; then restore the secrets gate and redeploy.
 
 ### 2026-12-13 — Phase 0.3 done
 - Pressed Connect with no wallet on the phone → `ERROR_WALLET_NOT_FOUND`, shown as a toast, no crash.

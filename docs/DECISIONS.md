@@ -255,3 +255,25 @@
   `mobile://mobile` identity and "Verification successful" for the playground's `http://localhost:4747` origin.
   It still authorized. This supports using an https identity (`ARCHITECTURE.md` §5); checked in 3.2.
 - **Fake Wallet quirk:** its prompt screen draws a moment before the request arrives; a tap in that moment is lost.
+
+## D-022 — Backend skeleton facts (Phase 0.4)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Deployed:** Worker `exit-api` at `https://exit-api.alfarieshsalman.workers.dev` (the account's workers.dev
+  subdomain); D1 database `exit-db` (`08bcf87b-fbe0-470f-839b-069875db92c7`), created in region APAC; migration
+  `0001_initial.sql` applied remotely (the 9 tables of `ARCHITECTURE.md` §4.2).
+- **Workers Paid confirmed:** the deploy accepted `limits.cpu_ms: 30000`, which the Free plan rejects (D-018).
+- **Tests:** `@cloudflare/vitest-pool-workers` is deprecated and renamed `@cloudflare/vitest-plugin` (README of
+  0.23.0). We use `@cloudflare/vitest-plugin` 1.11 with `vitest` 5: the `cloudflareTest()` Vite plugin,
+  `readD1Migrations()` in the config and `applyD1Migrations()` in a setup file, and `exports.default.fetch()`
+  from `cloudflare:workers` (the old `SELF` is gone). Tests run in the Workers runtime against a local D1.
+- **Cache API on workers.dev works** (resolves the UNVERIFIED item in `ARCHITECTURE.md` §4.3): a throwaway Worker
+  on the same subdomain did `caches.default.put` then `match` → HIT on three later requests; the probe was deleted.
+- **Required secrets gate:** `secrets.required` in `wrangler.jsonc` makes `wrangler deploy` fail while a secret is
+  missing, and `wrangler secret put` cannot run before the Worker exists. So the first deploy was made without the
+  gate; it is put back once the owner has set `COINGECKO_API_KEY` and `SESSION_SECRET`.
+- **Poller run time:** `GET /v1/health` reads `pollerLastRunAt` from the `cache` table, key
+  `meta:poller_last_run_at` (Unix seconds); the poller (4.3) writes it. No extra table.
+- **Wrangler, not `cf`:** Wrangler 4.173 now recommends the new `cf` CLI for new projects. We keep Wrangler, as
+  `ARCHITECTURE.md` and CLAUDE.md specify; `cf` is not installed.
+- **Not yet:** the cron trigger is added with the poller in 4.3; `npm run sync:contract` first writes the mobile
+  copy in 0.5 (the app has no `zod` yet); both `--check` modes were tested against a scratch file.

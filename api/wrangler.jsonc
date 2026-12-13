@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "exit-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-13",
+  // Workers Paid only (D-018): the Free plan rejects a cpu_ms limit at deploy time.
+  "limits": { "cpu_ms": 30000 },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true },
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "exit-db",
+      "database_id": "08bcf87b-fbe0-470f-839b-069875db92c7",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://exit-api.alfarieshsalman.workers.dev",
+  },
+}

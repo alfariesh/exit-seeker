@@ -1,0 +1,33 @@
+{
+  "name": "exit-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "test": "vitest run",
+    "lint:check": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "tsc --noEmit && tsc --noEmit -p test && eslint . && prettier --check . && vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply exit-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply exit-db --remote",
+    "sync:contract": "node ../scripts/sync-contract.mjs",
+    "sync:contract:check": "node ../scripts/sync-contract.mjs --check"
+  },
+  "dependencies": {
+    "hono": "^5.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

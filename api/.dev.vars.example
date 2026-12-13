@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `npm run dev`. Placeholders only — real values live only in Worker secrets
+# (ARCHITECTURE.md §4.5). Never put a real key in this file or in .dev.vars.
+COINGECKO_API_KEY=placeholder
+SESSION_SECRET=placeholder-not-a-secret-placeholder-not-a-secret

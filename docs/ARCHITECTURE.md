@@ -158,7 +158,7 @@ App identity: name `Exit`, slug `exit`, URL scheme `exit`, Android package `com.
 | Framework | `hono ^5`, validation with `zod ^4` |
 | Database | D1 (SQLite) with SQL migrations in `api/migrations` |
 | Scheduling | one Cron Trigger `* * * * *` |
-| Tooling | `wrangler ^4`, `vitest` for unit tests |
+| Tooling | `wrangler ^4`, `vitest` 5 with `@cloudflare/vitest-plugin` (tests run in the Workers runtime, D-022) |
 
 Workers Paid limits (Cloudflare docs, read 2026-12-13): no daily request cap · **30 s CPU per invocation** by
 default, for requests and for the every-minute cron · **10,000 subrequests per invocation** · D1 **1,000
@@ -218,7 +218,8 @@ into the alarm. If that refresh fails, the alarm still fires with the snapshot.
 ### 4.3 Caching and limiting
 
 - Response cache: L1 in-isolate `Map`, L2 the D1 `cache` table, keyed by route + params, TTLs from `DATA.md` §2.
-  (Cloudflare's Cache API on `workers.dev` is **UNVERIFIED** — check in Phase 0.4 before relying on it.)
+  (Cloudflare's Cache API works on `workers.dev` — verified in Phase 0.4, D-022. It is per data centre, so D1
+  stays the shared L2; the Cache API may be added in front of it later.)
 - CoinGecko calls go through one client with a token-bucket limiter, retry/backoff and the daily credit counter (`DATA.md` §5).
 - Public endpoints are rate-limited per IP (best effort, in-isolate); authenticated endpoints per wallet.
 - Address and mint parameters are validated as base58 of the right length before any upstream call.
