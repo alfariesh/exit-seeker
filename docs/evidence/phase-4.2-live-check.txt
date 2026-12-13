@@ -1,0 +1,46 @@
+Phase 4.2 live check — 2026-12-13 (WIB evening), Galaxy S23+ (SM-S916B, Android 17, One UI), signed in to Exit
+with the owner's Solflare wallet (DVLt…WVuy). Deployed Worker https://exit-api.alfarieshsalman.workers.dev (no backend
+change in this phase). App: debug build first, then the release variant (arm64-v8a, debug-signed) for the final run.
+
+Channels created by the app (dumpsys notification):
+  exit_alarm_v1  importance 5 (MAX), sound android.resource://com.exitapp.mobile/raw/alarm, usage USAGE_ALARM,
+                 vibration [0,700,300,700,300,700], mBypassDnd=false (Android ignores the app's request)
+  exit_push_v1   importance 4 (HIGH), default notification sound
+  exit_status_v1 importance 2 (LOW), no sound
+Permission: Android 13+ prompt shown from Alarms → "Turn on notifications"; POST_NOTIFICATIONS granted=true.
+Registration: one POST /v1/devices 200 per app start (Worker tail); D1 row wallet DVLt…, model SM-S916B.
+
+Method for the "app closed" runs: a throwaway Ed25519 wallet made on this Mac signed in through SIWS, took over the
+phone's push registration (token read from D1 and passed straight to the API, never printed), armed one alarm rule
+on BONK so the test alarm names a token, and called POST /v1/alarms/test. Afterwards its rule, device and wallet row
+were deleted and Exit re-registered the phone to the owner's wallet (D1: 1 device, wallet DVLt…, 0 test wallets).
+Before each run: Exit swiped away from recents, its cached process ended with `am kill` (not force-stop:
+`stopped=false`), screen locked (isKeyguardShowing=true).
+
+1) Do Not Disturb ON (Samsung mode "Relax", important interruptions only, no apps allowed), debug build
+   21:00:24 POST /v1/alarms/test 200 {"devices":1,"delivered":1,"removed":0}
+   21:00:26 notification posted (~1 s) on exit_alarm_v1, importance 5
+   NotificationManager: "intercepted: …exitapp… new:!priority" — shown in the tray but muted, no heads-up,
+   not on the lock screen (phase-4.2-lock-screen-dnd.png).
+
+2) Do Not Disturb OFF, ringer muted, debug build
+   21:01:33 POST /v1/alarms/test 200 delivered 1 → posted after ~1 s, not intercepted,
+   mSoundNotificationKey and mVibrateNotificationKey = this notification (Android played its sound and vibration).
+   The owner reported the heads-up and the vibration. Actions shown: Exit now · Snooze 15 min · Dismiss
+   (phase-4.2-notification-actions.png). "Exit now" in the debug build opened a blank screen (see note).
+
+3) Do Not Disturb OFF, release variant
+   21:09:47 POST /v1/alarms/test 200 delivered 1 → posted after ~1 s, sound + vibration (same dumpsys keys).
+   Phone unlocked by the owner; "Exit now" from the shade → Exit screen for Bonk, 100 % preselected, live quote
+   2.29 USDC (phase-4.2-release-notification-actions.png, phase-4.2-release-exit-now.png); tray empty afterwards.
+   21:11:23 another test → "Dismiss" from the shade with Exit closed → alarm gone, Exit not opened.
+
+4) App open (debug build): remote test → alarm screen opens over the app and the alarm is posted on the alarm
+   channel (phase-4.2-remote-test-open-app.png); Dismiss on the screen clears it. Local test ("Ring on this phone
+   only") → same screen for Bonk (top holding); "Exit now" → Exit screen for Bonk; notification cleared.
+
+Notes
+- Lock screen: the owner's Samsung lock screen shows no notification cards (lockscreen_minimizing_notification=1),
+  so the alarm was not visible there; the heads-up appeared once the phone was in use. Their setting, not Exit's.
+- Debug build only: tapping "Exit now" after the push had started the app in the background gave a blank screen
+  (Expo documents notification launches in development builds as unreliable). The release variant works.

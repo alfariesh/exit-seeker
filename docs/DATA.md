@@ -275,8 +275,8 @@ token balances stay strings. The app formats, it never does arithmetic on money.
 
 A **data-only** FCM message (`android.priority: HIGH`, `ttl: 120s`). The top-level `title`, `message`, `channelId`
 and `categoryId` keys let `expo-notifications` present the notification natively even when the app is killed;
-our own fields travel as a JSON string in `body` (see `ARCHITECTURE.md` §7). The exact key handling must be
-re-checked against the expo-notifications docs in Phase 4.2.
+our own fields travel as a JSON string in `body` (see `ARCHITECTURE.md` §7). The key handling was checked
+against expo-notifications 58.1 in Phase 4.2 (D-042).
 
 ```json
 { "title": "WIF: liquidity fell 34% in 6 minutes",

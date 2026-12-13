@@ -378,7 +378,7 @@ immutable after creation, so changing them means a new channel id):
 
 | Channel id | Importance | Sound | Used for level |
 |---|---|---|---|
-| `exit_alarm_v1` | MAX, `audioAttributes.usage = ALARM`, `bypassDnd: true`, lock-screen public | `alarm.wav` (bundled) | `alarm` |
+| `exit_alarm_v1` | MAX, `audioAttributes.usage = ALARM`, `bypassDnd: true` (ignored by Android, D-042), lock-screen public | `alarm.wav` (bundled) | `alarm` |
 | `exit_push_v1` | HIGH | default | `push` |
 | `exit_status_v1` | LOW | none | exit confirmations |
 

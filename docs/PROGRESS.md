@@ -5,14 +5,15 @@
 
 ## Current state
 
-- **Next phase:** 4.2 (Notifications in the app). 4.1 is done and deployed (D-041): rules, devices and FCM sending
-  are live; Google accepts the Worker's FCM credentials (`docs/evidence/phase-4.1-live-check.txt`).
+- **Next phase:** 4.3 (The poller) — needs owner item 10 (`ADMIN_TOKEN`) first. 4.2 is done (D-042): a server test
+  alarm reaches the locked S23+ with Exit swiped away in about 1 s, with sound, vibration and the three buttons.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK from `5336c99`, signed in with Phantom (`DFTG…cdV1`).
+- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 4.2 (2026-12-13 21:08 WIB), signed in with
+  Solflare (`DVLt…WVuy`), notifications allowed, registered for pushes.
   Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
   commit `5336c99` (D-039 glass, 3.4 Exit screen), installed 2026-12-13 19:40 WIB — runs without Metro. Signed in
   with the Fake Wallet (`4S3M…tZK5`, owner mode, empty).
@@ -49,7 +50,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3.4 | Exit screen and signing | ✅ | 2026-12-13 | D-037; quote by percent, live empty-wallet result, cancel/expiry/offline recover on the S23+ (Solflare); `docs/evidence/phase-3.4-*.png` |
 | 3.5 | Real exit and release-mode rehearsal | ✅ | 2026-12-13 | D-040; real BONK → USDC sale with Phantom on the release variant, finalized on chain; `docs/evidence/phase-3.5-*.png` |
 | 4.1 | Alarm rules API and push sending | ✅ | 2026-12-13 | D-041; Firebase `exit-alarm-6d866`, rules/devices/test push, 299 api tests, deployed; `docs/evidence/phase-4.1-live-check.txt` |
-| 4.2 | Notifications in the app (baseline alarm) | ⬜ | | |
+| 4.2 | Notifications in the app (baseline alarm) | ✅ | 2026-12-13 | D-042; remote test ~1 s on the locked S23+, app swiped away, release variant; DND result recorded; `docs/evidence/phase-4.2-*` |
 | 4.3 | The poller | ⬜ | | |
 | 4.4 | Alarms tab and rule editor | ⬜ | | |
 | 4.5 | Alarm-grade delivery | ⬜ | | |
@@ -84,6 +85,21 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (4.2) expo-notifications 58.1 does not show a data-only push while the app is in the foreground (it only fires the
+  received listener); the app re-posts it locally (D-042).
+- (4.2) `addPushTokenListener` fires every time the app calls `getDevicePushTokenAsync` — a listener that reads the
+  token again loops (it did: hundreds of `POST /v1/devices` in a minute, rate-limited to 429).
+- (4.2) Android created `exit_alarm_v1` with `mBypassDnd=false` although the app asked for true. In a Samsung DND mode
+  ("Relax", no allowed apps) the alarm is posted but `intercepted … !priority`: muted, no heads-up, not on the lock
+  screen.
+- (4.2) Every push to a closed app starts a headless JS instance (because a notification background task is
+  registered). In the **debug** build, "Exit now" afterwards showed a blank screen; the release variant opened the
+  Exit screen correctly. Test notification launches on the release variant.
+- (4.2) A channel `sound: 'default'` is read as a missing custom file (warning); leave `sound` out for the default.
+- (4.2) The owner's S23+ lock screen hides notification cards (`lockscreen_minimizing_notification=1`).
+- (4.2) After `am kill` (not force-stop) a push still starts the app's service; useful to simulate "swiped away and
+  reclaimed".
 
 - (4.1) Firebase's FCM docs (Dec 2026) recommend `android_v2` (AndroidConfigV2) for user-visible pushes; it is a
   preview needing an EAP `firebase-messaging` 26.1.0-eap01 build. We send classic `android` v1 (D-041).
@@ -357,6 +373,24 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Phase 4.2 done: notifications in the app, baseline alarm (D-042)
+- Built: expo-notifications + task manager, synthesised `alarm.wav`, three channels before the permission prompt,
+  category Exit now / Snooze 15 min / Dismiss, background task (Snooze/Dismiss clear the alarm with the app closed),
+  root hook (foreground re-post, alarm screen, cold-start routing), device registration and sign-out removal, Alarms
+  tab card with real permission state, server and local test alarms, alarm screen fed by the alarms that arrived.
+- Verified on the Galaxy S23+ (Redmi not connected): local test → alarm screen → Exit now → Exit screen (Bonk, 100 %);
+  server test with the app open; with Exit swiped away and the phone locked a server test arrived in ~1 s, Android
+  played its sound and vibration (dumpsys), the owner saw the heads-up and felt the vibration; release variant:
+  "Exit now" from the shade → Exit screen for Bonk with a live quote; Dismiss with the app closed clears it.
+- Do Not Disturb (Samsung "Relax", no allowed apps): delivered but muted and hidden — recorded, not fixed (4.5).
+- Fixed during the session: a registration loop (token listener), the silent foreground push, a bad channel sound.
+- Method: throwaway SIWS wallet borrowed the phone's registration to arm a BONK rule and send tests; removed after.
+  Evidence: `docs/evidence/phase-4.2-live-check.txt` and `phase-4.2-*.png`.
+- Not verified: the Redmi 10C (not connected); the owner's ears (sound confirmed by Android's state, the owner reported
+  the heads-up and vibration); the first-run permission explanation screen (moved to 4.4 with the arm offer).
+- Checks: `mobile` `npm run check` green (204 tests, 12 new); no `api/` change; `check-secrets.sh` clean (repo and
+  release APK); debug build folder deleted after the run.
 
 ### 2026-12-13 — Phase 4.1 done: alarm rules API and push sending (D-041)
 - Firebase set up in the owner's Chrome by Claude: project `exit-alarm-6d866`, Android app `com.exitapp.mobile`,

@@ -913,3 +913,36 @@
   It is not stored in history. Errors: 409 `no_devices`, 503 `push_unavailable` (secrets missing or refused),
   502 `push_failed`, 429 after one a minute. The push `body` shape is now `pushBodySchema` in the contract.
 - **Left for 4.3:** `GET /alarms/history` and `POST /alarms/:id/snooze` (they belong with the poller's events).
+
+## D-042 — Notifications in the app, baseline alarm (Phase 4.2)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Stack.** `expo-notifications` 58.1.11 + `expo-task-manager` 58.0.15 (`npx expo install`). Config plugin with the
+  monochrome adaptive icon as the small icon, accent `#b4f24e`, and `assets/sounds/alarm.wav`. `android.googleServicesFile`
+  points at the git-ignored `mobile/google-services.json` (D-041). The sound is synthesised by
+  `scripts/build-alarm-sound.mjs` (two-tone beeps, 10 s, 22 kHz mono), so no third-party audio is in the repo.
+- **Push keys checked.** expo-notifications' Android service reads `title`, `message`, `channelId`, `categoryId`
+  and the JSON `body` from a data-only FCM message (`NotificationData.kt`) and shows it with no JavaScript running.
+  The backend payload (DATA.md §7) is unchanged.
+- **Foreground gap.** While Exit is open the library does **not** show a data-only push (it only tells the app), so an
+  alarm would be silent. The app re-posts it as a local notification on the same channel with the same buttons
+  (`presentPushInForeground`), then opens the alarm screen once.
+- **Channels** are created at every start, before the permission prompt. Android ignored `bypassDnd: true` from the
+  app (channel created with it off); the user can switch "Override Do Not Disturb" on per channel. Measured in a
+  Samsung DND mode with no allowed apps: the alarm arrives but is muted and hidden from the lock screen. The
+  delivery health check (4.5) must point to that setting; `CATEGORY_ALARM` (4.5) may also pass "alarms allowed".
+- **Buttons.** Category `exit_alarm`: Exit now (opens the app), Snooze 15 min and Dismiss (do not open it; with the app
+  closed they run in the background task, which only clears the notification — Android leaves a notification in
+  place after an action button). Snooze only silences until the server snooze lands (4.3 API, 4.4 wiring); the alarm
+  screen says so.
+- **Routing.** Tap on the notification → alarm screen; Exit now → Exit screen (owner) or token screen (read-only),
+  alarm screen when the push names no token. Alarms that reached the phone are kept in MMKV (last 20) for the alarm
+  screen until the history API exists; the fixture lookup for the alarm route was removed.
+- **Registration.** `POST /v1/devices` once per start while an owner session and permission exist; sign-out sends
+  `DELETE /v1/devices/:id` without waiting. The push-token listener fires on every token read, so it registers only a
+  token the server does not have (the first version looped).
+- **Permission prompt** is asked from the Alarms tab ("Turn on notifications", or "Open settings" once Android stops
+  asking) and before a test. The first-run prompt with an explanation screen (PRODUCT.md §8) belongs with the
+  "arm your top holdings" offer in 4.4.
+- **Tests.** Alarms tab: "Send test alarm" (server, owner only) and "Ring on this phone only" (local, every mode).
+  The status line reads the real notification permission; the old example "2 things to fix" is gone.
+- **Live check** with a throwaway wallet that borrowed the phone's registration: `docs/evidence/phase-4.2-live-check.txt`.
