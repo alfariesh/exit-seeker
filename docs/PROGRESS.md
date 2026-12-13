@@ -5,13 +5,13 @@
 
 ## Current state
 
-- **Next phase:** 1.1 — Theme and base setup
+- **Next phase:** 1.2 — Shared components and gallery
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 0.5 native modules, installed 2026-12-13
+- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 1.1 native modules (TrueSheet, Inter), installed 2026-12-13
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
@@ -28,7 +28,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 0.3 | Wallet on the phone, connect and sign | ✅ | 2026-12-13 | D-021; Fake Wallet only (real wallet in 3.2); `docs/evidence/phase-0.3-*.png` |
 | 0.4 | Backend skeleton, deployed | ✅ | 2026-12-13 | D-022; health live, 9 tables remote, secrets set by the owner |
 | 0.5 | App talks to the backend | ✅ | 2026-12-13 | D-023; Diagnostics "Backend: OK", offline and error states on the Redmi (`docs/evidence/phase-0.5-*.png`) |
-| 1.1 | Theme and base setup | ⬜ | | |
+| 1.1 | Theme and base setup | ✅ | 2026-12-13 | D-024; dark tokens, Inter, TrueSheet; `docs/evidence/phase-1.1-*.png` |
 | 1.2 | Shared components and gallery | ⬜ | | |
 | 1.3 | Navigation shell with mock screens | ⬜ | | |
 | 2.1 | Portfolio API | ⬜ | | |
@@ -73,6 +73,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
 | 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
 | 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | done 2026-12-13 |
+| 16 | On the Redmi: turn **off** Developer options → "Verify apps over USB" again — MIUI switched it back on (Play Protect rejects our install again) | 1.1 | done 2026-12-13 — the owner let Claude run `settings put global verifier_verify_adb_installs 0` |
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
@@ -135,6 +136,16 @@ Record here anything a later session must know and that is not obvious from the 
   (or Settings → Diagnostics). A deep link sent during a JS reload lands on the Wallet tab; send it again.
 - (0.5) The template's Wallet balance now waits ("Loading...") while offline instead of failing: React Query
   pauses queries when `onlineManager` says offline. It resumes by itself when the phone is back online.
+- (1.1) MIUI switches "Verify apps over USB" back on by itself (seen on 2026-12-13, after item 14): `adb install`
+  fails again with `INSTALL_FAILED_VERIFICATION_FAILURE`. The global settings `verifier_verify_adb_installs` and
+  `package_verifier_enable` read `null`, so they do not show the switch's state. With the owner's yes,
+  `adb -s ee0761e9 shell settings put global verifier_verify_adb_installs 0` turned it off and the install worked.
+- (1.1) Uniwind generates utility classes when Metro transforms `global.css`. A class first used in a file edited
+  **after** that (here `bg-info`, `border-accent`, `h-8`) has no style until `global.css` is transformed again:
+  the view renders without it and no error appears. Fix: `touch mobile/src/global.css` (or restart Metro).
+- (1.1) `expo run:android` does **not** re-run prebuild when `mobile/android` exists: after changing a config
+  plugin in `app.json` (fonts here), run `npx expo prebuild -p android --no-install` first, or the change is
+  missing from the APK.
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
 ## Ideas parked for later (not in any phase)
@@ -144,6 +155,16 @@ Record here anything a later session must know and that is not obvious from the 
 - The template's Settings footer reads `mobile/package.json` ("Exit v0.0.0"); use `src/lib/app-info.ts` (0.1.0) when Settings is rebuilt (5.3).
 
 ## Session log
+
+### 2026-12-13 — Phase 1.1 done
+- On the Redmi: Wallet, Activity, Tools, Wallet actions, Settings, Cluster and Diagnostics all render dark with the
+  green accent; the theme switcher is gone; Inter shows in four weights; the test bottom sheet opens and closes
+  (Close button and swipe down). `grep` finds no hex colour in `src/`. Screenshots `docs/evidence/phase-1.1-*.png`.
+- Dark-only theme with Exit's tokens in `global.css` (D-024), Inter embedded through the `expo-font` plugin,
+  provider config (font scale 1.5, toast defaults), `@lodev09/react-native-true-sheet` installed, template
+  theme switcher and every hard-coded colour removed (no hex in `src/`). Diagnostics → Theme shows the four
+  Inter weights, the status colours and a test bottom sheet. `npm run check` passes; APK builds with the fonts.
+- The first install was refused by Play Protect (owner item 16); fixed with the owner's yes.
 
 ### 2026-12-13 — Phase 0.5 done
 - App: `src/lib/env.ts` (`EXPO_PUBLIC_API_URL`), `src/lib/api/client.ts` (zod-parsed, typed `ApiError`, 15 s

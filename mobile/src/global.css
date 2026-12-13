@@ -3,3 +3,113 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/*
+ * Exit theme (docs/DESIGN.md §2). The app is dark only: the light variant repeats the dark values so a wrong
+ * first frame is still dark. Change a colour in both blocks, and only here.
+ *
+ * The first group in each block is Exit's tokens. The second group is HeroUI's own dark defaults for tokens
+ * DESIGN.md does not set, copied so the light variant matches the dark one.
+ */
+@layer theme {
+  :root {
+    @variant dark {
+      --background: oklch(0.145 0.008 250);
+      --foreground: oklch(0.97 0.004 250);
+      --surface: oklch(0.195 0.01 250);
+      --surface-secondary: oklch(0.235 0.012 250);
+      --surface-tertiary: oklch(0.275 0.012 250);
+      --muted: oklch(0.68 0.012 250);
+      --border: oklch(0.3 0.012 250);
+      --separator: oklch(0.26 0.01 250);
+      --accent: oklch(0.8 0.19 152);
+      --accent-foreground: oklch(0.17 0.03 152);
+      --success: oklch(0.8 0.19 152);
+      --warning: oklch(0.82 0.16 78);
+      --danger: oklch(0.66 0.22 25);
+      --info: oklch(0.76 0.1 235);
+
+      --surface-foreground: var(--foreground);
+      --surface-secondary-foreground: var(--foreground);
+      --surface-tertiary-foreground: var(--foreground);
+      --overlay: oklch(0.2103 0.0059 285.89);
+      --overlay-foreground: var(--foreground);
+      --backdrop: oklch(0% 0 0 / 20%);
+      --default: oklch(27.4% 0.006 286.033);
+      --default-foreground: var(--snow);
+      --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+      --field-background: oklch(0.2103 0.0059 285.89);
+      --field-foreground: var(--foreground);
+      --field-placeholder: var(--muted);
+      --field-border: transparent;
+      --success-foreground: var(--eclipse);
+      --warning-foreground: var(--eclipse);
+      --danger-foreground: var(--snow);
+      --segment: oklch(0.3964 0.01 285.93);
+      --segment-foreground: var(--foreground);
+      --focus: var(--accent);
+      --link: var(--foreground);
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    @variant light {
+      --background: oklch(0.145 0.008 250);
+      --foreground: oklch(0.97 0.004 250);
+      --surface: oklch(0.195 0.01 250);
+      --surface-secondary: oklch(0.235 0.012 250);
+      --surface-tertiary: oklch(0.275 0.012 250);
+      --muted: oklch(0.68 0.012 250);
+      --border: oklch(0.3 0.012 250);
+      --separator: oklch(0.26 0.01 250);
+      --accent: oklch(0.8 0.19 152);
+      --accent-foreground: oklch(0.17 0.03 152);
+      --success: oklch(0.8 0.19 152);
+      --warning: oklch(0.82 0.16 78);
+      --danger: oklch(0.66 0.22 25);
+      --info: oklch(0.76 0.1 235);
+
+      --surface-foreground: var(--foreground);
+      --surface-secondary-foreground: var(--foreground);
+      --surface-tertiary-foreground: var(--foreground);
+      --overlay: oklch(0.2103 0.0059 285.89);
+      --overlay-foreground: var(--foreground);
+      --backdrop: oklch(0% 0 0 / 20%);
+      --default: oklch(27.4% 0.006 286.033);
+      --default-foreground: var(--snow);
+      --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+      --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+      --field-background: oklch(0.2103 0.0059 285.89);
+      --field-foreground: var(--foreground);
+      --field-placeholder: var(--muted);
+      --field-border: transparent;
+      --success-foreground: var(--eclipse);
+      --warning-foreground: var(--eclipse);
+      --danger-foreground: var(--snow);
+      --segment: oklch(0.3964 0.01 285.93);
+      --segment-foreground: var(--foreground);
+      --focus: var(--accent);
+      --link: var(--foreground);
+      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+      --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    }
+  }
+}
+
+@theme {
+  --radius: 0.875rem;
+
+  /* Inter, embedded by the expo-font config plugin (app.json). On Android the family name is the file name.
+     HeroUI needs all four or none. */
+  --font-normal: 'Inter_400Regular';
+  --font-medium: 'Inter_500Medium';
+  --font-semibold: 'Inter_600SemiBold';
+  --font-bold: 'Inter_700Bold';
+}
+
+@theme inline {
+  --color-info: var(--info);
+}

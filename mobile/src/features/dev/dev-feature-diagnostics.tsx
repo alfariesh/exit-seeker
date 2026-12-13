@@ -1,7 +1,10 @@
 import { Alert } from 'heroui-native/alert'
+import type { BottomSheetRef } from 'heroui-native/bottom-sheet'
+import { BottomSheet } from 'heroui-native/bottom-sheet'
 import { Button } from 'heroui-native/button'
 import { Card } from 'heroui-native/card'
 import { Skeleton } from 'heroui-native/skeleton'
+import { useRef } from 'react'
 import { Text, View } from 'react-native'
 
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -52,7 +55,7 @@ export function DevFeatureDiagnostics() {
             <Row label={devCopy.checkedLabel} value={formatClockTime(checkedAt)} />
             <Row label={devCopy.urlLabel} value={formatText(apiUrl)} />
             {ageMinutes !== undefined && ageMinutes >= STALE_AFTER_MINUTES ? (
-              <Text className="text-muted">{devCopy.staleAge(ageMinutes)}</Text>
+              <Text className="font-normal text-muted">{devCopy.staleAge(ageMinutes)}</Text>
             ) : null}
           </View>
         )}
@@ -79,6 +82,7 @@ export function DevFeatureDiagnostics() {
           <Row label={devCopy.modeLabel} value={devCopy.modeDevelopment} />
         </View>
       </Card>
+      <ThemeCheck />
     </ShellUiPage>
   )
 }
@@ -90,11 +94,47 @@ function backendStatus(ok: boolean | undefined, isOnline: boolean, isError: bool
   return ok ? devCopy.backendOk : devCopy.backendNotOk
 }
 
+function ThemeCheck() {
+  const sheetRef = useRef<BottomSheetRef>(null)
+
+  return (
+    <Card className="gap-3 p-5">
+      <Card.Title className="text-lg font-bold">{devCopy.themeSection}</Card.Title>
+      <View className="gap-1">
+        <Text className="font-normal text-foreground">{devCopy.fontSample('400')}</Text>
+        <Text className="font-medium text-foreground">{devCopy.fontSample('500')}</Text>
+        <Text className="font-semibold text-foreground">{devCopy.fontSample('600')}</Text>
+        <Text className="font-bold text-foreground">{devCopy.fontSample('700')}</Text>
+      </View>
+      <View className="flex-row gap-2">
+        <View className="h-8 w-14 rounded-md bg-accent" />
+        <View className="h-8 w-14 rounded-md bg-info" />
+        <View className="h-8 w-14 rounded-md bg-warning" />
+        <View className="h-8 w-14 rounded-md bg-danger" />
+      </View>
+      <Button onPress={() => sheetRef.current?.present()}>{devCopy.openSheet}</Button>
+      <BottomSheet ref={sheetRef}>
+        <BottomSheet.Content>
+          <BottomSheet.Header className="mb-6 gap-2">
+            <BottomSheet.Title>{devCopy.sheetTitle}</BottomSheet.Title>
+            <BottomSheet.Description>{devCopy.sheetDescription}</BottomSheet.Description>
+          </BottomSheet.Header>
+          <BottomSheet.Footer>
+            <Button onPress={() => sheetRef.current?.dismiss()} variant="secondary">
+              {devCopy.closeSheet}
+            </Button>
+          </BottomSheet.Footer>
+        </BottomSheet.Content>
+      </BottomSheet>
+    </Card>
+  )
+}
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View className="flex-row justify-between gap-4">
-      <Text className="text-muted">{label}</Text>
-      <Text className="flex-1 text-right text-foreground" numberOfLines={1}>
+      <Text className="font-normal text-muted">{label}</Text>
+      <Text className="flex-1 text-right font-normal text-foreground" numberOfLines={1}>
         {value}
       </Text>
     </View>

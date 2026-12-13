@@ -14,7 +14,7 @@ export default function Layout() {
 }
 
 function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
+  const { backgroundColor, borderColor, mutedColor, tintColor } = useTheme()
 
   return (
     <Tabs
@@ -26,7 +26,7 @@ function AppTabs() {
         tabBarInactiveTintColor: mutedColor,
         tabBarStyle: {
           backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
+          borderTopColor: borderColor,
         },
       }}
     >

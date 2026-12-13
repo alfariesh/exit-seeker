@@ -3,6 +3,7 @@ import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { Chip } from 'heroui-native/chip'
 import { Description } from 'heroui-native/description'
 import { Label } from 'heroui-native/label'
+import { useThemeColor } from 'heroui-native/hooks'
 import { cn } from 'heroui-native/utils'
 import { Pressable, View } from 'react-native'
 
@@ -17,6 +18,7 @@ export function AppClusterSwitcher({
 }) {
   const { cluster: activeCluster, clusters, setCluster } = useAppCluster()
   const selectedId = selectedClusterId ?? activeCluster.id
+  const successColor = useThemeColor('success')
 
   return (
     <View className="gap-3">
@@ -29,9 +31,7 @@ export function AppClusterSwitcher({
             accessibilityRole="button"
             className={cn(
               'w-full flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3',
-              isSelected
-                ? 'border-blue-500 bg-blue-50 dark:bg-blue-950'
-                : 'border-neutral-200 bg-white dark:border-neutral-800 dark:bg-black',
+              isSelected ? 'border-accent bg-accent-soft' : 'border-border bg-surface',
             )}
             key={cluster.id}
             onPress={() => {
@@ -44,15 +44,10 @@ export function AppClusterSwitcher({
           >
             <View className="flex-1 gap-1">
               <View className="flex-row items-center gap-2">
-                <Label
-                  className={cn(
-                    'text-base font-semibold',
-                    isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-neutral-900 dark:text-white',
-                  )}
-                >
+                <Label className={cn('text-base font-semibold', isSelected ? 'text-accent' : 'text-foreground')}>
                   {cluster.label}
                 </Label>
-                {isActive ? <Ionicons color="#22C55E" name="checkmark-circle" size={16} /> : null}
+                {isActive ? <Ionicons color={successColor} name="checkmark-circle" size={16} /> : null}
               </View>
               <Description>{cluster.url || 'No RPC URL configured.'}</Description>
             </View>

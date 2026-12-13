@@ -98,6 +98,7 @@ except through `features/<name>/index.ts`.
 | Cache persistence | `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister` over MMKV | opt-in per query with `meta.persist` (D-023) |
 | Charts | `react-native-wagmi-charts ^3` | no native code; fallback `react-native-gifted-charts` (D-009) |
 | Icons | `@expo/vector-icons` (Ionicons) | already in the template |
+| Fonts | Inter from `@expo-google-fonts/inter`, embedded by the `expo-font` config plugin | family per weight, e.g. `Inter_600SemiBold` (D-024) |
 | Notifications | `expo-notifications ~58` + local module `exit-alarm` | §7 |
 | Widget | `react-native-android-widget ^0.26` | §8 |
 | Speech | native `TextToSpeech` inside `exit-alarm`; `expo-speech` only for in-app preview | §7 |

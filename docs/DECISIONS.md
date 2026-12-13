@@ -299,3 +299,25 @@
   contract). React Query retries twice, only `network` and 5xx. A cancel from React Query is rethrown unchanged.
 - **Contract check in both projects:** `npm run check` in `mobile/` and in `api/` now starts with
   `sync:contract:check`, so a stale `mobile/src/lib/api/contract.ts` fails both.
+
+## D-024 — Theme, fonts and provider setup (Phase 1.1)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Dark only:** `forceDarkTheme()` (`Uniwind.setTheme('dark')`) runs once when `app-providers.tsx` loads. Uniwind
+  follows the system theme by default; setting an explicit theme turns that off. The template's theme switcher and
+  its hex constants are gone; `useTheme()` now reads `background`, `separator`, `foreground`, `muted` and `accent`
+  with HeroUI's `useThemeColor` for navigation options and icons.
+- **`global.css`:** the `dark` and `light` blocks are identical. Each holds the `DESIGN.md` §2 tokens plus HeroUI
+  1.1.2's own dark defaults for the tokens §2 does not set (overlay, fill, field, segment, shadows…), so the light
+  variant cannot fall back to HeroUI's light values. `--radius` and the fonts are set in `@theme`.
+- **Inter:** from `@expo-google-fonts/inter` (font files only, no code), embedded at build time by the `expo-font`
+  config plugin — no runtime loading, no splash wait. On Android the family name is the file name, so
+  `--font-normal/-medium/-semibold/-bold` are `Inter_400Regular`, `Inter_500Medium`, `Inter_600SemiBold`,
+  `Inter_700Bold` (HeroUI needs all four or none). Plain React Native `Text` without a `font-*` class still uses
+  the system font: new UI sets a `font-*` class or uses HeroUI's text components.
+- **Provider config:** `textProps` and `textInputProps` with `maxFontSizeMultiplier: 1.5`; toasts at the top
+  (primary actions sit at the bottom), variant `default`, at most two visible.
+- **Bottom sheets:** `@lodev09/react-native-true-sheet` 4.x installed with `npx expo install` (HeroUI 1.1.2's
+  optional peer, `^4.1.0`). HeroUI's `BottomSheet` is ref-controlled (`present()` / `dismiss()`, `onDidDismiss`);
+  the old `isOpen`/`Trigger`/`Portal` API no longer exists. A test sheet lives in Diagnostics → Theme.
+- **First frame:** `app.json` `backgroundColor`, `android.backgroundColor` and the splash background are
+  `#080a0d`, the sRGB value of `--background`. `app.json` is config, not `src/`; brand assets come in 6.2.

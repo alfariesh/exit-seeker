@@ -20,6 +20,12 @@ export const devCopy = {
   buildLabel: 'Build',
   modeLabel: 'Mode',
   modeDevelopment: 'Development build',
+  themeSection: 'Theme',
+  fontSample: (weight: string) => `Inter ${weight} — 0123456789 $4,210`,
+  openSheet: 'Open test sheet',
+  sheetTitle: 'Test sheet',
+  sheetDescription: 'A native bottom sheet. Swipe it down or press Close.',
+  closeSheet: 'Close',
   entryTitle: 'Diagnostics',
   entryDescription: 'Backend health and app version. Development builds only.',
 }
