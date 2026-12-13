@@ -5,16 +5,16 @@
 
 ## Current state
 
-- **Next phase:** 3.5 (Real exit and release-mode rehearsal) — needs owner item 8 (a funded test wallet holding one
-  long-tail token). 3.4 is done: the Exit screen works up to the wallet signature (D-037).
+- **Next phase:** 3.5 (Real exit and release-mode rehearsal) — 🟨: the release-variant rehearsal passed on the Redmi
+  (2026-12-13); the real sale waits for owner item 8 (the owner is buying SOL). 3.4 is done (D-037).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, with the 2.4 JS and
-  the 3.2 native modules, installed 2026-12-13 — runs without Metro. Signed out, in sample mode (the owner's
-  real-wallet check starts from Welcome → Leave or Settings → Sign out).
+- **App on the phone:** Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
+  commit `5336c99` (D-039 glass, 3.4 Exit screen), installed 2026-12-13 19:40 WIB — runs without Metro. Signed in
+  with the Fake Wallet (`4S3M…tZK5`, owner mode, empty).
   A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Redmi 10C — Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13).
   Galaxy S23+ (`RRCW3043Z7L`) — Phantom and Solflare (the owner's, empty wallets), and Exit's release-variant APK
@@ -46,7 +46,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3.2 | Connect and sign in from the app | ✅ | 2026-12-13 | D-031, D-035; Fake Wallet (Redmi) and Phantom + Solflare (S23+), debug and release variant; `docs/evidence/phase-3.2-*.png` |
 | 3.3 | Exit API | ✅ | 2026-12-13 | D-036; quote/submit/status live, keyless Jupiter, 238 api tests; `docs/evidence/phase-3.3-live-check.txt` |
 | 3.4 | Exit screen and signing | ✅ | 2026-12-13 | D-037; quote by percent, live empty-wallet result, cancel/expiry/offline recover on the S23+ (Solflare); `docs/evidence/phase-3.4-*.png` |
-| 3.5 | Real exit and release-mode rehearsal | ⬜ | | |
+| 3.5 | Real exit and release-mode rehearsal | 🟨 | 2026-12-13 | release rehearsal passed (Redmi, Fake Wallet); real sale waits for owner item 8 |
 | 4.1 | Alarm rules API and push sending | ⬜ | | |
 | 4.2 | Notifications in the app (baseline alarm) | ⬜ | | |
 | 4.3 | The poller | ⬜ | | |
@@ -72,7 +72,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | done 2026-12-13 |
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` (keyless works: 30 quotes a minute, D-036) | 3.3 | open — optional, not blocking |
-| 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | open |
+| 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | in progress — the owner is buying SOL (2026-12-13) |
 | 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | open |
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | open |
 | 11 | Release keystore password and backup | 6.1 | open |
@@ -346,6 +346,21 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Phase 3.5 started: release-mode rehearsal passed, real sale waits for SOL
+
+- The owner is still buying SOL (owner item 8), so the real sale cannot run yet; 3.5 stays 🟨.
+- Release variant rebuilt from `5336c99` (`assembleRelease`, arm64-v8a, R8 on, no new keep rules) and installed on
+  the Redmi 10C. With the Fake Wallet: Leave sample → Connect → Authorize → Sign in → owner mode (empty portfolio);
+  force-stop and reopen → still signed in; `exit://exit/<BONK mint>` → live quote from the deployed API →
+  "Nothing to sell" (clean, no error). No JS error or missing-class line in logcat.
+  Evidence: `docs/evidence/phase-3.5-release-signed-in.png`, `phase-3.5-release-quote-nothing-to-sell.png`.
+- Seen: the Redmi now also has Solflare installed (the "Open with" chooser lists Fake Wallet and Solflare).
+- Seen again: the Fake Wallet shows "Verification failed" for our identity (no `/.well-known/assetlinks.json`, 404).
+  Kept as a candidate cause of Solflare's "Scam site detected" (D-037); test with the funded wallet first.
+- Still to do in 3.5: the owner's real sale (approve in the wallet), the success screen, the transaction on an
+  explorer, and Solflare's block checked with a real quote.
+- Checks: no code change in this session; `check-secrets.sh` clean (repo and release APK).
 
 ### 2026-12-13 — Progressive blur redone, headers follow the scroll (owner's request, not a phase; D-039)
 
