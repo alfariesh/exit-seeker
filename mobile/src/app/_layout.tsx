@@ -57,6 +57,9 @@ function AppTabs() {
           title: 'Settings',
         }}
       />
+      {/* Dev-only screens: reachable from Settings and by deep link, without a tab button. Not `href: null`:
+          in Expo Router 58 that marks the tab hidden, and hidden tabs redirect away instead of opening. */}
+      <Tabs.Screen name="dev" options={{ tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }} />
     </Tabs>
   )
 }

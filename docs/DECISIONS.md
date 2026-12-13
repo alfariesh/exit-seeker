@@ -277,3 +277,25 @@
   `ARCHITECTURE.md` and CLAUDE.md specify; `cf` is not installed.
 - **Not yet:** the cron trigger is added with the poller in 4.3; `npm run sync:contract` first writes the mobile
   copy in 0.5 (the app has no `zod` yet); both `--check` modes were tested against a scratch file.
+
+## D-023 — App-to-backend wiring (Phase 0.5)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **New packages in `mobile/`:** `zod` 4 (same major as `api/`), `@tanstack/react-query-persist-client` and
+  `@tanstack/query-async-storage-persister` (TanStack's own persistence; they add nothing a template library
+  already does), `expo-network` (native; tells React Query's `onlineManager` when the phone is offline, as the
+  TanStack React Native guide recommends; adds `ACCESS_NETWORK_STATE`/`ACCESS_WIFI_STATE` itself), and `vitest`
+  (dev only) for unit tests of pure modules — the template ships no test runner (`ARCHITECTURE.md` §12).
+- **Async persister, not the sync one:** TanStack marks `createSyncStoragePersister` deprecated ("removed in the
+  next major version") and says `createAsyncStoragePersister` accepts a synchronous storage. MMKV is wrapped as
+  `getItem`/`setItem`/`removeItem`. Persistence is opt-in per query with `meta: { persist: true }`; only
+  successful queries are written; `maxAge` 24 h = `gcTime`; the app version is the cache `buster`.
+- **Hidden tab ≠ `href: null`:** in Expo Router 58 (`expo-router/js-tabs`), `href: null` turns into
+  `hidden: true`, and a hidden tab now redirects away — `router.push('/dev/diagnostics')` and the deep link both
+  landed on the Wallet tab (the docs still describe the old behaviour; the source carries a TODO saying so).
+  The `dev` route is kept reachable without a tab button by `tabBarButton: () => null` and
+  `tabBarItemStyle: { display: 'none' }`. Phase 1.3 replaces the tab layout; re-check there.
+- **Typed errors:** `ApiError.kind` is `network` (fetch threw, or 15 s timeout), `unauthorized` (401/403),
+  `rate_limited` (429), `server` (any other non-2xx, status kept), `invalid_response` (not JSON, or fails the zod
+  contract). React Query retries twice, only `network` and 5xx. A cancel from React Query is rethrown unchanged.
+- **Contract check in both projects:** `npm run check` in `mobile/` and in `api/` now starts with
+  `sync:contract:check`, so a stale `mobile/src/lib/api/contract.ts` fails both.

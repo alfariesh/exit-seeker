@@ -5,13 +5,13 @@
 
 ## Current state
 
-- **Next phase:** 0.5 — App talks to the backend
+- **Next phase:** 1.1 — Theme and base setup
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** template debug build `com.exitapp.mobile` 0.1.0 (1), installed 2026-12-13
+- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 0.5 native modules, installed 2026-12-13
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
@@ -27,7 +27,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 0.2 | Scaffold the app from the template | ✅ | 2026-12-13 | D-020; three template tabs on the Redmi (`docs/evidence/phase-0.2-template-tabs.png`) |
 | 0.3 | Wallet on the phone, connect and sign | ✅ | 2026-12-13 | D-021; Fake Wallet only (real wallet in 3.2); `docs/evidence/phase-0.3-*.png` |
 | 0.4 | Backend skeleton, deployed | ✅ | 2026-12-13 | D-022; health live, 9 tables remote, secrets set by the owner |
-| 0.5 | App talks to the backend | ⬜ | | |
+| 0.5 | App talks to the backend | ✅ | 2026-12-13 | D-023; Diagnostics "Backend: OK", offline and error states on the Redmi (`docs/evidence/phase-0.5-*.png`) |
 | 1.1 | Theme and base setup | ⬜ | | |
 | 1.2 | Shared components and gallery | ⬜ | | |
 | 1.3 | Navigation shell with mock screens | ⬜ | | |
@@ -126,14 +126,35 @@ Record here anything a later session must know and that is not obvious from the 
   before the wallet opens; sign-only was proved with `npx solana-mobile@latest playground` instead (no funds needed).
 - (0.3) Read wallet capabilities from the running dev app with the debugger: `__r.getModules()` → module
   `…/mobile-wallet-adapter-protocol/lib/esm/index.native.js` → `transact(w => w.getCapabilities())`.
+- (0.5) `CI=1` (or `CI=1 npx expo run:android`) starts Metro **without file watching**: a file created after
+  Metro started is "Unable to resolve" and the app crashes on open. Start Metro with `npm run dev` (no CI) for work.
+- (0.5) Expo Router 58: a tab with `href: null` is hidden **and redirects away**; hide only the button (D-023).
+- (0.5) Airplane mode from the Mac (owner allowed it for the test): `adb -s ee0761e9 shell cmd connectivity
+  airplane-mode enable|disable`. USB, `adb reverse` and Metro keep working in airplane mode.
+- (0.5) Diagnostics opens with `adb -s ee0761e9 shell am start -a android.intent.action.VIEW -d exit://dev/diagnostics com.exitapp.mobile`
+  (or Settings → Diagnostics). A deep link sent during a JS reload lands on the Wallet tab; send it again.
+- (0.5) The template's Wallet balance now waits ("Loading...") while offline instead of failing: React Query
+  pauses queries when `onlineManager` says offline. It resumes by itself when the phone is back online.
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
 ## Ideas parked for later (not in any phase)
 
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
+- The template's Settings footer reads `mobile/package.json` ("Exit v0.0.0"); use `src/lib/app-info.ts` (0.1.0) when Settings is rebuilt (5.3).
 
 ## Session log
+
+### 2026-12-13 — Phase 0.5 done
+- App: `src/lib/env.ts` (`EXPO_PUBLIC_API_URL`), `src/lib/api/client.ts` (zod-parsed, typed `ApiError`, 15 s
+  timeout, session-token hook for 3.2), query defaults (30 s stale, 24 h gc, retry twice on network/5xx, refetch on
+  focus) with MMKV persistence and `expo-network` online state, `useHealth`, dev-only `dev/diagnostics` (Settings →
+  Diagnostics in dev builds), `.env.example`, root `README.md` stub. Contract copy generated; `--check` in both
+  projects' `npm run check`. Mobile unit tests with vitest (30 tests).
+- On the Redmi: "Backend: OK", poller "–" · airplane mode → "You are offline" with the last check, no crash ·
+  cold start in airplane mode shows the check restored from MMKV · back online → refreshes by itself · wrong URL →
+  "Backend check failed" with "Try again". Screenshots `docs/evidence/phase-0.5-*.png`.
+- Native rebuild needed for `expo-network` (done). Airplane mode was turned off again.
 
 ### 2026-12-13 — Phase 0.4 done
 - The owner set both secrets in their own terminal; `wrangler secret list` shows `COINGECKO_API_KEY` and

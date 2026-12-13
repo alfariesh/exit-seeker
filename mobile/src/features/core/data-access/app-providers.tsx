@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import type { AppIdentity } from '@wallet-ui/react-native-kit'
 import { MobileWalletProvider } from '@wallet-ui/react-native-kit'
 import { HeroUINativeProvider } from 'heroui-native/provider'
@@ -9,20 +9,25 @@ import type { PropsWithChildren, ReactNode } from 'react'
 import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
+import { queryClient, queryPersistOptions } from '@/lib/query-client'
+import { setupOnlineManager, useAppFocusManager } from '@/lib/query-network'
 
 const identity: AppIdentity = { name: 'Mobile', uri: 'mobile://mobile' }
-const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 
+setupOnlineManager()
+
 export function AppProviders({ children }: { children: ReactNode }) {
+  useAppFocusManager()
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider client={queryClient} persistOptions={queryPersistOptions}>
           <ClusterProvider store={clusterConfig.store}>
             <AppWalletProviders>{children}</AppWalletProviders>
           </ClusterProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </HeroUINativeProvider>
     </GestureHandlerRootView>
   )

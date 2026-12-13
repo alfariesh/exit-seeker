@@ -4,6 +4,7 @@ import { Link } from 'expo-router'
 import { Card } from 'heroui-native/card'
 import { Pressable, Text, View } from 'react-native'
 
+import { devCopy } from '@/features/dev'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
@@ -30,6 +31,20 @@ export function SettingsFeatureEntry() {
           </Pressable>
         </Link>
         <ShellUiThemeSwitcher />
+        {__DEV__ ? (
+          <Link asChild href="/dev/diagnostics">
+            <Pressable accessibilityRole="button">
+              <Card className="gap-2 p-5">
+                <View className="flex-row items-center gap-2">
+                  <Ionicons color={tintColor} name="pulse-outline" size={22} />
+                  <Card.Title className="flex-1 text-xl font-bold">{devCopy.entryTitle}</Card.Title>
+                  <Ionicons color={tintColor} name="chevron-forward" size={18} />
+                </View>
+                <Card.Description className="leading-relaxed">{devCopy.entryDescription}</Card.Description>
+              </Card>
+            </Pressable>
+          </Link>
+        ) : null}
       </View>
       <Text className="w-full py-3 text-center text-muted">{`${appName} v${appVersion}`}</Text>
     </ShellUiPage>

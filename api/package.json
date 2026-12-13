@@ -10,7 +10,7 @@
     "lint:check": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "tsc --noEmit && tsc --noEmit -p test && eslint . && prettier --check . && vitest run",
+    "check": "npm run sync:contract:check && tsc --noEmit && tsc --noEmit -p test && eslint . && prettier --check . && vitest run",
     "db:migrate:local": "wrangler d1 migrations apply exit-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply exit-db --remote",
     "sync:contract": "node ../scripts/sync-contract.mjs",

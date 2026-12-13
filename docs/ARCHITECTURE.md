@@ -94,6 +94,8 @@ except through `features/<name>/index.ts`.
 | Seeker | `@solana-mobile/skr-genesis-token`, `@solana-mobile/skr-domain` (in template) | authoritative checks run on the backend |
 | Crypto polyfill | `react-native-quick-crypto` via `polyfill.js`, imported first in `index.js` | never reorder |
 | Validation | `zod ^4` | parse every API response with the generated contract |
+| Network state | `expo-network` → React Query `onlineManager`; `AppState` → `focusManager` | offline queries pause and resume (D-023) |
+| Cache persistence | `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister` over MMKV | opt-in per query with `meta.persist` (D-023) |
 | Charts | `react-native-wagmi-charts ^3` | no native code; fallback `react-native-gifted-charts` (D-009) |
 | Icons | `@expo/vector-icons` (Ionicons) | already in the template |
 | Notifications | `expo-notifications ~58` + local module `exit-alarm` | §7 |
@@ -426,7 +428,7 @@ minimum). It always renders the last known values with their age. Tap → `exit:
 |---|---|---|
 | Backend domain (pure) | vitest | exit value (all special cases + the worked example), grades, signals, rule evaluation with synthetic sample series |
 | Backend routes | vitest with mocked services | validation, auth scoping, error envelopes |
-| Mobile pure utils | the template's test runner if it ships one, otherwise vitest | `format.ts`, copy templates, contract parsing |
+| Mobile pure utils | vitest (the template ships no runner; D-023) | `format.ts`, copy templates, contract parsing |
 | Mobile UI | on the physical phone, driven with the argent MCP tools | each phase's "Done when" list; screenshots saved for the README |
 | End to end | manual script in `SUBMISSION.md` | before release |
 

@@ -4,7 +4,7 @@
     "android": "expo run:android",
     "android:build": "expo prebuild -p android",
     "build": "tsc --noEmit && npm run android:build",
-    "check": "tsc --noEmit && npm run lint:check && npm run format:check",
+    "check": "npm run sync:contract:check && tsc --noEmit && npm run lint:check && npm run format:check && npm run test",
     "ci": "tsc --noEmit && npm run lint:check && npm run format:check && npm run android:build",
     "dev": "expo start --clear --dev-client --reset-cache",
     "doctor": "npx -y expo-doctor@latest",
@@ -14,7 +14,9 @@
     "lint": "expo lint --fix",
     "lint:check": "expo lint",
     "start": "expo start",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "vitest run",
+    "sync:contract:check": "node ../scripts/sync-contract.mjs --check"
   },
   "displayName": "Mobile example",
   "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",
@@ -40,13 +42,16 @@
     "@solana-program/memo": "^0.15.0",
     "@solana/kit": "^8.5.0",
     "@solana/kit-plugin-rpc": "^0.19.0",
+    "@tanstack/query-async-storage-persister": "^5.108.7",
     "@tanstack/react-query": "^5.100.14",
+    "@tanstack/react-query-persist-client": "^5.108.7",
     "@wallet-ui/react-native-kit": "^4.4.1",
     "expo": "~58.0.20",
     "expo-constants": "~58.0.13",
     "expo-dev-client": "~58.0.16",
     "expo-font": "~58.0.10",
     "expo-linking": "~58.0.14",
+    "expo-network": "~58.0.6",
     "expo-router": "~58.0.27",
     "expo-splash-screen": "~58.0.11",
     "expo-status-bar": "~58.0.4",
@@ -69,14 +74,16 @@
     "tailwind-merge": "^3.4.0",
     "tailwind-variants": "^3.2.2",
     "tailwindcss": "~4.1.16",
-    "uniwind": "^1.7.0"
+    "uniwind": "^1.7.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~58.0.4",
     "prettier": "^3.9.6",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   },
   "private": true
 }
