@@ -1,0 +1,16 @@
+Phase 4.1 live check — 2026-12-13, deployed Worker version 70db4cf7-5961-48d2-9062-0ec8a2f6fc79
+(https://exit-api.alfarieshsalman.workers.dev), FCM secrets set by the owner from ~/keys/exit-firebase-sa.json.
+
+Method: a throwaway Ed25519 wallet generated on this Mac signed in through SIWS, registered a made-up FCM token
+(right format, never issued by Google), then asked for a test alarm. No token or key was printed.
+
+wallet GuRR9NLGR9QJhHcpYPLmxPE1Qpir91eNBxGFQQ9NrUnB sign-in 200
+GET /v1/alarms 200 {"rules":[],"slotLimit":3,"slotsUsed":0}
+POST /v1/devices 200 {"id":"0cf896f6-b386-4d60-9fa0-3f3f23c070eb"}
+POST /v1/alarms/test 200 {"devices":1,"delivered":0,"removed":1}
+POST /v1/alarms/test again 429 {"error":{"code":"rate_limited","message":"Too many requests. Try again in a minute."}}
+
+Reading: Google accepted the Worker's signed assertion (a refused key answers 503 push_unavailable); FCM refused
+the made-up token as not registered, and the Worker removed that device (D1 afterwards: 0 devices for the wallet).
+The second test inside a minute was refused. The test wallet row was then deleted from D1 (cascade).
+Not checked here: a push reaching a real phone — the app registers its token in Phase 4.2.

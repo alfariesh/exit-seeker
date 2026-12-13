@@ -5,8 +5,8 @@
 
 ## Current state
 
-- **Next phase:** 4.2 (Notifications in the app). 4.1 is done (D-041): rules, devices and FCM sending are built and
-  tested; the deploy waits for the owner's one command that stores the two Firebase secrets (item 9).
+- **Next phase:** 4.2 (Notifications in the app). 4.1 is done and deployed (D-041): rules, devices and FCM sending
+  are live; Google accepts the Worker's FCM credentials (`docs/evidence/phase-4.1-live-check.txt`).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -48,7 +48,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3.3 | Exit API | ✅ | 2026-12-13 | D-036; quote/submit/status live, keyless Jupiter, 238 api tests; `docs/evidence/phase-3.3-live-check.txt` |
 | 3.4 | Exit screen and signing | ✅ | 2026-12-13 | D-037; quote by percent, live empty-wallet result, cancel/expiry/offline recover on the S23+ (Solflare); `docs/evidence/phase-3.4-*.png` |
 | 3.5 | Real exit and release-mode rehearsal | ✅ | 2026-12-13 | D-040; real BONK → USDC sale with Phantom on the release variant, finalized on chain; `docs/evidence/phase-3.5-*.png` |
-| 4.1 | Alarm rules API and push sending | ✅ | 2026-12-13 | D-041; Firebase `exit-alarm-6d866`, rules/devices/test push, 299 api tests; deploy waits for the FCM secrets (item 9) |
+| 4.1 | Alarm rules API and push sending | ✅ | 2026-12-13 | D-041; Firebase `exit-alarm-6d866`, rules/devices/test push, 299 api tests, deployed; `docs/evidence/phase-4.1-live-check.txt` |
 | 4.2 | Notifications in the app (baseline alarm) | ⬜ | | |
 | 4.3 | The poller | ⬜ | | |
 | 4.4 | Alarms tab and rule editor | ⬜ | | |
@@ -74,7 +74,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` (keyless works: 30 quotes a minute, D-036) | 3.3 | open — optional, not blocking |
 | 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | done 2026-12-13 — Solflare and Phantom funded, BONK bought |
-| 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | project, app and key file done by Claude 2026-12-13; **open:** the owner runs the one command that pipes the key file into `FCM_CLIENT_EMAIL` / `FCM_PRIVATE_KEY` |
+| 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | done 2026-12-13 — project, app and key file by Claude; the owner piped the key into `FCM_CLIENT_EMAIL` / `FCM_PRIVATE_KEY` |
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | open |
 | 11 | Release keystore password and backup | 6.1 | open |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
@@ -368,8 +368,10 @@ Record here anything a later session must know and that is not obvious from the 
   counts slots by token.
 - Checks: `api` `npm run check` 299 tests green; `mobile` `npm run check` green (contract synced);
   `check-secrets.sh` clean; `google-services.json` ignored by git (`git check-ignore`) and by Prettier.
-- Not done yet: deploy and a live check of Google sign-in and FCM with the real key — they need the two secrets
-  (owner item 9). A push to the phone itself needs the app's token, which comes in 4.2.
+- Deployed (version `70db4cf7`) after the owner set the two FCM secrets. Live check with a throwaway wallet and a
+  made-up device token: Google accepted our credentials, FCM refused the token, the Worker removed the device, a
+  second test within a minute got 429 (`docs/evidence/phase-4.1-live-check.txt`); the test wallet was deleted.
+  A push to the phone itself needs the app's token, which comes in 4.2.
 
 ### 2026-12-13 — Phase 3.5 done: first real sale (D-040)
 
