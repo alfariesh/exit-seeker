@@ -2,7 +2,7 @@ import type { z } from 'zod'
 
 import { apiUrl } from '@/lib/env'
 import { ApiError } from './api-error'
-import { errorEnvelopeSchema, healthResponseSchema } from './contract'
+import { errorEnvelopeSchema, healthResponseSchema, portfolioSchema } from './contract'
 
 const DEFAULT_TIMEOUT_MS = 15_000
 
@@ -96,6 +96,12 @@ export function createApiClient({
   return {
     request,
     getHealth: (signal?: AbortSignal) => request('/v1/health', healthResponseSchema, { signal }),
+    getPortfolio: (address: string, { includeDust }: { includeDust: boolean }, signal?: AbortSignal) =>
+      request(
+        `/v1/wallets/${encodeURIComponent(address)}/portfolio${includeDust ? '?includeDust=1' : ''}`,
+        portfolioSchema,
+        { signal },
+      ),
   }
 }
 

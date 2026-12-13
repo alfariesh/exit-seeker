@@ -1,8 +1,8 @@
 import type { Holding, Portfolio } from '@/lib/api/contract'
 
 // Fixture data for the app shell (Phase 1.3), shaped exactly like `GET /wallets/:address/portfolio` (DATA.md §6)
-// and checked against the contract in fixtures.test.ts. Nothing here is fetched or computed; live data replaces
-// it in Phase 2.2. Values are invented but consistent: totals are the sums the backend would send.
+// and checked against the contract in fixtures.test.ts. Nothing here is fetched or computed; since Phase 2.2 only
+// sample mode shows it, until the curated sample wallets arrive in Phase 2.5 (D-029). Values are invented but consistent: totals are the sums the backend would send.
 
 /** Not a real wallet: the curated sample wallets are chosen in Phase 2.5. */
 export const FIXTURE_SAMPLE_WALLET = {

@@ -4,6 +4,8 @@ export const portfolioCopy = {
   holdingsCount: (count: number) => (count === 1 ? '1 token' : `${count} tokens`),
   dustHidden: (count: number) =>
     count === 1 ? '1 holding worth less than $1 is hidden' : `${count} holdings worth less than $1 are hidden`,
+  dustShow: (count: number) => (count === 1 ? 'Show it' : 'Show them'),
+  dustHide: 'Hide holdings worth less than $1',
   sampleBanner: 'Viewing a sample wallet — read only',
   watchBanner: 'Watching an address — read only',
   leave: 'Leave',

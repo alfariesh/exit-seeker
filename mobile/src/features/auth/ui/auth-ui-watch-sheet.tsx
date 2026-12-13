@@ -1,4 +1,5 @@
 import type { BottomSheetRef } from 'heroui-native/bottom-sheet'
+import * as Clipboard from 'expo-clipboard'
 import { BottomSheet } from 'heroui-native/bottom-sheet'
 import { Button } from 'heroui-native/button'
 import { FieldError } from 'heroui-native/field-error'
@@ -18,6 +19,14 @@ export function AuthUiWatchSheet({ sheetRef }: { sheetRef: RefObject<BottomSheet
   const [wasSubmitted, setWasSubmitted] = useState(false)
   const isValid = looksLikeSolanaAddress(address)
   const showError = wasSubmitted && !isValid
+
+  async function paste() {
+    const text = (await Clipboard.getStringAsync()).trim()
+    if (!text) return
+    setAddress(text)
+    // Show at once whether the pasted text is an address, instead of waiting for the button.
+    setWasSubmitted(true)
+  }
 
   function submit() {
     setWasSubmitted(true)
@@ -46,6 +55,9 @@ export function AuthUiWatchSheet({ sheetRef }: { sheetRef: RefObject<BottomSheet
           />
           <FieldError>{authCopy.watchInvalid}</FieldError>
         </TextField>
+        <Button className="mt-3 self-start" onPress={paste} size="sm" variant="secondary">
+          {authCopy.watchPaste}
+        </Button>
         <BottomSheet.Footer className="mt-5">
           <Button onPress={submit}>{authCopy.watchConfirm}</Button>
         </BottomSheet.Footer>

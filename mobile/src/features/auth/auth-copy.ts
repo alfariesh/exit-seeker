@@ -24,6 +24,7 @@ export const authCopy = {
   watchPlaceholder: 'Solana address',
   watchInvalid: 'That does not look like a Solana wallet address.',
   watchConfirm: 'Watch this address',
+  watchPaste: 'Paste',
 
   signInTitle: 'Sign in',
   signInBody: 'Proves this wallet is yours so alarms can reach this phone. It costs nothing and moves nothing.',

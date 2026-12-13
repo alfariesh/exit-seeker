@@ -5,13 +5,13 @@
 
 ## Current state
 
-- **Next phase:** 2.2 — Portfolio screen, live
+- **Next phase:** 3.1 — Sign-in API
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 1.3 native modules (expo-blur, Reanimated 4.8.1), installed 2026-12-13
+- **App on the phone:** debug build `com.exitapp.mobile` 0.1.0 (1) with the 2.2 native modules (adds expo-clipboard), installed 2026-12-13
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
@@ -32,7 +32,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 1.2 | Shared components and gallery | ✅ | 2026-12-13 | D-025, D-026 (owner's design corrections); 16 components, `dev/gallery`; `docs/evidence/phase-1.2-*.png` |
 | 1.3 | Navigation shell with mock screens | ✅ | 2026-12-13 | D-027; all routes on fixtures, four states for Portfolio and Token, shared-element transition, glass tab bar; `docs/evidence/phase-1.3-*.png` |
 | 2.1 | Portfolio API | ✅ | 2026-12-13 | D-028; `GET /v1/wallets/:address/portfolio` live, cache 60 s, 58 api tests |
-| 2.2 | Portfolio screen, live | ⬜ | | |
+| 2.2 | Portfolio screen, live | ✅ | 2026-12-13 | D-029; live portfolio for watch/owner, paste, pull to refresh, hide dust, offline cold start; `docs/evidence/phase-2.2-*.png` |
 | 2.3 | Token detail API | ⬜ | | |
 | 2.4 | Token detail screen, live | ⬜ | | |
 | 2.5 | Sample wallets and first-run polish | ⬜ | | |
@@ -96,6 +96,16 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
   --minify` on a free port, `adb reverse`, then open
   `exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A<port>`.
 
+- (2.2) argent's `paste` is not supported on a physical Android phone. To put text on the Redmi's clipboard: type
+  it into a field, `adb -s ee0761e9 shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_A`, then
+  `input keyevent 278` (COPY). `adb shell input text <address>` types an address in one go.
+- (2.2) A Metro already on 8081 (from another session) caught the app after `expo run:android --no-bundler` and the
+  bundle download hung at 53 %. Force-stop the app and open it on your own Metro port instead.
+- (2.2) Reach app modules from argent's debugger: `__r.getModules()` → find `verboseName` ending in
+  `src/lib/view-mode.ts` (or `query-client.ts`) → `__r(id).setViewMode(…)` / `.queryClient`. Handy to switch the
+  watched wallet or read `dataUpdatedAt` to prove a refetch.
+- (2.2) Exit value age on screen is the **server's** `updatedAt`: a pull to refresh within 60 s returns
+  `source: "cache"` with the same time, so "Updated N min ago" does not reset — that is correct, not a bug.
 - (2.1) E1 (wallet balances) has **no icon field**; icons come from E3 into `token_meta` (D-028). E1 names native
   SOL `11111111111111111111111111111111` (type `native`) and can send `symbol`/`name` null for spam mints.
 - (2.1) E1 pages hold at most 100 rows; one test wallet held 4,142 tokens. Many of its smallest rows are
@@ -200,15 +210,16 @@ Record here anything a later session must know and that is not obvious from the 
 
 ## Ideas parked for later (not in any phase)
 
-- Settings switches (hide dust, alarm sound, speak the alarm) are saved but nothing reads them yet: hide dust is
-  wired in 2.2, sound and voice in 4.5. Each says so on screen.
+- Settings switches alarm sound and speak the alarm are saved but nothing reads them yet (4.5); each says so on
+  screen. Hide dust is wired since 2.2.
 - Sign in (1.3) enters owner mode without a signature and says so; the real SIWS flow is 3.1 / 3.2.
 - Token-detail fixture types (`mobile/src/lib/fixtures/tokens.ts`) move into `api/src/contract.ts` in 2.3.
 - `@solana-mobile/skr-genesis-token` and `@solana-mobile/skr-domain` are still installed but unused after the
   template hooks were removed (D-027); 5.2 decides whether the app needs them at all.
 
-- Portfolio header (2.2): the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
-  zero gap.
+- Portfolio header: the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
+  zero gap (still open after 2.2 — not seen with live wallets, which all had a gap).
+- 2.5: when sample mode goes live, drop the fixture branch in `usePortfolio` and the "Example data" footer (D-029).
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
 - 4.1: refresh `alarm_rules.balance` in the portfolio route (ARCHITECTURE §4.2); not done in 2.1 (D-028).
 - 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
@@ -216,6 +227,24 @@ Record here anything a later session must know and that is not obvious from the 
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 2.2 done
+- `usePortfolio(mode)` reads `GET /v1/wallets/:address/portfolio` through the API client (zod-parsed), persisted
+  to MMKV, keyed by address and hide-dust; `toDataView` maps it to the four states (offline with cache, refresh
+  failed with cache, offline without cache, server error codes in plain words). Sample mode stays on the fixture
+  until 2.5 (D-029). Pull to refresh; hide dust from Settings and from a link under the list; Paste button in
+  "Watch an address" (`expo-clipboard`, native rebuild done).
+- On the Redmi: pasted text that is not an address → error at once; pasted `93fJ…D3Jz` → Portfolio with
+  CONCENTRIC (tight), USDC dust (liquid) and an unpriced token; numbers equal the API ($2,978 / $3,718 / $740.01,
+  19.9 %). Hide dust → 2 tokens, "1 holding … hidden · Show it", totals unchanged. Pull to refresh refetched
+  (checked `dataUpdatedAt` through the debugger). `zzzz…` (passes the app's shape check) → backend 400 → "That is
+  not a Solana wallet address." Empty wallet (Fake Wallet address) → empty state.
+- Airplane mode (owner's yes): kill + reopen → last data with "You are offline · Showing data from 4 min ago";
+  an address never loaded → "offline and nothing is saved" error; airplane mode off → `87rR…AAxJ` loaded by
+  itself, equal to the API ($261,409 / $285,149 / $23,741, 8.3 %, 100 tokens; liquid, thin, tight, trapped rows).
+  Airplane mode is off again (`airplane_mode_on` = 0).
+- Checks: `npm run check` green in `mobile/` (156 tests, 14 new); `check-secrets.sh` clean. Screenshots
+  `docs/evidence/phase-2.2-*.png`.
 
 ### 2026-12-13 — Phase 2.1 done
 - `GET /v1/wallets/:address/portfolio`: base58 check (400 `invalid_address`, no upstream call), per-IP limit,

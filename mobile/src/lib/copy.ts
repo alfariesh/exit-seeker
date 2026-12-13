@@ -1,4 +1,5 @@
 import type { ApiErrorKind } from '@/lib/api/api-error'
+import { isApiError } from '@/lib/api/api-error'
 import type { Grade } from '@/lib/api/contract'
 
 // Shared user-facing strings (DESIGN.md §8). Feature-specific strings live in the feature's *-copy.ts.
@@ -9,6 +10,20 @@ export const apiErrorCopy: Record<ApiErrorKind | 'unknown', string> = {
   server: 'The Exit server had a problem. Try again in a moment.',
   invalid_response: 'The Exit server sent an answer this version of the app does not understand. Update the app.',
   unknown: 'Something went wrong. Try again.',
+}
+
+// Server error codes that deserve their own words (DATA.md §6 error envelope); any other code falls back to its kind.
+export const apiErrorCodeCopy: Record<string, string> = {
+  invalid_address: 'That is not a Solana wallet address. Check it and try again.',
+  data_delayed: 'Live market data is paused for a while. Try again later.',
+  upstream_busy: 'The market data service is busy. Try again in a minute.',
+  upstream_error: 'Market data is unavailable right now. Try again soon.',
+}
+
+/** The sentence a screen shows for a failed request. */
+export function apiErrorMessage(error: unknown): string {
+  if (!isApiError(error)) return apiErrorCopy.unknown
+  return (error.code && apiErrorCodeCopy[error.code]) || apiErrorCopy[error.kind]
 }
 
 export const commonCopy = {
@@ -63,6 +78,8 @@ export const stateCopy = {
   errorTitle: 'Could not load this',
   offlineWithAge: (age: string) => `Showing data from ${age}. It updates when you are back online.`,
   offlineNoData: 'Values update when you are back online.',
+  offlineNoCache: 'You are offline and nothing is saved for this wallet yet. Connect to the internet and try again.',
+  refreshFailed: (age: string) => `Could not refresh. Showing data from ${age}.`,
 }
 
 export const attributionCopy = {

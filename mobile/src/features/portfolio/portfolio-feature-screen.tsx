@@ -1,10 +1,16 @@
 import { router, useIsFocused } from 'expo-router'
+import { useStore } from '@nanostores/react'
+import { Alert } from 'heroui-native/alert'
+import { Button } from 'heroui-native/button'
+import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
 import { cn } from 'heroui-native/utils'
-import { FlatList, View } from 'react-native'
+import { useState } from 'react'
+import { FlatList, RefreshControl, View } from 'react-native'
 import Animated, { SharedTransitionBoundary } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { AlertIcon } from '@/components/alert-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
@@ -15,12 +21,13 @@ import { ScreenTitle, SectionLabel } from '@/components/screen-header'
 import { TimeAgo } from '@/components/time-ago'
 import { TwoNumberCard } from '@/components/two-number-card'
 import { useAlarms } from '@/features/alarms'
+import { $hideDust } from '@/features/settings'
 import { useTabBarSpace } from '@/features/shell'
 import type { Holding, Portfolio } from '@/lib/api/contract'
-import { commonCopy } from '@/lib/copy'
+import { commonCopy, stateCopy } from '@/lib/copy'
 import type { DataView } from '@/lib/data-view'
 import { FIXTURE_SAMPLE_WALLET } from '@/lib/fixtures/portfolio'
-import { minutesSince } from '@/lib/format'
+import { formatTimeAgo, minutesSince } from '@/lib/format'
 import { enterFade, enterUp, tokenGradeTag, tokenIconTag } from '@/lib/motion'
 import { useNow } from '@/lib/use-now'
 import type { ViewMode } from '@/lib/view-mode'
@@ -47,10 +54,24 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
   const insets = useSafeAreaInsets()
   const tabBarSpace = useTabBarSpace()
   const isFocused = useIsFocused()
-  const view = usePortfolio(mode.address)
+  const view = usePortfolio(mode)
   const { rules } = useAlarms()
+  const [isPulling, setIsPulling] = useState(false)
+  const accentColor = useThemeColor('accent')
+  const surfaceColor = useThemeColor('surface')
   const holdings = view.status === 'ready' ? view.data.holdings : []
   const lastIndex = holdings.length - 1
+  const refresh = view.status === 'ready' ? view.refresh : undefined
+
+  async function pullToRefresh() {
+    if (!refresh) return
+    setIsPulling(true)
+    try {
+      await refresh()
+    } finally {
+      setIsPulling(false)
+    }
+  }
 
   return (
     // Only the screen in front may hand its token icon and grade chip to the next screen.
@@ -60,7 +81,7 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
         ListEmptyComponent={<PortfolioBody view={view} />}
         ListFooterComponent={
           view.status === 'ready' && holdings.length > 0 ? (
-            <Footer portfolio={view.data} updatedAt={view.updatedAt} />
+            <Footer isExample={view.isExample === true} portfolio={view.data} updatedAt={view.updatedAt} />
           ) : undefined
         }
         ListHeaderComponent={<Header mode={mode} view={view} />}
@@ -69,6 +90,17 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
         data={holdings}
         initialNumToRender={STAGGERED_ROWS}
         keyExtractor={(holding) => holding.mint}
+        refreshControl={
+          refresh ? (
+            <RefreshControl
+              colors={[accentColor]}
+              onRefresh={pullToRefresh}
+              progressBackgroundColor={surfaceColor}
+              progressViewOffset={insets.top}
+              refreshing={isPulling}
+            />
+          ) : undefined
+        }
         renderItem={({ item, index }) => (
           <Animated.View
             className={cn(
@@ -123,6 +155,7 @@ function Header({ mode, view }: { mode: ViewMode; view: DataView<Portfolio> }) {
       <ScreenTitle title={portfolioCopy.title} trailing={<PortfolioUiWalletChip mode={mode} />} />
       <PortfolioUiModeBanner mode={mode} />
       {isReady && view.isOffline ? <OfflineBanner updatedAt={view.updatedAt} /> : null}
+      {isReady && view.refreshError ? <RefreshFailed message={view.refreshError} updatedAt={view.updatedAt} /> : null}
       {view.status === 'loading' ? <PortfolioUiHeroSkeleton /> : null}
       {hasHoldings ? (
         <Animated.View className="gap-6" entering={enterUp(0)}>
@@ -156,6 +189,8 @@ function PortfolioBody({ view }: { view: DataView<Portfolio> }) {
   if (view.status === 'error') return <ErrorState message={view.message} onRetry={view.retry} />
   return (
     <Animated.View entering={enterFade()}>
+      {/* Every holding may be dust: then the switch to show them is the only way to see anything. */}
+      {view.data.dustHiddenCount > 0 ? <DustToggle hiddenCount={view.data.dustHiddenCount} /> : null}
       <EmptyState
         action={
           mode?.kind === 'sample'
@@ -174,20 +209,51 @@ function PortfolioBody({ view }: { view: DataView<Portfolio> }) {
   )
 }
 
-function Footer({ portfolio, updatedAt }: { portfolio: Portfolio; updatedAt: number }) {
+/** A refresh failed while online: the numbers on screen are still the last good ones, with their age. */
+function RefreshFailed({ message, updatedAt }: { message: string; updatedAt: number }) {
+  const now = useNow()
+  return (
+    <Alert accessibilityLiveRegion="polite" status="warning">
+      <Alert.Indicator>
+        <AlertIcon status="warning" />
+      </Alert.Indicator>
+      <Alert.Content>
+        <Alert.Title>{stateCopy.refreshFailed(formatTimeAgo(updatedAt, now))}</Alert.Title>
+        <Alert.Description>{message}</Alert.Description>
+      </Alert.Content>
+    </Alert>
+  )
+}
+
+function Footer({ portfolio, updatedAt, isExample }: { portfolio: Portfolio; updatedAt: number; isExample: boolean }) {
   return (
     <Animated.View className="items-center gap-1 pt-5" entering={enterFade(420)}>
-      {/* The server leaves dust out and reports the count; the hide-dust switch starts steering it in Phase 2.2. */}
-      {portfolio.dustHiddenCount > 0 ? (
+      {isExample ? null : <DustToggle hiddenCount={portfolio.dustHiddenCount} />}
+      <TimeAgo align="center" color="muted" template={commonCopy.updated} type="body-xs" value={updatedAt} />
+      {isExample ? (
         <Typography align="center" color="muted" type="body-xs">
-          {portfolioCopy.dustHidden(portfolio.dustHiddenCount)}
+          {commonCopy.fixtureNote}
         </Typography>
       ) : null}
-      <TimeAgo align="center" color="muted" template={commonCopy.updated} type="body-xs" value={updatedAt} />
-      <Typography align="center" color="muted" type="body-xs">
-        {commonCopy.fixtureNote}
-      </Typography>
       <CoinGeckoAttribution />
     </Animated.View>
+  )
+}
+
+/** The same switch as Settings → Hide dust, where the user sees what it hides. Totals count dust either way. */
+function DustToggle({ hiddenCount }: { hiddenCount: number }) {
+  const hideDust = useStore($hideDust)
+  if (hideDust && hiddenCount === 0) return null
+  return (
+    <View className="items-center">
+      {hideDust ? (
+        <Typography align="center" color="muted" type="body-xs">
+          {portfolioCopy.dustHidden(hiddenCount)}
+        </Typography>
+      ) : null}
+      <Button onPress={() => $hideDust.set(!hideDust)} size="sm" variant="ghost">
+        {hideDust ? portfolioCopy.dustShow(hiddenCount) : portfolioCopy.dustHide}
+      </Button>
+    </View>
   )
 }

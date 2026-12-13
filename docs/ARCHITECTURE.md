@@ -102,6 +102,7 @@ except through `features/<name>/index.ts`.
 | Glass | `expo-blur ~58` (`BlurView` + `BlurTargetView`, `dimezisBlurViewSdk31Plus`) | tab bar and sticky action bar only (D-027) |
 | Squircles | SVG path from `src/lib/squircle-path.ts`, drawn with `react-native-svg` | token icons; D-026 |
 | Fonts | Inter from `@expo-google-fonts/inter`, embedded by the `expo-font` config plugin | family per weight, e.g. `Inter_600SemiBold` (D-024) |
+| Clipboard | `expo-clipboard ~58` | the Paste button in "Watch an address" (D-029) |
 | Notifications | `expo-notifications ~58` + local module `exit-alarm` | §7 |
 | Widget | `react-native-android-widget ^0.26` | §8 |
 | Speech | native `TextToSpeech` inside `exit-alarm`; `expo-speech` only for in-app preview | §7 |
@@ -144,9 +145,10 @@ A single atom `viewMode` (`src/lib/view-mode.ts`, kept in MMKV): `null` (nobody 
 `{ kind: 'owner', address }` (signed in), `{ kind: 'watch', address }`, `{ kind: 'sample', address, label }`.
 Screens read the address from it; **Exit** and alarm creation require `owner`.
 
-Until the live endpoints exist (2.2, 2.4, 4.4) the data hooks (`use-portfolio`, `use-token`, `use-alarms`) return
-fixtures from `src/lib/fixtures/`, shaped like `DATA.md` §6, through the same four-state view
-(`src/lib/data-view.ts`) the live hooks will use. In development builds `src/lib/dev-data-state.ts`
+Until the live endpoints exist (2.4, 4.4) the data hooks (`use-token`, `use-alarms`) return fixtures from
+`src/lib/fixtures/`, shaped like `DATA.md` §6, through the same four-state view (`src/lib/data-view.ts`) the live
+hooks use. `use-portfolio` is live since 2.2 (React Query → `toDataView`), except in sample mode, which stays on
+the fixture until 2.5 (D-029). In development builds `src/lib/dev-data-state.ts`
 (Settings → Developer → "Data screens show") forces loading, empty, error or offline.
 
 ### 3.4 Data fetching rules

@@ -1,26 +1,17 @@
 import { useStore } from '@nanostores/react'
 
+import type { DataView } from './data-view-state'
+import { OFFLINE_FIXTURE_AGE_MS, retryFixture } from './data-view-state'
 import { apiErrorCopy } from './copy'
 import { $devDataState } from './dev-data-state'
 import { useIsOnline } from './query-network'
 
-/** What a data screen renders from: every screen handles all three, plus `isOffline` and empty data. */
-export type DataView<T> =
-  | { status: 'loading' }
-  | { status: 'error'; message: string; retry: () => void }
-  | { status: 'ready'; data: T; isOffline: boolean; updatedAt: number }
-
-const OFFLINE_FIXTURE_AGE_MS = 6 * 60_000
-const RETRY_DELAY_MS = 700
-
-function retryFixture() {
-  $devDataState.set('loading')
-  setTimeout(() => $devDataState.set('ready'), RETRY_DELAY_MS)
-}
+export type { DataView, QueryViewInput } from './data-view-state'
+export { toDataView, withDevDataState } from './data-view-state'
 
 /**
- * Serves fixture data in the state chosen in the developer menu. The real hooks (Phase 2.2 and 2.4) return the
- * same `DataView` from React Query, so the screens do not change when live data arrives.
+ * Serves fixture data in the state chosen in the developer menu. The live hooks return the same `DataView` from
+ * React Query (`toDataView`), so the screens do not change when live data arrives.
  */
 export function useFixtureView<T>(ready: T, empty: T, loadedAt: number): DataView<T> {
   const state = useStore($devDataState)
@@ -34,5 +25,6 @@ export function useFixtureView<T>(ready: T, empty: T, loadedAt: number): DataVie
     data: state === 'empty' ? empty : ready,
     isOffline,
     updatedAt: state === 'offline' ? loadedAt - OFFLINE_FIXTURE_AGE_MS : loadedAt,
+    isExample: true,
   }
 }

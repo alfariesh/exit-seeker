@@ -129,6 +129,43 @@ describe('createApiClient', () => {
   })
 })
 
+describe('getPortfolio', () => {
+  const ADDRESS = '93fJBbpiErvKNY9yipK4XkGAnE2TkR9VRezNg48KD3Jz'
+  const body = {
+    address: ADDRESS,
+    paperTotalUsd: 10,
+    exitTotalUsd: 9,
+    gapPct: 10,
+    gapUsd: 1,
+    holdings: [],
+    dustHiddenCount: 2,
+    updatedAt: '2026-12-13T10:00:00.000Z',
+    source: 'live',
+  }
+
+  it('asks for the wallet without dust by default and parses the portfolio', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(body))
+    const data = await clientWith(fetchImpl).getPortfolio(ADDRESS, { includeDust: false })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`https://api.example.test/v1/wallets/${ADDRESS}/portfolio`)
+    expect(data.dustHiddenCount).toBe(2)
+  })
+
+  it('asks for dust when the user shows it', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(body))
+    await clientWith(fetchImpl).getPortfolio(ADDRESS, { includeDust: true })
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe(`https://api.example.test/v1/wallets/${ADDRESS}/portfolio?includeDust=1`)
+  })
+
+  it('keeps the error code of a refused address', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      jsonResponse({ error: { code: 'invalid_address', message: 'That is not a valid Solana wallet address.' } }, 400),
+    )
+    const error = await failure(clientWith(fetchImpl).getPortfolio('not-an-address', { includeDust: false }))
+    expect(error.code).toBe('invalid_address')
+    expect(fetchImpl.mock.calls[0]?.[0]).toBe('https://api.example.test/v1/wallets/not-an-address/portfolio')
+  })
+})
+
 describe('isRetryableError', () => {
   it('does not retry errors that are not API errors', () => {
     expect(isRetryableError(new Error('boom'))).toBe(false)

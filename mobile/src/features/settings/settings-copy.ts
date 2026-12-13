@@ -24,7 +24,7 @@ export const settingsCopy = {
   deliveryFullScreen: 'Full-screen alarms',
   deliveryNote: 'These checks start with alarms, in a later build.',
   soundNote: 'Saved now. Alarms start using them in a later build.',
-  displayNote: 'Saved now. The portfolio starts using it with live data, in a later build.',
+  displayNote: 'Hidden holdings still count in the totals.',
 
   sound: 'Sound and voice',
   soundAlarm: 'Alarm sound',

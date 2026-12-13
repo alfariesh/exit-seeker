@@ -492,3 +492,26 @@
   with the fee it is ≈ $272,575 (gap 81.7 %). The doc now says both.
 - **Not done here, on purpose:** refreshing `alarm_rules.balance` on each portfolio fetch (ARCHITECTURE §4.2) —
   no rules exist before 4.1, which wires it into this route.
+
+## D-029 — Portfolio screen on live data (Phase 2.2)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Watch and owner modes are live; the sample wallet stays on fixtures until 2.5.** The sample wallet of 1.3 has
+  an invented address, so asking the API for it would only produce an error. Until 2.5 brings the curated
+  sample wallets (`GET /v1/sample-wallets`), sample mode keeps the fixture portfolio and its "Example data"
+  label. `usePortfolio(mode)` chooses by `mode.kind`.
+- **One mapping for every live data screen.** `toDataView` (`src/lib/data-view-state.ts`, unit-tested) turns a
+  React Query result into the four states. Data on hand always wins: offline it is shown with the offline banner
+  and its age; a refresh that fails while online keeps it on screen under a "Could not refresh" notice with the
+  reason. Offline with nothing cached is an error with its own words, not an endless skeleton (React Query pauses
+  the fetch instead of failing it).
+- **The age shown is the server's `updatedAt`**, i.e. when CoinGecko was asked, not when the phone received it —
+  a cached answer from the backend is as old as its upstream fetch.
+- **Hide dust is part of the query key** (`['portfolio', address, { includeDust }]`), so both versions are cached and
+  persisted; flipping the switch keeps the current list on screen while the other loads (placeholder data, only
+  for the same address). The switch lives in Settings and as a link under the list; totals do not move (D-028).
+- **Server error codes get app words** (`apiErrorCodeCopy` in `src/lib/copy.ts`): `invalid_address`,
+  `data_delayed`, `upstream_busy`, `upstream_error`; other codes fall back to the error kind.
+- **Paste button in "Watch an address"** uses `expo-clipboard` (Expo SDK 58 module, ~58.0.4; native, so it needed a
+  rebuild). A pasted text is checked at once and the error shows without pressing the button.
+- **The developer "Data screens show" switch still works on live data** (`withDevDataState`), so the four states
+  stay checkable on the phone.
