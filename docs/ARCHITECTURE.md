@@ -288,9 +288,12 @@ server: consume nonce atomically → verify Ed25519 signature over signedMessage
 app: store token in expo-secure-store → GET /v1/me → register device push token (added in Phase 4.2)
 ```
 
-Error handling the UI must cover: user cancelled (`ERROR_ASSOCIATION_CANCELLED` / "cancelled by user"),
-no wallet app installed (detect before calling connect; explain and offer sample wallets), wallet chooser timeout,
-expired nonce (silently request a new one once).
+Error handling the UI must cover (exact shapes measured in Phase 0.3, D-021): user cancelled (code
+`'Session not established: Local association cancelled by user'`, `ERROR_ASSOCIATION_CANCELLED`, or a message
+containing `CancellationException` / "cancelled by user"), user declined (protocol error code `-1` on connect and
+sign-in, "sign request declined" on signing), no wallet app installed (`ERROR_WALLET_NOT_FOUND`; detect before
+calling connect; explain and offer sample wallets), wallet chooser timeout, expired nonce (silently request a new
+one once).
 
 ## 6. Exit swap
 

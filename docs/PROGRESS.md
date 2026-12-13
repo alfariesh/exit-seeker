@@ -5,13 +5,14 @@
 
 ## Current state
 
-- **Next phase:** 0.3 — Wallet on the phone, connect and sign
+- **Next phase:** 0.4 — Backend skeleton, deployed
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid, as stated by the owner (D-018); confirm at the first deploy in 0.4.
 - **App on the phone:** template debug build `com.exitapp.mobile` 0.1.0 (1), installed 2026-12-13
+- **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** not deployed yet
 - **Open blockers:** see "Waiting on the owner"
 
@@ -24,7 +25,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | — | Planning docs | ✅ | 2026-12-12 | PRODUCT, DESIGN, DATA, ARCHITECTURE, ROADMAP, SUBMISSION, DECISIONS, CLAUDE.md |
 | 0.1 | Prepare the Mac and the phone | ✅ | 2026-12-13 | 23 GB free, doctor passes, phone `device`, `scripts/env.sh` |
 | 0.2 | Scaffold the app from the template | ✅ | 2026-12-13 | D-020; three template tabs on the Redmi (`docs/evidence/phase-0.2-template-tabs.png`) |
-| 0.3 | Wallet on the phone, connect and sign | ⬜ | | |
+| 0.3 | Wallet on the phone, connect and sign | ✅ | 2026-12-13 | D-021; Fake Wallet only (real wallet in 3.2); `docs/evidence/phase-0.3-*.png` |
 | 0.4 | Backend skeleton, deployed | ⬜ | | |
 | 0.5 | App talks to the backend | ⬜ | | |
 | 1.1 | Theme and base setup | ⬜ | | |
@@ -113,6 +114,13 @@ Record here anything a later session must know and that is not obvious from the 
   `adb -s ee0761e9 reverse tcp:8081 tcp:8081` then
   `adb -s ee0761e9 shell am start -a android.intent.action.VIEW -d "exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" com.exitapp.mobile`.
 - (0.2) First debug build: 4 min 30 s, arm64 only, Gradle 9.4.1; APK 108 MB.
+- (0.3) Fake Wallet: wait ~1.5 s after its prompt appears before tapping Authorize/Decline — a tap made before
+  the request arrives is lost. Decline on connect is asked twice (wallet-ui retries `authorize` on code -1).
+- (0.3) Fake Wallet account 0 is `FzMbvozjoXVS6juZNzrtc5JLSvYu33muquSfGwRXWPwo` (0 SOL on devnet).
+- (0.3) The template's "Sign Transaction" card checks the fee against the balance first, so it fails with 0 SOL
+  before the wallet opens; sign-only was proved with `npx solana-mobile@latest playground` instead (no funds needed).
+- (0.3) Read wallet capabilities from the running dev app with the debugger: `__r.getModules()` → module
+  `…/mobile-wallet-adapter-protocol/lib/esm/index.native.js` → `transact(w => w.getCapabilities())`.
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
 ## Ideas parked for later (not in any phase)
@@ -121,6 +129,15 @@ Record here anything a later session must know and that is not obvious from the 
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 0.3 done
+- Pressed Connect with no wallet on the phone → `ERROR_WALLET_NOT_FOUND`, shown as a toast, no crash.
+- Installed the Fake Wallet with the Solana Mobile CLI. With the template's own screens on devnet: connect ✔,
+  sign-in ✔, sign message ✔. Back in the wallet → friendly "Wallet connection canceled" toast. Decline →
+  code -1, raw text "-1/authorization request failed" under "Could not connect wallet" (no crash; 3.2 must word it).
+- Sign-only transaction ✔ (playground); `getCapabilities` lists `solana:signTransactions` and
+  `solana:signInWithSolana`. All findings and error shapes in D-021; `ARCHITECTURE.md` §5 updated with them.
+- No app code changed. Owner item 4 (real wallet) still open — needed in 3.2.
 
 ### 2026-12-13 — Phase 0.2 done
 - Owner turned off "Verify apps over USB"; the debug build installed and opened on the Redmi showing the

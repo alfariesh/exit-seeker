@@ -38,7 +38,7 @@
 - **Decision:** Use it as is; keep its library choices (including nanostores and MMKV) instead of swapping in
   personal preferences. Use `@solana/kit`, never `@solana/web3.js`. One wallet layer only (MWA).
 - **Unverified, to confirm in Phase 0.3:** behaviour of the wallet with our https identity URI; exact error shapes
-  for cancel / no wallet. (Phases amended by D-015: error shapes in 0.3, https identity in 3.2.)
+  for cancel / no wallet. (Phases amended by D-015: error shapes in 0.3, https identity in 3.2.) Error shapes resolved in D-021.
 - **Would change it:** if MWA cannot complete sign-in on the Seeker wallet, evaluate `expo-kit-minimal` (Seeker Connect).
 
 ## D-005 — Backend on Cloudflare Workers (Free plan) + D1 + one cron trigger
@@ -61,6 +61,8 @@
 - **Unverified, to confirm in Phases 0.3 and 3.4:** sign-only support in the target wallets; decoding the base64
   transaction with `@solana/kit` and signing it through wallet-ui (derived from type definitions, not yet run).
 - **Fallback:** `/build` instructions + `signAndSendTransaction`.
+- **Update 2026-12-13 (D-021):** the Fake Wallet reports `solana:signTransactions` and signed a transaction without
+  sending it. The real wallet is checked in 3.2/3.4.
 
 ## D-007 — Push: direct FCM HTTP v1 data-only messages + expo-notifications + a small local native module
 - **Date:** 2026-12-12 · **Status:** accepted
@@ -213,3 +215,43 @@
   `android.versionCode` 1, `userInterfaceStyle` dark; `mobile/.nvmrc` (Node 26.15.0); `npm run check`
   (tsc + expo lint + prettier --check; unit tests join it when the first tests exist).
 - **Would change it:** nothing — this entry is a record, not a choice.
+
+## D-021 — Wallet findings on the Redmi 10C (Phase 0.3)
+- **Date:** 2026-12-13 · **Status:** accepted (record; resolves the error-shape and sign-only items of D-004 and D-006)
+- **Wallets tested:** the organisers' Fake Wallet only (`com.solana.mobilewalletadapter.fakewallet`, from
+  `@solana-mobile/wallet-adapter-mobile@2.3.0`, installed with `npx solana-mobile@latest device install fakewallet`,
+  CLI 0.7.0). No real wallet was installed yet (owner item 4); the real wallet is tested in 3.2 (D-015).
+  App side: the unmodified template on devnet — `@wallet-ui/react-native-kit` 4.4.2,
+  `@solana-mobile/mobile-wallet-adapter-protocol(-kit)` 3.0.3, identity `{ name: 'Mobile', uri: 'mobile://mobile' }`.
+- **Results (all on the phone, evidence in `docs/evidence/phase-0.3-*.png`):** connect ✔ (account
+  `FzMbvozjoXVS6juZNzrtc5JLSvYu33muquSfGwRXWPwo`, "fakewallet account 0") · sign message ✔ · sign-in ✔ ·
+  sign-only transaction ✔ (Solana Mobile playground, `signTransactions`, not sent) · `getCapabilities` read.
+- **No wallet installed** (`pm query-activities … solana-wallet://` → "No activities found"): `connect()` rejects at
+  once with `SolanaMobileWalletAdapterError`, `code: 'ERROR_WALLET_NOT_FOUND'`, message "Found no installed wallet
+  that supports the mobile wallet protocol." (native: `ActivityNotFoundException` for the `solana-wallet:` intent).
+  Detect it before calling connect with the same intent query, or branch on this code.
+- **Cancelled** (user leaves the wallet with Back): the native module rejects with the *code*
+  `'Session not established: Local association cancelled by user'` (the code string itself is that sentence,
+  not `ERROR_ASSOCIATION_CANCELLED`); inside an open session the pending call fails with
+  `java.util.concurrent.CancellationException`. The template's check matches both and shows a friendly toast
+  "Wallet connection canceled" with "Try again" — no crash.
+- **Declined** (user taps Decline): `SolanaMobileWalletAdapterProtocolError`, `code: -1`
+  (`ERROR_AUTHORIZATION_FAILED`), message "-1/authorization request failed". **wallet-ui retries `authorize` once
+  without the auth token on code -1**, so the wallet asks a second time and the user must decline twice. The
+  template then shows the raw text under "Could not connect wallet" — no crash, but not friendly. A declined
+  sign request rejects with "sign request declined". **3.2 must:** treat code -1 on connect/sign-in, and the decline
+  of a sign request, as "declined" with our own copy, and accept the double prompt (it comes from the library).
+- **Sign-in:** the Fake Wallet answered `authorize` with a `sign_in_payload` without a `sign_in_result`; the
+  protocol library then signed the SIWS text with `sign_messages` itself (`signInFallback`). The app still gets
+  `signedMessage` + `signature`, so the 3.1 server must verify the signature over the returned `signedMessage`
+  bytes and parse the fields from that text — never rebuild the message on the server.
+- **Sign message:** `signMessages` returns the message bytes followed by the 64-byte Ed25519 signature
+  ("Hello Solana!" → 13 + 64 bytes).
+- **Capabilities (`getCapabilities`, Fake Wallet):** `supports_sign_and_send_transactions: true`,
+  `features: ['solana:signTransactions', 'solana:signInWithSolana']`, transaction versions `legacy` and `0`,
+  10 messages / 10 transactions per request, no clone authorization. **Sign-only is supported** — D-006's
+  `/order` + sign-only + `/execute` path stays the plan; re-check the real wallet in 3.2/3.4.
+- **Identity verification:** the Fake Wallet shows "Status: Verification failed" for the template's
+  `mobile://mobile` identity and "Verification successful" for the playground's `http://localhost:4747` origin.
+  It still authorized. This supports using an https identity (`ARCHITECTURE.md` §5); checked in 3.2.
+- **Fake Wallet quirk:** its prompt screen draws a moment before the request arrives; a tap in that moment is lost.
