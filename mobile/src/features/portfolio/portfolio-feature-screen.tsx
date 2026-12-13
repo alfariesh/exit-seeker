@@ -7,7 +7,7 @@ import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
 import { cn } from 'heroui-native/utils'
 import { useRef, useState } from 'react'
-import { FlatList, RefreshControl, View } from 'react-native'
+import { RefreshControl, View } from 'react-native'
 import Animated, { SharedTransitionBoundary } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -18,7 +18,7 @@ import { ErrorState } from '@/components/error-state'
 import { HOLDING_ROW_HEIGHT, HoldingRow } from '@/components/holding-row'
 import { ListDivider } from '@/components/list-divider'
 import { OfflineBanner } from '@/components/offline-banner'
-import { ScreenTitle, SectionLabel } from '@/components/screen-header'
+import { ScreenTitle, SectionLabel, TabScreen } from '@/components/screen-header'
 import { TimeAgo } from '@/components/time-ago'
 import { TwoNumberCard } from '@/components/two-number-card'
 import { useAlarms } from '@/features/alarms'
@@ -31,6 +31,7 @@ import type { DataView } from '@/lib/data-view'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
 import { enterFade, enterUp, tokenGradeTag, tokenIconTag } from '@/lib/motion'
 import { useNow } from '@/lib/use-now'
+import { useScrollY } from '@/lib/use-scroll-y'
 import type { ViewMode } from '@/lib/view-mode'
 import { useViewMode } from '@/lib/view-mode'
 import { usePortfolio } from './data-access/use-portfolio'
@@ -56,6 +57,7 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
   const tabBarSpace = useTabBarSpace()
   const statusBarSpace = useStatusBarSpace()
   const isFocused = useIsFocused()
+  const { scrollY, onScroll } = useScrollY()
   const view = usePortfolio(mode)
   const { rules } = useAlarms()
   const [isPulling, setIsPulling] = useState(false)
@@ -78,46 +80,48 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
   return (
     // Only the screen in front may hand its token icon and grade chip to the next screen.
     <SharedTransitionBoundary isActive={isFocused}>
-      <FlatList
-        ItemSeparatorComponent={Separator}
-        ListEmptyComponent={<PortfolioBody view={view} />}
-        ListFooterComponent={
-          view.status === 'ready' && holdings.length > 0 ? (
-            <Footer portfolio={view.data} updatedAt={view.updatedAt} />
-          ) : undefined
-        }
-        ListHeaderComponent={<Header mode={mode} view={view} />}
-        className="flex-1 bg-background"
-        contentContainerStyle={{ paddingBottom: tabBarSpace + 8, paddingHorizontal: 16, paddingTop: statusBarSpace }}
-        data={holdings}
-        initialNumToRender={STAGGERED_ROWS}
-        keyExtractor={(holding) => holding.mint}
-        refreshControl={
-          refresh ? (
-            <RefreshControl
-              colors={[accentColor]}
-              onRefresh={pullToRefresh}
-              progressBackgroundColor={surfaceColor}
-              progressViewOffset={insets.top}
-              refreshing={isPulling}
-            />
-          ) : undefined
-        }
-        renderItem={({ item, index }) => (
-          <Animated.View
-            className={cn(
-              'overflow-hidden bg-surface',
-              index === 0 && 'rounded-t-3xl',
-              index === lastIndex && 'rounded-b-3xl',
-            )}
-            entering={index < STAGGERED_ROWS ? enterUp(index + 2) : undefined}
-            style={{ height: HOLDING_ROW_HEIGHT }}
-          >
-            <Row holding={item} isArmed={rules.some((rule) => rule.enabled && rule.mint === item.mint)} />
-          </Animated.View>
-        )}
-        showsVerticalScrollIndicator={false}
-      />
+      <TabScreen scrollY={scrollY} title={portfolioCopy.title}>
+        <Animated.FlatList
+          ItemSeparatorComponent={Separator}
+          ListEmptyComponent={<PortfolioBody view={view} />}
+          ListFooterComponent={
+            view.status === 'ready' && holdings.length > 0 ? (
+              <Footer portfolio={view.data} updatedAt={view.updatedAt} />
+            ) : undefined
+          }
+          ListHeaderComponent={<Header mode={mode} view={view} />}
+          contentContainerStyle={{ paddingBottom: tabBarSpace + 8, paddingHorizontal: 16, paddingTop: statusBarSpace }}
+          data={holdings}
+          initialNumToRender={STAGGERED_ROWS}
+          keyExtractor={(holding) => holding.mint}
+          onScroll={onScroll}
+          refreshControl={
+            refresh ? (
+              <RefreshControl
+                colors={[accentColor]}
+                onRefresh={pullToRefresh}
+                progressBackgroundColor={surfaceColor}
+                progressViewOffset={insets.top}
+                refreshing={isPulling}
+              />
+            ) : undefined
+          }
+          renderItem={({ item, index }) => (
+            <Animated.View
+              className={cn(
+                'overflow-hidden bg-surface',
+                index === 0 && 'rounded-t-3xl',
+                index === lastIndex && 'rounded-b-3xl',
+              )}
+              entering={index < STAGGERED_ROWS ? enterUp(index + 2) : undefined}
+              style={{ height: HOLDING_ROW_HEIGHT }}
+            >
+              <Row holding={item} isArmed={rules.some((rule) => rule.enabled && rule.mint === item.mint)} />
+            </Animated.View>
+          )}
+          showsVerticalScrollIndicator={false}
+        />
+      </TabScreen>
     </SharedTransitionBoundary>
   )
 }

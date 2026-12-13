@@ -1,17 +1,17 @@
 import { router } from 'expo-router'
 import { Button } from 'heroui-native/button'
 import { Typography } from 'heroui-native/text'
-import type { ComponentRef, RefObject } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import type { GlassBarProps } from '@/components/glass-bar'
 import { GlassBar } from '@/components/glass-bar'
 import type { Grade } from '@/lib/api/contract'
 import type { ViewMode } from '@/lib/view-mode'
 import { tokenCopy } from '../token-copy'
 
 type TokenUiFooterProps = {
-  blurTarget: RefObject<ComponentRef<typeof View> | null>
+  target: GlassBarProps['target']
   mint: string
   mode: ViewMode | null
   /** `undefined` while the token is loading: the button waits. `null` when there is no position to grade. */
@@ -21,7 +21,7 @@ type TokenUiFooterProps = {
 }
 
 /** The bar that stays at the bottom of the token screen: the way out, or why there is none in this mode. */
-export function TokenUiFooter({ blurTarget, mint, mode, grade, hasPosition, onHeight }: TokenUiFooterProps) {
+export function TokenUiFooter({ target, mint, mode, grade, hasPosition, onHeight }: TokenUiFooterProps) {
   const insets = useSafeAreaInsets()
   const isOwner = mode?.kind === 'owner'
   const canExit = hasPosition && grade !== undefined && grade !== null && grade !== 'no_exit' && grade !== 'unpriced'
@@ -29,7 +29,7 @@ export function TokenUiFooter({ blurTarget, mint, mode, grade, hasPosition, onHe
     grade === undefined ? null : !hasPosition ? tokenCopy.exitNotHeld : canExit ? null : tokenCopy.exitUnavailable
 
   return (
-    <GlassBar blurTarget={blurTarget} className="absolute inset-x-0 bottom-0" edge="bottom">
+    <GlassBar className="absolute inset-x-0 bottom-0" edge="bottom" target={target}>
       <View
         className="gap-2 px-4 pt-3"
         onLayout={(event) => onHeight(event.nativeEvent.layout.height)}

@@ -50,6 +50,7 @@ One git repository, two independent npm projects (no workspaces — see D-002):
 │   ├── app.json  package.json  metro.config.js  index.js  polyfill.js
 │   ├── plugins/                  local config plugins (signing, alarm permissions)
 │   ├── modules/exit-alarm/       local Expo module (Kotlin): full-screen alarm + native TTS
+│   ├── modules/exit-glass/       local Expo module (Kotlin): progressive blur behind floating bars (D-039)
 │   ├── assets/                   icons, fonts, sounds
 │   └── src/
 │       ├── app/                  expo-router routes ONLY (thin files that render feature screens)
@@ -99,7 +100,7 @@ except through `features/<name>/index.ts`.
 | Charts | `react-native-wagmi-charts ^3` | no native code; fallback `react-native-gifted-charts` (D-009) |
 | Icons | Hugeicons Pro *stroke-sharp*, built by `scripts/build-icons.mjs` from the owner's licensed copy into a git-ignored file; drawn with `react-native-svg` | D-026 — never commit the generated file |
 | Motion | `react-native-reanimated 4.8.1` + `react-native-worklets 0.14.1` (above the SDK 58 pin of 4.7.1 / 0.13.0, D-027) | shared element transitions; presets in `src/lib/motion.ts` |
-| Glass | `expo-blur ~58` (`BlurView` + `BlurTargetView`, `dimezisBlurViewSdk31Plus`) | tab bar and sticky action bar only (D-027) |
+| Glass | local Expo module `mobile/modules/exit-glass` (Kotlin, Android 12+ `RenderEffect`; tint only below) | tab bar, headers, sticky action bar (D-039). `expo-blur` stays installed but unused by our code |
 | Squircles | SVG path from `src/lib/squircle-path.ts`, drawn with `react-native-svg` | token icons; D-026 |
 | Fonts | Inter from `@expo-google-fonts/inter`, embedded by the `expo-font` config plugin | family per weight, e.g. `Inter_600SemiBold` (D-024) |
 | Clipboard | `expo-clipboard ~58` | the Paste button in "Watch an address" (D-029) |
@@ -135,7 +136,8 @@ There is no `src/app/index.tsx` redirect (D-027). The root Stack has two `Stack.
 route by file name. Entering or leaving a wallet is therefore just `setViewMode(…)`.
 
 The tab bar lives in `(tabs)/_layout.tsx` as a sibling of the navigator (`tabBar={() => null}`), because the bar
-blurs the screens behind it and `expo-blur` needs them as a `BlurTargetView` it can read, not as its parent.
+blurs the screens behind it and the blur needs them as a `GlassTarget` it can read, not as its parent. Each tab
+screen wraps its own list in `TabScreen`, which holds a second target for that screen's header.
 
 Deep links use scheme `exit://` — `exit://token/<mint>`, `exit://exit/<mint>`, `exit://alarm/<eventId>`.
 

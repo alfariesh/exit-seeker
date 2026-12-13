@@ -818,3 +818,32 @@
 - **Token logos.** A round logo left the squircle's corners on an unrelated per-symbol tint. The icon now draws the
   same image 1.6 × larger and blurred (react-native-svg `FeGaussianBlur`) behind the logo, so the corners take the
   logo's own edge colour (USDC blue, WBTC orange on the S23+). No dominant-colour library or backend field needed.
+
+## D-039 — Progressive blur by our own module, headers that follow the scroll (owner's request)
+- **Date:** 2026-12-13 · **Status:** accepted · outside the phase plan, asked for directly by the owner · supersedes
+  the "Progressive blur" paragraph of D-038
+- **Problem.** D-038's bars looked flat, not progressive, and the top of every tab screen showed a lighter strip.
+  Cause, read from the library's code: the Dimezis BlurView behind expo-blur draws a noise texture over every
+  blur and expo-blur gives no way to turn it off, so each band was lighter than the page and ended in a hard
+  line; the 85 % page-colour gradient on top hid most of the blur itself. Each band also blurred a copy of the
+  whole screen, not of its own strip.
+- **Decision.** A small local Expo module, `mobile/modules/exit-glass` (Kotlin, about 300 lines, no third-party
+  code). `ExitGlassTargetView` records its children into a render node; `ExitGlassView` draws that node four
+  times, blurred 2 / 6 / 14 / 28 dp, each copy faded in further toward the screen edge with a smoothstep alpha
+  mask drawn inside the blurred layer, then a fading tint of the page colour (82 % at the edge). Between two
+  copies the eye sees a blend of radii, so the blur grows steadily. Each copy covers only the strip where it is
+  visible (about twice the bar's area in total), there is no noise, and scrolling needs no redraw on our side.
+  Android 12+ (`RenderEffect`); below that the bar is the tint alone, at 94 %. `expo-blur` is no longer imported
+  by our code; it stays installed because HeroUI Native lists it as an optional peer.
+- **Headers follow the scroll.** A header has no glass at rest (nothing is behind it, and a resting veil was the
+  "lighter strip"). The glass fades in over the first 24 dp of scrolling. Tab screens are wrapped in `TabScreen`:
+  the screen's name appears small under the status bar as the large title scrolls away. The status-bar veil in
+  the tabs layout is gone. Driven by a Reanimated scroll handler on the UI thread (`useScrollY`); lists became
+  `Animated.ScrollView` / `Animated.FlatList`. Content at rest now starts 8 dp below the status bar or header.
+- **Measured** on the Galaxy S23+, release variant, 8 scroll swipes on Portfolio (`dumpsys gfxinfo`): 2.8 % late
+  frames (D-038's three bands: 3.1 %), GPU time 4 ms at the 90th percentile and 5 ms at the 99th.
+  **Not measured on the Redmi 10C** (not connected this session). If it stutters there, remove the 2 dp level in
+  `GlassBlur.kt`. The Exit screen's header uses the same component as the token screen's but was not opened this
+  session (sample mode has no Exit button).
+- **Evidence:** `docs/evidence/glass-d039-*.png`.
+

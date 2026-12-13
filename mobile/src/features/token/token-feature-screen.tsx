@@ -1,11 +1,9 @@
-import { BlurTargetView } from 'expo-blur'
 import { useIsFocused } from 'expo-router'
 import { Alert } from 'heroui-native/alert'
 import type { BottomSheetRef } from 'heroui-native/bottom-sheet'
 import { Typography } from 'heroui-native/text'
-import type { ComponentRef } from 'react'
 import { Fragment, useRef, useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
 import Animated, { SharedTransitionBoundary } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -13,7 +11,7 @@ import { AlertIcon } from '@/components/alert-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
-import { GLASS_FADE } from '@/components/glass-bar'
+import { GLASS_FADE, GlassTarget, useGlassTarget } from '@/components/glass-bar'
 import { GradeChip } from '@/components/grade-chip'
 import { ListDivider } from '@/components/list-divider'
 import { OfflineBanner } from '@/components/offline-banner'
@@ -26,6 +24,7 @@ import type { TokenBlock, TokenDetail } from '@/lib/api/contract'
 import { commonCopy, stateCopy } from '@/lib/copy'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
 import { enterFade, enterUp, sharedMove, tokenGradeTag, tokenIconTag } from '@/lib/motion'
+import { useScrollY } from '@/lib/use-scroll-y'
 import { useDeferredMount } from '@/lib/use-deferred-mount'
 import { useNow } from '@/lib/use-now'
 import type { ViewMode } from '@/lib/view-mode'
@@ -55,7 +54,8 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
   const wallet = mode?.address ?? null
   const view = useToken(mint, wallet)
   const preview = useTokenPreview(mint, wallet)
-  const blurTarget = useRef<ComponentRef<typeof View> | null>(null)
+  const [glassTarget, setGlassTarget] = useGlassTarget()
+  const { scrollY, onScroll } = useScrollY()
   const infoSheet = useRef<BottomSheetRef>(null)
   const [infoTopic, setInfoTopic] = useState<InfoTopic>('exitValue')
   const [footerHeight, setFooterHeight] = useState(96)
@@ -72,13 +72,14 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
   return (
     <View className="flex-1 bg-background">
       <SharedTransitionBoundary isActive={isFocused}>
-        <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
-          <ScrollView
+        <GlassTarget ref={setGlassTarget} style={{ flex: 1 }}>
+          <Animated.ScrollView
             contentContainerClassName="gap-6 px-4"
             contentContainerStyle={{
               paddingBottom: footerHeight + GLASS_FADE + 8,
-              paddingTop: headerHeight + GLASS_FADE,
+              paddingTop: headerHeight + 8,
             }}
+            onScroll={onScroll}
             showsVerticalScrollIndicator={false}
           >
             {view.status === 'loading' ? <TokenUiSkeleton /> : null}
@@ -103,12 +104,12 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
                 wallet={wallet}
               />
             ) : null}
-          </ScrollView>
-        </BlurTargetView>
+          </Animated.ScrollView>
+        </GlassTarget>
         {/* The title bar and the position card are where the row's icon and grade chip land, so they are in
             place from the first frame and are never faded: a shared element takes on the opacity of the views
             around its target. Everything below rises in after them. */}
-        <FloatingHeader blurTarget={blurTarget} onHeight={setHeaderHeight}>
+        <FloatingHeader onHeight={setHeaderHeight} scrollY={scrollY} target={glassTarget}>
           <BackHeader>
             {symbol ? (
               <TokenIcon iconUrl={token?.iconUrl ?? preview?.iconUrl} sharedTag={tokenIconTag(mint)} symbol={symbol} />
@@ -126,12 +127,12 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
           </BackHeader>
         </FloatingHeader>
         <TokenUiFooter
-          blurTarget={blurTarget}
           grade={view.status === 'ready' ? (token?.grade ?? null) : undefined}
           hasPosition={Boolean(token?.position)}
           mint={mint}
           mode={mode}
           onHeight={setFooterHeight}
+          target={glassTarget}
         />
         <TokenUiInfoSheet sheetRef={infoSheet} topic={infoTopic} />
       </SharedTransitionBoundary>

@@ -2,12 +2,12 @@ import type { Href } from 'expo-router'
 import { router, usePathname } from 'expo-router'
 import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
-import type { ComponentRef, RefObject } from 'react'
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import type { GlassBarProps } from '@/components/glass-bar'
 import { GLASS_FADE, GlassBar } from '@/components/glass-bar'
 import type { IconName } from '@/components/icon/icon'
 import { Icon } from '@/components/icon/icon'
@@ -29,9 +29,12 @@ export function useTabBarSpace(): number {
   return TAB_BAR_HEIGHT + useSafeAreaInsets().bottom + GLASS_FADE
 }
 
-/** Space a tab screen leaves at the top: the status bar and the blur fading out below it. */
+// Between the status bar and a tab screen's large title.
+const TOP_GAP = 8
+
+/** Space a tab screen leaves at the top: the status bar and a little air. The header over it is clear at rest. */
 export function useStatusBarSpace(): number {
-  return useSafeAreaInsets().top + GLASS_FADE
+  return useSafeAreaInsets().top + TOP_GAP
 }
 
 // The bar stays on screen while a pushed screen fades in over the tabs; the path is then no longer a tab's, so
@@ -44,26 +47,13 @@ function useActiveTab(): TabKey {
   return current ?? lastTab
 }
 
-/**
- * A progressive blur behind the status bar, so scrolling content fades out under the clock instead of running
- * into it (D-038; it was a solid strip before).
- */
-export function ShellUiStatusBarVeil({ blurTarget }: { blurTarget: RefObject<ComponentRef<typeof View> | null> }) {
-  const insets = useSafeAreaInsets()
-  return (
-    <GlassBar blurTarget={blurTarget} className="absolute inset-x-0 top-0" edge="top">
-      <View pointerEvents="none" style={{ height: insets.top }} />
-    </GlassBar>
-  )
-}
-
-export function ShellUiTabBar({ blurTarget }: { blurTarget: RefObject<ComponentRef<typeof View> | null> }) {
+export function ShellUiTabBar({ target }: { target: GlassBarProps['target'] }) {
   const insets = useSafeAreaInsets()
   const active = useActiveTab()
   const [accent, muted, ripple] = useThemeColor(['accent', 'muted', 'surface-tertiary'])
 
   return (
-    <GlassBar blurTarget={blurTarget} className="absolute inset-x-0 bottom-0" edge="bottom">
+    <GlassBar className="absolute inset-x-0 bottom-0" edge="bottom" target={target}>
       <View
         accessibilityRole="tablist"
         className="flex-row"

@@ -120,7 +120,7 @@ HeroUI primitives ad hoc.
 |---|---|---|
 | Buttons | `Button` (`primary`, `secondary`, `ghost`, `danger`) | — |
 | Cards / blocks | `Card`, `Surface` | `TwoNumberCard` (paper vs exit, with `ExitMeter`: one bar, green = what comes out, coloured end = what is left behind) |
-| Floating bars | — (`expo-blur`) | `GlassBar` (progressive blur: tab bar, headers, sticky action bar) · `ScreenTitle`, `BackHeader`, `FloatingHeader`, `SectionLabel` (`screen-header.tsx`) |
+| Floating bars | — (local module `exit-glass`) | `GlassBar` + `GlassTarget` (progressive blur: tab bar, headers, sticky action bar) · `ScreenTitle`, `TabScreen`, `BackHeader`, `FloatingHeader`, `SectionLabel` (`screen-header.tsx`) |
 | Status | `Chip` | `GradeChip` |
 | Rows | `ListGroup` | `HoldingRow`, `SignalRow`, `SettingRow` |
 | Tabs in a screen | `Tabs` | chart range switch |
@@ -238,10 +238,13 @@ with its grade, updated time. No interactive controls. Text only — it must be 
   - *Screens:* tabs and token cross-fade; Exit, Sign in and developer screens slide from the right; the alarm
     rises from the bottom. Numbers never count up. The one attention-seeking animation is the alarm pulse.
   - Honour Reduce Motion (Reanimated skips the above; the pulse and meter check it themselves).
-- Glass (D-027, D-038): **progressive blur** on what floats over scrolling content — the tab bar, the strip behind
-  the status bar on tab screens, the title bar of the token and Exit screens, and the token screen's sticky action
-  bar. The blur is strongest at the screen edge and fades out 20 dp into the content (`GlassBar`: three blur bands
-  under a page-colour gradient). Never on cards (each blur costs frames on slow phones).
+- Glass (D-027, D-038, D-039): **progressive blur** on what floats over scrolling content — the tab bar, the
+  header of every screen, and the token screen's sticky action bar. The blur grows steadily from nothing where the
+  bar meets the content to its strongest at the screen edge, under a fading tint of the page colour; it starts
+  28 dp before the bar and has no visible edge (`GlassBar`). Never on cards.
+- Headers follow the scroll (D-039). At rest a header has no glass. Over the first 24 dp of scrolling the glass
+  fades in; on tab screens the screen's name then appears small under the status bar as the large title leaves
+  (`TabScreen`). All of it runs on the UI thread from the scroll offset (`useScrollY`).
 - Heavy screens draw in two steps: what is visible first, the rest ~240 ms later (`useDeferredMount`), so a
   screen opens fast and the transition is not competing with layout work.
 - Haptics: light on primary actions, notification-warning on the alarm, success on a completed exit.

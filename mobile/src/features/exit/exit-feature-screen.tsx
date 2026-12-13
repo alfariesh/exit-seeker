@@ -1,19 +1,17 @@
-import { BlurTargetView } from 'expo-blur'
 import { router } from 'expo-router'
 import { Alert } from 'heroui-native/alert'
 import { Button } from 'heroui-native/button'
 import { Tabs } from 'heroui-native/tabs'
 import { Typography } from 'heroui-native/text'
-import type { ComponentRef } from 'react'
-import { useRef, useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { useState } from 'react'
+import { View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AlertIcon } from '@/components/alert-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
-import { GLASS_FADE } from '@/components/glass-bar'
+import { GlassTarget, useGlassTarget } from '@/components/glass-bar'
 import { Icon } from '@/components/icon/icon'
 import { tabularNums } from '@/components/number-style'
 import type { SellPercent } from '@/components/percent-picker'
@@ -25,6 +23,7 @@ import { useToken, useTokenPreview } from '@/features/token'
 import { percentPickerCopy } from '@/lib/copy'
 import { formatPercent, formatTokenAmount } from '@/lib/format'
 import { enterUp } from '@/lib/motion'
+import { useScrollY } from '@/lib/use-scroll-y'
 import { useIsOnline } from '@/lib/query-network'
 import { useNow } from '@/lib/use-now'
 import { useViewMode } from '@/lib/view-mode'
@@ -60,7 +59,8 @@ function leave() {
 
 function ExitFlow({ mint, wallet }: { mint: string; wallet: string }) {
   const insets = useSafeAreaInsets()
-  const blurTarget = useRef<ComponentRef<typeof View> | null>(null)
+  const [glassTarget, setGlassTarget] = useGlassTarget()
+  const { scrollY, onScroll } = useScrollY()
   const [headerHeight, setHeaderHeight] = useState(insets.top + BACK_HEADER_HEIGHT)
   const token = useToken(mint, wallet)
   const preview = useTokenPreview(mint, wallet)
@@ -74,11 +74,12 @@ function ExitFlow({ mint, wallet }: { mint: string; wallet: string }) {
 
   return (
     <View className="flex-1 bg-background">
-      <BlurTargetView ref={blurTarget} style={{ flex: 1 }}>
-        <ScrollView
+      <GlassTarget ref={setGlassTarget} style={{ flex: 1 }}>
+        <Animated.ScrollView
           contentContainerClassName="grow gap-6 px-4"
-          contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingTop: headerHeight + GLASS_FADE }}
+          contentContainerStyle={{ paddingBottom: insets.bottom + 16, paddingTop: headerHeight + 8 }}
           keyboardShouldPersistTaps="handled"
+          onScroll={onScroll}
           showsVerticalScrollIndicator={false}
         >
           {state.step === 'done' ? (
@@ -151,9 +152,9 @@ function ExitFlow({ mint, wallet }: { mint: string; wallet: string }) {
               </View>
             </>
           )}
-        </ScrollView>
-      </BlurTargetView>
-      <FloatingHeader blurTarget={blurTarget} onHeight={setHeaderHeight}>
+        </Animated.ScrollView>
+      </GlassTarget>
+      <FloatingHeader onHeight={setHeaderHeight} scrollY={scrollY} target={glassTarget}>
         <BackHeader>
           {symbol ? <TokenIcon iconUrl={iconUrl} symbol={symbol} /> : null}
           <Typography accessibilityRole="header" className="flex-1" numberOfLines={1} weight="semibold">

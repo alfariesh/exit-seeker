@@ -1,78 +1,86 @@
-import { BlurView } from 'expo-blur'
+import { requireNativeView } from 'expo'
 import { useThemeColor } from 'heroui-native/hooks'
-import type { ComponentRef, PropsWithChildren, RefObject } from 'react'
-import { useId } from 'react'
-import { StyleSheet, View } from 'react-native'
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
+import type { ComponentRef, PropsWithChildren, Ref } from 'react'
+import { useState } from 'react'
+import type { ViewProps } from 'react-native'
+import { findNodeHandle, processColor, StyleSheet, View } from 'react-native'
+import type { SharedValue } from 'react-native-reanimated'
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated'
 
-// Blur radius (dp) of each band, from the screen edge inward (D-038). Blur cannot fade on Android without a mask,
-// so the area is cut into bands that blur less and less; the page-colour gradient on top hides the steps.
-// Each band is one BlurView and costs a redraw of the content behind it every frame: on the S23+ five bands per
-// bar made 11 % of scrolling frames late against 3 % for these three (one band: 2 %).
-const BAND_RADII = [16, 8, 3]
-// expo-blur ties a grey or black tint overlay to `intensity` and divides it by `blurReductionFactor` to get the
-// radius. A tiny intensity keeps the overlay invisible (about 3 % black), so neighbouring bands differ only in
-// blur, not in darkness; the factor then sets each band's radius.
-const INTENSITY = 4
+// The blur is our own small Android module (`modules/exit-glass`, D-039): expo-blur cannot fade a blur and adds
+// a noise layer that showed as a lighter panel with a hard edge.
+type GlassTargetHandle = ComponentRef<typeof View>
+type NativeGlassProps = ViewProps & {
+  targetId: number | null
+  edge: 'top' | 'bottom'
+  tintColor?: number
+  tintOpacity: number
+}
 
-/** How far (dp) the fading blur reaches past a bar into the content. Content at rest stays clear of it. */
-export const GLASS_FADE = 20
+const NativeGlass = requireNativeView<NativeGlassProps>('ExitGlass', 'ExitGlassView')
+const NativeGlassTarget = requireNativeView<ViewProps & { ref?: Ref<GlassTargetHandle> }>(
+  'ExitGlass',
+  'ExitGlassTargetView',
+)
+
+/** How far (dp) the fading blur reaches past a bar into the content. */
+export const GLASS_FADE = 28
+// A bar that appears with scrolling is fully there after this many dp, so it never pops in.
+const REVEAL_DISTANCE = 24
+// Opacity of the page colour at the screen edge: enough for the bar's text over blurred content, no more.
+const TINT_OPACITY = 0.82
+
+/**
+ * Wraps the content that glass bars blur. The bars sit beside it, never inside it. Keep what `useGlassTarget`
+ * returns in step: `<GlassTarget ref={setTarget}>` and `<GlassBar target={target}>`.
+ */
+export const GlassTarget = NativeGlassTarget
+
+/** State for the link between a `GlassTarget` and its bars; the setter is the target's `ref`. */
+export function useGlassTarget() {
+  return useState<GlassTargetHandle | null>(null)
+}
 
 export type GlassBarProps = PropsWithChildren<{
-  /** The `BlurTargetView` whose content scrolls behind this bar. */
-  blurTarget: RefObject<ComponentRef<typeof View> | null>
+  /** The `GlassTarget` whose content scrolls behind this bar. */
+  target: GlassTargetHandle | null
   /** Which edge of the screen the bar sits on; the blur is strongest there and fades toward the content. */
   edge: 'top' | 'bottom'
+  /**
+   * Scroll offset of the content. When given, the glass is absent at rest and fades in as the content starts
+   * to move under the bar. Leave out for bars that always have content behind them.
+   */
+  reveal?: SharedValue<number>
   className?: string
+  pointerEvents?: ViewProps['pointerEvents']
 }>
 
 /**
  * Progressive blur for whatever floats over scrolling content (tab bar, headers, the sticky action bar): content
- * passing behind it blurs gradually toward the screen edge instead of under a hard-edged panel. Android 12+ blurs
- * for real; older phones get the same bands as plain translucent panels (`dimezisBlurViewSdk31Plus`).
+ * passing behind it blurs more and more toward the screen edge, under a fading tint of the page colour, with no
+ * visible edge. Android 12+ blurs for real; older phones get the tint alone, nearly solid.
  */
-export function GlassBar({ blurTarget, edge, className, children }: GlassBarProps) {
-  const background = useThemeColor('background')
-  // useId gives ":r1:"-style ids; SVG url(#…) references need a plain name.
-  const gradientId = `glass-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
-  const bands = edge === 'top' ? BAND_RADII : [...BAND_RADII].reverse()
-  // Opacity of the page colour from the top of the blur to its bottom: solid enough at the edge that text on
-  // the bar stays readable whatever scrolls underneath, nothing where the blur meets the content.
-  const stops = edge === 'top' ? [0.85, 0.6, 0] : [0, 0.6, 0.85]
+export function GlassBar({ target, edge, reveal, className, pointerEvents, children }: GlassBarProps) {
+  const background = processColor(useThemeColor('background'))
+  const revealStyle = useAnimatedStyle(() => ({
+    opacity: reveal ? interpolate(reveal.value, [0, REVEAL_DISTANCE], [0, 1], Extrapolation.CLAMP) : 1,
+  }))
 
   return (
-    <View className={className}>
-      <View
-        className="overflow-hidden"
+    <View className={className} pointerEvents={pointerEvents}>
+      <Animated.View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, edge === 'top' ? { bottom: -GLASS_FADE } : { top: -GLASS_FADE }]}
+        style={[StyleSheet.absoluteFill, edge === 'top' ? { bottom: -GLASS_FADE } : { top: -GLASS_FADE }, revealStyle]}
       >
-        {bands.map((radius, index) => (
-          <BlurView
-            blurMethod="dimezisBlurViewSdk31Plus"
-            blurReductionFactor={INTENSITY / radius}
-            blurTarget={blurTarget}
-            intensity={INTENSITY}
-            // Index keys are stable here: the bands never reorder.
-            key={index}
-            style={styles.band}
-            tint="systemChromeMaterialDark"
-          />
-        ))}
-        <Svg height="100%" style={StyleSheet.absoluteFill} width="100%">
-          <Defs>
-            <LinearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-              <Stop offset="0" stopColor={background} stopOpacity={stops[0]} />
-              <Stop offset="0.55" stopColor={background} stopOpacity={stops[1]} />
-              <Stop offset="1" stopColor={background} stopOpacity={stops[2]} />
-            </LinearGradient>
-          </Defs>
-          <Rect fill={`url(#${gradientId})`} height="100%" width="100%" />
-        </Svg>
-      </View>
+        <NativeGlass
+          edge={edge}
+          style={StyleSheet.absoluteFill}
+          targetId={target ? (findNodeHandle(target) ?? null) : null}
+          tintColor={typeof background === 'number' ? background : undefined}
+          tintOpacity={TINT_OPACITY}
+        />
+      </Animated.View>
       {children}
     </View>
   )
 }
-
-const styles = StyleSheet.create({ band: { flex: 1 } })

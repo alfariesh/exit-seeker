@@ -18,7 +18,7 @@
   A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Redmi 10C — Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13).
   Galaxy S23+ (`RRCW3043Z7L`) — Phantom and Solflare (the owner's, empty wallets), and Exit's release-variant APK
-  with the D-038 design (2026-12-13), currently in Sample wallet A (the Solflare sign-in was no longer active).
+  with the D-038 design and the D-039 glass (2026-12-13), currently in Sample wallet A (the Solflare sign-in was no longer active).
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
 
@@ -88,7 +88,12 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
   stale Worklets Babel plugin: the new dev build stopped with "Mismatch between JavaScript code version and Worklets
   Babel plugin version (0.14.1 vs. 0.13.0)". A fresh `expo start --clear` on another port (8090) worked. Restart
   the old Metro with `--clear` before using it again.
-- (D-038) expo-blur on Android adds a tint overlay whose opacity follows `intensity` and divides `intensity` by
+- (D-039) The blur is now `mobile/modules/exit-glass`. A glass bar must sit beside its `GlassTarget`, never inside
+  it. Dimezis BlurView (behind expo-blur) always draws a noise layer and blurs a full-screen copy per view — the
+  reason D-038's bands looked flat and lighter. Not yet seen on the Redmi 10C or on the Exit screen.
+- (D-039) Idea, not done: `expo-blur` could be uninstalled if HeroUI Native's optional use of it is confirmed
+  unused; that would shrink the APK a little.
+- (D-038, superseded by D-039) expo-blur on Android adds a tint overlay whose opacity follows `intensity` and divides `intensity` by
   `blurReductionFactor` for the radius; there is no masked (progressive) blur. Each BlurView redraws the content
   behind it every frame.
 - (3.4) **Solflare blocks Exit's transaction requests** on the S23+: "Scam site detected — We blocked the
@@ -341,6 +346,14 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Progressive blur redone, headers follow the scroll (owner's request, not a phase; D-039)
+
+- The owner found D-038's blur flat and the top of the app lighter. Replaced the expo-blur bands with the local
+  module `exit-glass`; headers have no glass at rest and fade in with scrolling; tab screens get a small title.
+- Checked on the Galaxy S23+ (Portfolio, Settings, Alarms, token screen), debug and release variants; release
+  variant left installed. 2.8 % late frames while scrolling Portfolio. `npm run check` green (192 tests).
+- Not checked: Redmi 10C (not connected), the Exit screen's header (needs a signed-in wallet).
 
 ### 2026-12-13 — Design refresh (owner's request, not a phase; D-038)
 - Colours: midnight blue base, lime green accent, Apple-style status colours; chart line and active tab in lime.
