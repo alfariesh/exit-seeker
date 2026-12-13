@@ -110,7 +110,14 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 - (2.5) A release build after JS-only changes takes about 1 minute (Gradle caches the native part).
 
 - (3.2) wallet-ui 4.4.2 `signIn()` returns the sign-in signature and message as the UTF-8 of their base64 text
-  (88-byte "signature"); `features/auth/util/sign-in-request.ts` decodes it (D-031).
+  (88-byte "signature"). No longer on our path: sign-in goes through `connectAnd` (D-035).
+- (3.2) Phantom (Galaxy S23+): a sign-in sent with the cached auth token is treated as a silent re-authorization and
+  returns no `sign_in_result`; it sends `signed_message` as base64 **without** `=` padding. Both handled in the app
+  (D-035). Phantom also shows a red "This app's identity could not be verified" warning on Connect (no asset links).
+- (3.2) Galaxy S23+: serial `RRCW3043Z7L` (SM-S916B, Android 17, arm64-v8a). It has a second Android user (150,
+  Secure Folder): `adb install` needs `--user 0`, and `pm list packages` prints a permission error for user 150.
+  Android shows an "Open with" chooser (Phantom / Solflare) on every wallet request; the wallet sometimes opens
+  directly instead, so never tap wallet screens blind.
 - (3.2) wallet-ui 4.4.2 `disconnect()` only clears the cached authorization on the phone; it does not open the wallet.
   After it, the next Connect shows the wallet's Authorize screen again, and the Fake Wallet hands out a **new**
   account (the address changes).

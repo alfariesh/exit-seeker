@@ -563,7 +563,7 @@
   package and signing certificate), which we do not serve. It does not block anything; serving asset links needs
   the release keystore's fingerprint (6.1) and is parked in PROGRESS. A real wallet's behaviour is checked when the
   owner installs one.
-- **wallet-ui 4.4.2 hands over base64 text, not bytes.** `convertSignInResult` passes the protocol's base64
+- **wallet-ui 4.4.2 hands over base64 text, not bytes** (superseded by D-035: `signIn()` is no longer used). `convertSignInResult` passes the protocol's base64
   strings (`signed_message`, `signature`) through `TextEncoder`, so `signIn()` returns the UTF-8 of the base64 text
   (an 88-byte "signature"). The server rightly refused it (`invalid_request`). The app decodes it back
   (`features/auth/util/sign-in-request.ts`): a 64-byte signature is used as is; otherwise both fields are decoded
@@ -684,3 +684,28 @@
   frame with wagmi's `AnimatedText` was slower (66 %), so the label follows through React state, one update per point
   crossed; every label is formatted by `format.ts` (new `formatChartTime`).
 - **Counts** in the sell-pressure sentence use the token-amount grouping (`1,801`, `22.5K`).
+
+## D-035 — Sign-in with real wallets: fresh authorization, padded base64 (Phase 3.2)
+- **Date:** 2026-12-13 · **Status:** accepted · supersedes the base64 bullet of D-031
+- **Found with Phantom on the owner's Galaxy S23+.** With the Fake Wallet, sign-in passed; with Phantom it failed
+  twice, for two separate reasons:
+  1. **Phantom ignores a sign-in request sent with the cached auth token.** wallet-ui 4.4.2's `signIn()` always
+     sends `authorize({ auth_token, sign_in_payload })`. Phantom treats that as a silent re-authorization: it opens,
+     closes at once and returns no `sign_in_result`, so wallet-ui throws `Sign in result not retrieved.` (seen in
+     the debugger). The Fake Wallet honours the payload either way, which is why 3.2's first round missed it.
+  2. **Phantom sends the signed message as base64 without `=` padding** (555 characters for a message that needs
+     556). The API accepts padded standard base64 only (D-021), so it answered `invalid_request`.
+- **Fix (app only, no API change):** `useSignIn` calls `connectAnd` and sends `authorize({ chain, identity,
+  sign_in_payload })` **without** the auth token, so the wallet must show its sign-in request. The new
+  authorization goes into wallet-ui's store by hand (`toWalletAuthorization`: the fresh token, and the account that
+  signed as the selected one), so later wallet requests reuse it. The protocol's base64 fields are normalised to
+  padded standard base64 (`toStandardBase64`) and sent as they are, which also makes D-031's decoding of
+  wallet-ui's base64-text quirk unnecessary: `convertSignInResult` is no longer on the path, and that workaround was
+  removed.
+- **Why not change the server to accept unpadded base64:** the app owns the conversion from the wallet's protocol
+  to our contract; keeping the contract strict means one place to look when a wallet differs.
+- **Cost:** every sign-in now shows the wallet's connect sheet as well as the message (Phantom combines them).
+  Acceptable: sign-in happens once per 30-day session.
+- **Still open:** Phantom shows a red warning, "This app's identity could not be verified. It may be impersonating
+  another app." It is the same missing Digital Asset Links as D-031's "Verification failed", but much louder in a
+  real wallet. Serving `/.well-known/assetlinks.json` needs the signing certificate's fingerprint (see PROGRESS).
