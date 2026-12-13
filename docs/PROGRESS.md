@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 4.3 (The poller) — needs owner item 10 (`ADMIN_TOKEN`) first. 4.2 is done (D-042): a server test
+- **Next phase:** 4.3 (The poller) — owner item 10 (`ADMIN_TOKEN`) is done. 4.2 is done (D-042): a server test
   alarm reaches the locked S23+ with Exit swiped away in about 1 s, with sound, vibration and the three buttons.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
@@ -76,7 +76,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` (keyless works: 30 quotes a minute, D-036) | 3.3 | open — optional, not blocking |
 | 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | done 2026-12-13 — Solflare and Phantom funded, BONK bought |
 | 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | done 2026-12-13 — project, app and key file by Claude; the owner piped the key into `FCM_CLIENT_EMAIL` / `FCM_PRIVATE_KEY` |
-| 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | open |
+| 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | done 2026-12-13 (secret listed on the Worker; key file `~/keys/exit-admin-token`, mode 600) |
 | 11 | Release keystore password and backup | 6.1 | open |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
 | 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
