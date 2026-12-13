@@ -5,14 +5,15 @@
 
 ## Current state
 
-- **Next phase:** 3.5 (Real exit and release-mode rehearsal) — 🟨: the release-variant rehearsal passed on the Redmi
-  (2026-12-13); the real sale waits for owner item 8 (the owner is buying SOL). 3.4 is done (D-037).
+- **Next phase:** 4.1 (Alarm rules API and push sending) — needs owner item 9 (Firebase). 3.5 is done: a real
+  BONK sale with Phantom on the release variant (D-040). Milestone M2 is complete.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
+- **App on the phone:** Galaxy S23+ — release-variant APK from `5336c99`, signed in with Phantom (`DFTG…cdV1`).
+  Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
   commit `5336c99` (D-039 glass, 3.4 Exit screen), installed 2026-12-13 19:40 WIB — runs without Metro. Signed in
   with the Fake Wallet (`4S3M…tZK5`, owner mode, empty).
   A debug build installs over it (same signer) with `npm run android`.
@@ -46,7 +47,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 3.2 | Connect and sign in from the app | ✅ | 2026-12-13 | D-031, D-035; Fake Wallet (Redmi) and Phantom + Solflare (S23+), debug and release variant; `docs/evidence/phase-3.2-*.png` |
 | 3.3 | Exit API | ✅ | 2026-12-13 | D-036; quote/submit/status live, keyless Jupiter, 238 api tests; `docs/evidence/phase-3.3-live-check.txt` |
 | 3.4 | Exit screen and signing | ✅ | 2026-12-13 | D-037; quote by percent, live empty-wallet result, cancel/expiry/offline recover on the S23+ (Solflare); `docs/evidence/phase-3.4-*.png` |
-| 3.5 | Real exit and release-mode rehearsal | 🟨 | 2026-12-13 | release rehearsal passed (Redmi, Fake Wallet); real sale waits for owner item 8 |
+| 3.5 | Real exit and release-mode rehearsal | ✅ | 2026-12-13 | D-040; real BONK → USDC sale with Phantom on the release variant, finalized on chain; `docs/evidence/phase-3.5-*.png` |
 | 4.1 | Alarm rules API and push sending | ⬜ | | |
 | 4.2 | Notifications in the app (baseline alarm) | ⬜ | | |
 | 4.3 | The poller | ⬜ | | |
@@ -72,7 +73,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | done 2026-12-13 |
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
 | 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` (keyless works: 30 quotes a minute, D-036) | 3.3 | open — optional, not blocking |
-| 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | in progress — the owner is buying SOL (2026-12-13) |
+| 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | done 2026-12-13 — Solflare and Phantom funded, BONK bought |
 | 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | open |
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | open |
 | 11 | Release keystore password and backup | 6.1 | open |
@@ -84,6 +85,12 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 
 ## Facts discovered during the build
 
+- (3.5) Solflare blocks Exit's transactions even from a funded wallet with a real Jupiter quote ("Scam site
+  detected"); Phantom signs the same kind of transaction. Not retried in Solflare since asset links were added.
+- (3.5) Phantom (Dec 2026) has no "Swap" button: swaps are under the purple "+" → "Trade".
+- (3.5) CoinGecko's wallet balances showed a sale within about a minute; our own 60-second cache was the delay.
+- (3.5) Release APK signing certificate (debug keystore) SHA-256: `FA:C6:17:45:…:03:3B:9C` (full value in
+  `api/src/config/constants.ts`); read with `apksigner verify --print-certs`.
 - (D-038) The Metro server already running on port 8081 (and another on 8082, from earlier sessions) served a
   stale Worklets Babel plugin: the new dev build stopped with "Mismatch between JavaScript code version and Worklets
   Babel plugin version (0.14.1 vs. 0.13.0)". A fresh `expo start --clear` on another port (8090) worked. Restart
@@ -337,8 +344,8 @@ Record here anything a later session must know and that is not obvious from the 
 - 4.3: the poller prunes expired `cache` rows (rows with `expires_at` > 0 and in the past) and reads
   `creditLevelFor()` to slow down above 80 % of the daily budget.
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
-- 6.1 (or sooner — judges will see it): serve `/.well-known/assetlinks.json` from the Worker with the signing
-  key's SHA-256 so wallets verify our identity. Today the Fake Wallet shows "Verification failed" and Phantom a red
+- 6.1: add the release keystore's SHA-256 to `ANDROID_CERT_FINGERPRINTS` (api/src/config/constants.ts); asset
+  links are served since 3.5 with the debug key's (D-040). Before that they were missing. Today the Fake Wallet shows "Verification failed" and Phantom a red
   "This app's identity could not be verified. It may be impersonating another app." on Connect (D-031, D-035).
 - 5.3: haptics on a completed exit (DESIGN §7: "success on a completed exit") need `expo-haptics`, a new native
   module; 3.4 did not add it (not in the phase's list). Also add light haptics on primary actions then.
@@ -346,6 +353,23 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Phase 3.5 done: first real sale (D-040)
+
+- The owner funded Solflare (`DVLt…WVuy`) and bought BONK. Exit (release variant, S23+) showed BONK and a live
+  quote (1.2M BONK → 2.28 USDC, impact 0.1 %, "Exit adds no fee"). Solflare blocked the transaction again
+  ("Scam site detected"); nothing was sold, Exit showed "Not signed".
+- Fix tried: the Worker serves `/.well-known/assetlinks.json` (Google's checker: linked). Solflare was not retried
+  after it — the owner moved to Phantom (`DFTG…cdV1`), bought BONK there, signed in to Exit with Phantom and sold
+  100 % for 1.14 USDC. Success screen and "View on explorer" → Success, Finalized, slot 481,018,479.
+- Found and fixed: right after the sale the portfolio still listed BONK for about a minute (server E1 cache);
+  a confirmed sale now drops the wallet's cached holdings. After a minute, Exit showed SOL + 1.14 USDC.
+- The Exit screen's floating header (D-039) was seen working on the S23+ during the sale.
+- Done when: confirmed exit on an explorer + success screen ✅; release variant connects and signs in ✅ (Redmi with
+  the Fake Wallet, S23+ with Phantom).
+- Still open: Solflare's block (retry in Solflare now that asset links exist; else custom domain — owner decides);
+  the cache fix is unit-tested and deployed (`02cb9510`) but not yet seen with a second real sale.
+- Checks: `npm run check` green in `api/` (248 tests, 3 new); no `mobile/` change; `check-secrets.sh` clean.
 
 ### 2026-12-13 — Phase 3.5 started: release-mode rehearsal passed, real sale waits for SOL
 

@@ -849,3 +849,30 @@
   and the icon on it is `accent-foreground` (dark on lime, 12:1). The label stays accent.
 - **Evidence:** `docs/evidence/glass-d039-*.png`.
 
+
+## D-040 — First real sale; asset links served; cached holdings dropped after a sale (Phase 3.5)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Real sale (Done when).** On the Galaxy S23+ with the release-variant APK (built from `5336c99`), the owner
+  signed in with Phantom (`DFTG…cdV1`), bought BONK with 0.02 SOL in Phantom and sold 100 % for USDC in Exit,
+  approving in Phantom. Exit showed "Sold — You received 1.14 USDC". Transaction
+  `27GTEdxB3kiAQFDQqbYE9CkKHEBboXogjwmVSpcMGRaj23duxo5qcuSHqVohmQP9shRvsfbsB6AW6yTF2SJqLoKg`, slot 481,018,479,
+  "Success, Finalized" on explorer.solana.com, network fee 0.000005237 SOL. Sign-only through wallet-ui's
+  `signTransactions` and Jupiter's `/execute` (D-036, D-037) work with a real wallet; no R8 keep rule was needed.
+- **Solflare still blocks.** With a funded Solflare wallet (`DVLt…WVuy`, holding BONK) and a real Jupiter
+  quote, Solflare again showed "Scam site detected" — so it was not the unfunded fee payer of 3.4's rehearsal.
+  Remaining suspects: our missing asset links (the identity was unverified) or a blocklist on the
+  `workers.dev` domain. Phantom accepted the same kind of transaction.
+- **Asset links.** The Worker now serves `/.well-known/assetlinks.json` (relations `handle_all_urls` and
+  `get_login_creds`) naming `com.exitapp.mobile` and the SHA-256 of the certificate that signs today's APKs (the
+  debug keystore). Google's Digital Asset Links checker answers `"linked": true` for the identity origin. The
+  release keystore's fingerprint must be added in 6.1 (`ANDROID_CERT_FINGERPRINTS`). Whether this lifts
+  Solflare's block is **unverified**: the owner switched to Phantom before retrying in Solflare. If it still
+  blocks, the options are a custom domain for the Worker (costs money — the owner decides) and a false-positive
+  report to Solflare.
+- **Stale holdings after a sale (found on the phone, fixed).** "Back to portfolio" still listed the sold BONK
+  and no USDC for about a minute: the app refetched, but the server answered from its 60-second E1 cache. Now a
+  confirmed sale (from `/exits/submit`, or from `/exits/:signature` after a `pending` submit) deletes the
+  wallet's `cg:e1:` cache row and this isolate's memory copy, so the next read asks CoinGecko. The 24-hour
+  fallback copy goes too: right after a sale an error is more honest than the sold token. Another isolate may
+  still answer from its own memory for up to 60 s (accepted). CoinGecko itself showed the sale within a minute.
+- **Evidence:** `docs/evidence/phase-3.5-*.png`.
