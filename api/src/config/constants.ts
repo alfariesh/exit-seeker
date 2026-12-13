@@ -83,3 +83,22 @@ export const RPC_REQUESTS_PER_MINUTE = 120
 export const RPC_MAX_BATCH = 20
 export const RPC_MAX_BODY_BYTES = 64 * 1024
 export const RPC_TIMEOUT_MS = 10_000
+
+/** Exit swaps (ARCHITECTURE.md §6): Jupiter Swap API v2, called only from here (D-006). */
+export const JUPITER_BASE_URL = 'https://api.jup.ag/swap/v2'
+/** Keyless allows 0.5 requests a second (30 a minute) for /order; a free key allows 60 (D-036). */
+export const JUPITER_ORDERS_PER_MINUTE_KEYLESS = 30
+export const JUPITER_ORDERS_PER_MINUTE_KEYED = 60
+/** A quote that would wait longer than this for the shared bucket gets a "busy" error instead. */
+export const JUPITER_MAX_QUEUE_WAIT_MS = 2_000
+export const JUPITER_ORDER_TIMEOUT_MS = 10_000
+/** /execute waits for the transaction to land; past this the app is told "pending" and polls the status route. */
+export const JUPITER_EXECUTE_TIMEOUT_MS = 45_000
+/** DESIGN.md §6.5: a quote older than 20 seconds is refreshed before signing. */
+export const EXIT_QUOTE_TTL_SECONDS = 20
+/** Per-wallet limits for the exit routes (best effort, in-isolate). */
+export const EXIT_QUOTES_PER_MINUTE = 20
+export const EXIT_SUBMITS_PER_MINUTE = 10
+export const EXIT_STATUS_PER_MINUTE = 60
+/** A v0 transaction is at most 1232 bytes; its base64 is about 1644 characters. */
+export const EXIT_MAX_TRANSACTION_BASE64 = 4096

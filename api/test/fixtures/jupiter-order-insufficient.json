@@ -1,0 +1,81 @@
+{
+  "_note": "Real Jupiter Swap API v2 GET /order answer, 2026-12-13, keyless: the same sale with a taker that holds no TAIL (errorCode 1, empty transaction).",
+  "swapType": "aggregator",
+  "inAmount": "1000000000",
+  "outAmount": "86768",
+  "otherAmountThreshold": "85900",
+  "swapMode": "ExactIn",
+  "slippageBps": 100,
+  "priceImpactPct": "-0.03859039323797254",
+  "routePlan": [
+    {
+      "percent": 100,
+      "bps": 10000,
+      "usdValue": 0.08675036977976623,
+      "swapInfo": {
+        "ammKey": "EuPCLZ467QPcSw9JruvhTbLV3JbCsBsjrzV7to6hvF49",
+        "label": "Meteora DAMM v2",
+        "inputMint": "7nutA3kwRriaeaMXqNgGBaKZFRFNPZ1c1P6QV9KAETCH",
+        "outputMint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+        "inAmount": "1000000000",
+        "outAmount": "180"
+      }
+    },
+    {
+      "percent": 100,
+      "bps": 10000,
+      "usdValue": 0.08675036977976623,
+      "swapInfo": {
+        "ammKey": "5BUwFW4nRbftYTDMbgxykoFWqWHPzahFSNAaaaJtVKsq",
+        "label": "Perps",
+        "inputMint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+        "outputMint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+        "inAmount": "180",
+        "outAmount": "26664"
+      }
+    },
+    {
+      "percent": 100,
+      "bps": 10000,
+      "usdValue": 0.08675036977976623,
+      "swapInfo": {
+        "ammKey": "DbTk2SNKWxu9TJbPzmK9HcQCAmraBCFb5VMo8Svwh34z",
+        "label": "Meteora DLMM",
+        "inputMint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+        "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "inAmount": "26664",
+        "outAmount": "86854"
+      }
+    }
+  ],
+  "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "feeBps": 10,
+  "platformFee": {
+    "feeBps": 10,
+    "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  },
+  "taker": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+  "gasless": false,
+  "jitOptimized": false,
+  "signatureFeeLamports": 0,
+  "signatureFeePayer": null,
+  "prioritizationFeeLamports": 0,
+  "prioritizationFeePayer": null,
+  "rentFeeLamports": 0,
+  "rentFeePayer": null,
+  "transaction": "",
+  "errorCode": 1,
+  "errorMessage": "Insufficient funds",
+  "inputMint": "7nutA3kwRriaeaMXqNgGBaKZFRFNPZ1c1P6QV9KAETCH",
+  "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "router": "metis",
+  "guaranteedPrice": false,
+  "requestId": "01a26ecf-0dd3-77ec-aa62-e6f863715518",
+  "inUsdValue": 0.09023247653197113,
+  "outUsdValue": 0.08675036977976623,
+  "swapUsdValue": 0.08675036977976623,
+  "priceImpact": -3.859039323797254,
+  "mode": "ultra",
+  "error": "Insufficient funds",
+  "totalTime": 170
+}

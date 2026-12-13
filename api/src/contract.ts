@@ -277,3 +277,108 @@ export const alarmEventSchema = z.object({
   firedAt: z.string(),
 })
 export type AlarmEvent = z.infer<typeof alarmEventSchema>
+
+// Exit swaps (ARCHITECTURE.md §6, D-036). Amounts the app shows are decimal strings computed by the backend; raw
+// amounts are integer strings in the token's smallest unit. Money is USD numbers rounded by the backend.
+
+// What an exit pays out (DESIGN.md §6.5). The backend maps these to their mints; nothing else can be asked for.
+export const exitOutputSchema = z.enum(['USDC', 'SOL'])
+export type ExitOutput = z.infer<typeof exitOutputSchema>
+
+// POST /exits/quote 🔒 — the seller is always the session wallet.
+export const exitQuoteRequestSchema = z.object({
+  mint: z.string().min(32).max(44),
+  output: exitOutputSchema,
+  /** Integer string in the token's smallest unit, greater than zero. */
+  amountRaw: z.string().regex(/^\d{1,30}$/),
+})
+export type ExitQuoteRequest = z.infer<typeof exitQuoteRequestSchema>
+
+// One leg of the route as the aggregator planned it: `percent` is the share of that leg's input sent through it.
+export const exitRouteStepSchema = z.object({
+  label: z.string(),
+  inputMint: z.string(),
+  outputMint: z.string(),
+  percent: z.number(),
+})
+export type ExitRouteStep = z.infer<typeof exitRouteStepSchema>
+
+export const exitFeesSchema = z.object({
+  /** The aggregator's total fee rate (Jupiter's; Exit adds none). */
+  aggregatorBps: z.number(),
+  /** Estimate: the aggregator fee rate applied to the paper value of what is sold. */
+  aggregatorUsd: z.number().nullable(),
+  /** Network fees the seller pays (signature, priority, account rent), in SOL. "0" when someone else pays. */
+  networkSol: z.string(),
+  networkUsd: z.number().nullable(),
+  /** aggregatorUsd + networkUsd; null when either is unknown. */
+  totalUsd: z.number().nullable(),
+  /** True when the network fees are paid by someone other than the seller. */
+  gasless: z.boolean(),
+})
+export type ExitFees = z.infer<typeof exitFeesSchema>
+
+export const exitQuoteSchema = z.object({
+  /** Pass to POST /exits/submit with the signed transaction. */
+  requestId: z.string(),
+  mint: z.string(),
+  output: exitOutputSchema,
+  inAmount: z.string(),
+  inAmountRaw: z.string(),
+  /** "You receive": the expected amount, after the aggregator fee, before slippage. */
+  outAmount: z.string(),
+  outAmountRaw: z.string(),
+  /** The least the sale may pay out; below it the transaction fails and nothing is sold. */
+  minOutAmount: z.string(),
+  minOutAmountRaw: z.string(),
+  /** The aggregator's USD value of what is sold, and of what is received. */
+  paperValueUsd: z.number().nullable(),
+  receiveUsd: z.number().nullable(),
+  gapUsd: z.number().nullable(),
+  gapPct: z.number().nullable(),
+  /** Price impact in percent; positive means the sale moves the price against the seller. */
+  priceImpactPct: z.number().nullable(),
+  slippageBps: z.number(),
+  fees: exitFeesSchema,
+  router: z.string(),
+  route: z.array(exitRouteStepSchema),
+  /** The unsigned transaction exactly as the aggregator built it (base64). The app never edits it. */
+  transaction: z.string(),
+  transactionVersion: z.union([z.literal('legacy'), z.literal(0)]),
+  quotedAt: z.string(),
+  /** After this the app asks for a new quote before signing (20 s, or sooner when the aggregator says so). */
+  expiresAt: z.string(),
+})
+export type ExitQuote = z.infer<typeof exitQuoteSchema>
+
+// POST /exits/submit 🔒 — the signed transaction must carry the session wallet's signature.
+export const exitSubmitRequestSchema = z.object({
+  requestId: z.string().min(1).max(128),
+  signedTransaction: z.string().min(1).max(4096),
+})
+export type ExitSubmitRequest = z.infer<typeof exitSubmitRequestSchema>
+
+// `confirmed` is the only success. `pending`: the aggregator did not answer in time; poll GET /exits/:signature.
+export const exitStatusValueSchema = z.enum(['confirmed', 'failed', 'pending', 'not_found'])
+export type ExitStatusValue = z.infer<typeof exitStatusValueSchema>
+
+export const exitFailureSchema = z.object({ code: z.string(), message: z.string() })
+export type ExitFailure = z.infer<typeof exitFailureSchema>
+
+export const exitSubmitResponseSchema = z.object({
+  /** Null only when the transaction id cannot be known (the aggregator pays the fees and did not answer). */
+  signature: z.string().nullable(),
+  status: exitStatusValueSchema,
+  /** What reached the wallet, as a decimal string, when the aggregator reported it. */
+  receivedAmount: z.string().nullable(),
+  failure: exitFailureSchema.nullable(),
+})
+export type ExitSubmitResponse = z.infer<typeof exitSubmitResponseSchema>
+
+// GET /exits/:signature 🔒 — on-chain status of a submitted exit.
+export const exitStatusSchema = z.object({
+  signature: z.string(),
+  status: exitStatusValueSchema,
+  failure: exitFailureSchema.nullable(),
+})
+export type ExitStatus = z.infer<typeof exitStatusSchema>

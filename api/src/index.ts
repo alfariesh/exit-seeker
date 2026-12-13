@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 
 import { handleError, handleNotFound } from './lib/errors'
 import { authRoutes } from './routes/auth'
+import { exitRoutes } from './routes/exits'
 import { faviconRoutes } from './routes/favicon'
 import { healthRoutes } from './routes/health'
 import { meRoutes } from './routes/me'
@@ -20,6 +21,7 @@ app.route('/v1/rpc', rpcRoutes)
 app.route('/v1/wallets', walletRoutes)
 app.route('/v1/sample-wallets', sampleWalletRoutes)
 app.route('/v1/tokens', tokenRoutes)
+app.route('/v1/exits', exitRoutes)
 
 app.notFound(handleNotFound)
 app.onError(handleError)

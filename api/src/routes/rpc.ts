@@ -54,7 +54,7 @@ rpcRoutes.post('/', async (c) => {
     return c.body(upstream, 200, { 'content-type': 'application/json' })
   } catch (err) {
     if (!(err instanceof SolanaRpcError)) throw err
-    console.error(JSON.stringify({ msg: 'rpc_upstream_error', kind: err.kind }))
+    console.error(JSON.stringify({ msg: 'rpc_upstream_error', kind: err.kind, status: err.status ?? null }))
     if (err.kind === 'rate_limited') {
       throw new AppError(503, 'upstream_busy', 'The Solana network service is busy. Try again in a moment.')
     }

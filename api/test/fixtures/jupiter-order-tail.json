@@ -1,0 +1,80 @@
+{
+  "_note": "Real Jupiter Swap API v2 GET /order answer, 2026-12-13, keyless: selling 1,000 TAIL for USDC with a sample wallet (which holds TAIL) as taker. The transaction is unsigned.",
+  "swapType": "aggregator",
+  "inAmount": "1000000000",
+  "outAmount": "86774",
+  "otherAmountThreshold": "85906",
+  "swapMode": "ExactIn",
+  "slippageBps": 100,
+  "priceImpactPct": "-0.038523911843442754",
+  "routePlan": [
+    {
+      "percent": 100,
+      "bps": 10000,
+      "usdValue": 0.08675636856063795,
+      "swapInfo": {
+        "ammKey": "EuPCLZ467QPcSw9JruvhTbLV3JbCsBsjrzV7to6hvF49",
+        "label": "Meteora DAMM v2",
+        "inputMint": "7nutA3kwRriaeaMXqNgGBaKZFRFNPZ1c1P6QV9KAETCH",
+        "outputMint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+        "inAmount": "1000000000",
+        "outAmount": "180"
+      }
+    },
+    {
+      "percent": 100,
+      "bps": 10000,
+      "usdValue": 0.08675636856063795,
+      "swapInfo": {
+        "ammKey": "5BUwFW4nRbftYTDMbgxykoFWqWHPzahFSNAaaaJtVKsq",
+        "label": "Perps",
+        "inputMint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+        "outputMint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+        "inAmount": "180",
+        "outAmount": "26665"
+      }
+    },
+    {
+      "percent": 100,
+      "bps": 10000,
+      "usdValue": 0.08675636856063795,
+      "swapInfo": {
+        "ammKey": "5SHjDACvwtox5nY8kpWNYyaceWjtTG8C6L821D9Gtpjf",
+        "label": "Meteora DLMM",
+        "inputMint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+        "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "inAmount": "26665",
+        "outAmount": "86860"
+      }
+    }
+  ],
+  "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "feeBps": 10,
+  "platformFee": {
+    "feeBps": 10,
+    "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  },
+  "taker": "6GeteZvhByTRwmK39rda8GXoPdtS3Qrq6phEhcqPrhGx",
+  "gasless": false,
+  "jitOptimized": false,
+  "signatureFeeLamports": 5000,
+  "signatureFeePayer": "6GeteZvhByTRwmK39rda8GXoPdtS3Qrq6phEhcqPrhGx",
+  "prioritizationFeeLamports": 980,
+  "prioritizationFeePayer": "6GeteZvhByTRwmK39rda8GXoPdtS3Qrq6phEhcqPrhGx",
+  "rentFeeLamports": 0,
+  "rentFeePayer": "6GeteZvhByTRwmK39rda8GXoPdtS3Qrq6phEhcqPrhGx",
+  "transaction": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQACDE5M/VrfMXJE8a+yvVASZPiJepZsrvIrfX9lB4/PHUAFFwPjkfhGRmEOmlvhhGiK1ynRz0ucxMOxjwDRRboQdtsmu9JKJ1rjfPnjsjHYdgHCrlAB+dYA3F5fPOb+pjsweTtyt/AfFdAk3nKFJcwF1BTEyFX3IL17AJWZPt6exn2nRKO716UP6M7s9m63VWt7oTUO3z/kMqSNiGI2AR87/hVFxhvm0pLfQsXzBgLc35IisLFhZisQa5dlFwhEA3NpFluJVB22cgn9ywKsyD/FPdXOZXwK40xTS8qJNN0GKsVqc3s0P6n0eBPoOLlUk8j2rzLyShJoP7wjT1GqKH6y2vrB9UeqplvPpe6EAS/xvgXpas7CucmfW0ZxjQKJCL2G3swUDrjJ6rNev4dM+hhUxyKb/fiMcOdJtam0wZxZ7QzZAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAEedVb8jHAbu50xW7OaBUH/bGy3qP0jlECsc2iVrwTj/OA7vSeZq0d373RazLzZGgA7WeLd8AvfzwwNGvqfOdYAwoABQKKrwMACgAJA9YPAAAAAAAAC04ZAAUGDAEcGBsbGQsMJy4PBgIODRweGRsbJx8nCzEZAgQmLRUWLy8XFBsdMSIlFiwgKSskLyEqIwswEQMTEAQMFBgSMBkbGygwBwgJCxoy0ZhTk3z+2OkOAMqaOwAAAAD2UgEAAAAAAGQACgAAAAMAAABsECcAATQQJwECJhAnAgMEKb+VBypPvwTfcXWT5zi8zCEnKBXCRxqA2fn1VbDUhCUBNwQoEQEUrRiFq3l2cBESH4IPew+Iw3Zn/r5zeDm4Polbn3GeKzQDQEE9AT+8cNG/PiqJ9d25enoMm1XvWDScROiBzGAi3cHfOffDvgSTiouRANQgngGW2641FHHl+VE5BtnPf6CGelnvi3EH345ZgdvlBCxWPDMVVzpDSzFQLlVPN0XCPTA0UjtGL8NO",
+  "lastValidBlockHeight": "458970799",
+  "inputMint": "7nutA3kwRriaeaMXqNgGBaKZFRFNPZ1c1P6QV9KAETCH",
+  "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "router": "metis",
+  "guaranteedPrice": false,
+  "requestId": "01a26ece-f8ef-757a-bc73-26641d418010",
+  "inUsdValue": 0.09023247653197113,
+  "outUsdValue": 0.08675636856063795,
+  "swapUsdValue": 0.08675636856063795,
+  "priceImpact": -3.8523911843442753,
+  "mode": "ultra",
+  "transactionVersion": 0,
+  "totalTime": 172
+}
