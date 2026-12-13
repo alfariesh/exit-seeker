@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 0.1 — Prepare the Mac and the phone (the owner renames the folder first, see below)
+- **Next phase:** 0.2 — Scaffold the app from the template (needs the owner's package-id answer, item 3)
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -22,7 +22,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | Phase | Title | Status | Date | Notes |
 |---|---|---|---|---|
 | — | Planning docs | ✅ | 2026-12-12 | PRODUCT, DESIGN, DATA, ARCHITECTURE, ROADMAP, SUBMISSION, DECISIONS, CLAUDE.md |
-| 0.1 | Prepare the Mac and the phone | ⬜ | | |
+| 0.1 | Prepare the Mac and the phone | ✅ | 2026-12-13 | 23 GB free, doctor passes, phone `device`, `scripts/env.sh` |
 | 0.2 | Scaffold the app from the template | ⬜ | | |
 | 0.3 | Wallet on the phone, connect and sign | ⬜ | | |
 | 0.4 | Backend skeleton, deployed | ⬜ | | |
@@ -58,8 +58,8 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 
 | # | What | Needed for | Status |
 |---|---|---|---|
-| 1 | Rename the project folder to a path without spaces, then open a new session there | before 0.1 | open |
-| 2 | Approve freeing disk space to ≥ 15 GB (12 GB free on 2026-12-13) | 0.1 | open |
+| 1 | Rename the project folder to a path without spaces, then open a new session there | before 0.1 | done 2026-12-13 |
+| 2 | Approve freeing disk space to ≥ 15 GB (12 GB free on 2026-12-13) | 0.1 | done 2026-12-13 (23 GB free) |
 | 3 | Confirm the Android package id (`com.exitapp.mobile`) | 0.2 | open |
 | 4 | Install Solflare or Phantom on the Redmi 10C and create a new, empty test wallet | 3.2 at the latest (0.3 uses the Fake Wallet) | open |
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | open |
@@ -88,6 +88,13 @@ Record here anything a later session must know and that is not obvious from the 
 - (review) `gh` and `wrangler` are already logged in on this Mac. The CoinGecko account behind the `coingecko`
   MCP has 500,000 credits/month at 500 requests/min.
 - (review) Renaming the folder starts a fresh Claude project memory; everything a session needs is in `docs/`.
+- (0.1) `solana-mobile` CLI 0.7.0 doctor: all checks pass for the physical-device workflow; it warns about the
+  missing emulator — expected and intended (physical phones only).
+- (0.1) Free disk space moves fast on this Mac: another Claude session builds an iOS app ("Tabuh") in the iOS
+  Simulator and took ~3 GB within minutes. Re-check `df -h /` before every Android build; never delete that
+  project's simulator or build folders. Gradle (`~/.gradle/caches`, 10 GB) and npm caches were kept on purpose —
+  they speed up our builds.
+- (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
 ## Ideas parked for later (not in any phase)
 
@@ -95,6 +102,15 @@ Record here anything a later session must know and that is not obvious from the 
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 
 ## Session log
+
+### 2026-12-13 — Phase 0.1 done
+- Folder already renamed to `long-tail`; git (branch `main`) and the docs commit already existed.
+- Disk: 9.5 GB free at start, 6.4 GB minutes later (other session's iOS build). With the owner's approval deleted
+  old Xcode build folders (Syarat, MudMath), the CocoaPods cache, Expo Go simulator copies, the simulator
+  "Claude - iPhone 17", the uv cache and unreferenced pnpm packages → 23 GB free.
+- Added `scripts/env.sh` (`ANDROID_HOME`, `JAVA_HOME` = Temurin 17, `ANDROID_SERIAL=ee0761e9`).
+- Checks: `df` 23 GB · path without space · doctor "Ready" · phone `device` · `git log` shows the first commit.
+- Next: 0.2 (owner confirms the package id `com.exitapp.mobile`).
 
 ### 2026-12-13 — Owner's corrections after the review
 - The owner is on Workers Paid: limits, the watched-pool cap (60 → 150) and the credit budget updated (D-018).
