@@ -10,10 +10,12 @@ import { rpcRoutes } from './routes/rpc'
 import { sampleWalletRoutes } from './routes/sample-wallets'
 import { tokenRoutes } from './routes/tokens'
 import { walletRoutes } from './routes/wallets'
+import { wellKnownRoutes } from './routes/well-known'
 
 const app = new Hono<{ Bindings: Env }>()
 
 app.route('/favicon.ico', faviconRoutes)
+app.route('/.well-known', wellKnownRoutes)
 app.route('/v1/health', healthRoutes)
 app.route('/v1/auth', authRoutes)
 app.route('/v1/me', meRoutes)

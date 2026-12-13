@@ -336,6 +336,32 @@ describe('POST /v1/exits/submit', () => {
     expect(forwarded).toEqual({ requestId: 'req-1', signedTransaction: signed })
   })
 
+  it('drops the cached holdings of a wallet that just sold, and keeps them after a failed sale', async () => {
+    const sold = newWallet()
+    const failed = newWallet()
+    for (const w of [sold, failed]) {
+      await env.DB.prepare("INSERT INTO cache (key, value, expires_at) VALUES (?1, '{}', 4102444800)")
+        .bind(`cg:e1:${w}`)
+        .run()
+    }
+    fakeUpstreams({
+      execute: () => json({ status: 'Success', signature: '5'.repeat(88), code: 0, totalOutputAmount: '1' }),
+    })
+    await send('POST', '/v1/exits/submit', sold, {
+      requestId: 'r',
+      signedTransaction: buildTransaction([sold], [true]),
+    })
+    fakeUpstreams({ execute: () => json({ status: 'Failed', signature: '5'.repeat(88), code: -1006, error: 'x' }) })
+    await send('POST', '/v1/exits/submit', failed, {
+      requestId: 'r',
+      signedTransaction: buildTransaction([failed], [true]),
+    })
+    const left = await env.DB.prepare('SELECT key FROM cache WHERE key IN (?1, ?2)')
+      .bind(`cg:e1:${sold}`, `cg:e1:${failed}`)
+      .all<{ key: string }>()
+    expect(left.results.map((r) => r.key)).toEqual([`cg:e1:${failed}`])
+  })
+
   it('reports a failed execution with its reason and signature', async () => {
     const wallet = newWallet()
     fakeUpstreams({ execute: () => json({ status: 'Failed', signature: '4'.repeat(88), code: -1005, error: 'x' }) })
@@ -430,6 +456,25 @@ describe('GET /v1/exits/:signature', () => {
     const body = exitStatusSchema.parse(await response.json())
     expect(body.status).toBe(expected)
     expect(body.signature).toBe(signature)
+  })
+
+  it("drops the cached holdings once the wallet's sale is confirmed on chain", async () => {
+    const wallet = newWallet()
+    await env.DB.prepare("INSERT INTO cache (key, value, expires_at) VALUES (?1, '{}', 4102444800)")
+      .bind(`cg:e1:${wallet}`)
+      .run()
+    fakeUpstreams({ signatureStatus: { confirmationStatus: 'processed', err: null } })
+    await send('GET', `/v1/exits/${signature}`, wallet)
+    const count = async () =>
+      (
+        await env.DB.prepare('SELECT COUNT(*) AS n FROM cache WHERE key = ?1')
+          .bind(`cg:e1:${wallet}`)
+          .first<{ n: number }>()
+      )?.n
+    expect(await count()).toBe(1)
+    fakeUpstreams({ signatureStatus: { confirmationStatus: 'confirmed', err: null } })
+    await send('GET', `/v1/exits/${signature}`, wallet)
+    expect(await count()).toBe(0)
   })
 
   it('refuses something that is not a signature', async () => {

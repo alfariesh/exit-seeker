@@ -18,3 +18,7 @@ export async function writeCacheRow(db: D1Database, key: string, value: string, 
     .bind(key, value, expiresAt)
     .run()
 }
+
+export async function deleteCacheRow(db: D1Database, key: string): Promise<void> {
+  await db.prepare('DELETE FROM cache WHERE key = ?1').bind(key).run()
+}

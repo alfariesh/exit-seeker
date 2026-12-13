@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { readCacheRow, writeCacheRow } from '../db/cache'
+import { deleteCacheRow, readCacheRow, writeCacheRow } from '../db/cache'
 
 // Two-level response cache (ARCHITECTURE.md §4.3): L1 is a small in-isolate map, L2 the D1 `cache` table shared
 // by every isolate. An entry records when it was stored, so one entry can be "fresh" for a short TTL and still
@@ -65,6 +65,15 @@ export async function cachePut(
   memory.set(key, { dropAt: nowMs + keepSeconds * 1000, json })
   trimMemory()
   await writeCacheRow(db, key, json, Math.floor(nowMs / 1000) + keepSeconds)
+}
+
+/**
+ * Drops `key` from D1 and from this isolate's memory. Another isolate may still answer from its own memory until
+ * that entry stops being fresh.
+ */
+export async function cacheDelete(db: D1Database, key: string): Promise<void> {
+  memory.delete(key)
+  await deleteCacheRow(db, key)
 }
 
 function remember(key: string, json: string, nowMs: number): void {

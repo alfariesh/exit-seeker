@@ -102,3 +102,14 @@ export const EXIT_SUBMITS_PER_MINUTE = 10
 export const EXIT_STATUS_PER_MINUTE = 60
 /** A v0 transaction is at most 1232 bytes; its base64 is about 1644 characters. */
 export const EXIT_MAX_TRANSACTION_BASE64 = 4096
+
+/** The Android app wallets see as the caller (app.json `android.package`). */
+export const ANDROID_PACKAGE = 'com.exitapp.mobile'
+/**
+ * SHA-256 of the certificates that sign the APK, as Digital Asset Links writes them. Public values: wallets use them
+ * to check that the app calling them belongs to our identity origin (D-040). Today only the debug keystore's;
+ * the release keystore's is added in 6.1.
+ */
+export const ANDROID_CERT_FINGERPRINTS = [
+  'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C',
+]

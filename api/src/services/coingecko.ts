@@ -18,7 +18,7 @@ import {
 } from '../config/constants'
 import { addCoinGeckoCall, readCoinGeckoCalls, utcDay } from '../db/usage'
 import type { WalletBalanceRow } from '../domain/portfolio'
-import { cacheGet, cachePut } from '../lib/cache'
+import { cacheDelete, cacheGet, cachePut } from '../lib/cache'
 import { AppError } from '../lib/errors'
 import { TokenBucket } from '../lib/limiter'
 
@@ -245,7 +245,7 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
 
   /** E1: the wallet's 100 largest holdings on Solana. Fresh for 60 s; kept 24 h as a fallback. */
   async function getWalletBalances(address: string): Promise<WalletBalances> {
-    const key = `cg:e1:${address}`
+    const key = walletBalancesKey(address)
     const now = deps.now()
     const cached = await cacheGet(env.DB, key, z.array(walletBalanceRowSchema), PORTFOLIO_FRESH_SECONDS, now)
     if (cached && cached.ageSeconds < PORTFOLIO_FRESH_SECONDS) {
@@ -331,7 +331,15 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
     return body.current_remaining_monthly_calls
   }
 
-  return { getWalletBalances, getTokenMetadata, getRemainingCredits, cachedRequest }
+  /**
+   * After a sale the cached holdings are wrong: drop them so the next portfolio read asks CoinGecko again. The
+   * 24-hour fallback goes too, so a CoinGecko failure right then shows an error rather than the sold token (D-040).
+   */
+  async function forgetWalletBalances(address: string): Promise<void> {
+    await cacheDelete(env.DB, walletBalancesKey(address))
+  }
+
+  return { getWalletBalances, forgetWalletBalances, getTokenMetadata, getRemainingCredits, cachedRequest }
 }
 
 export type CoinGeckoClient = ReturnType<typeof createCoinGeckoClient>
@@ -339,4 +347,8 @@ export type CoinGeckoClient = ReturnType<typeof createCoinGeckoClient>
 function logUpstream(path: string, attempt: number, status: number | null, outcome: string): void {
   // The path holds public addresses only; the key travels in a header and is never logged.
   console.warn(JSON.stringify({ msg: 'coingecko_call_failed', path, attempt, status, outcome }))
+}
+
+function walletBalancesKey(address: string): string {
+  return `cg:e1:${address}`
 }

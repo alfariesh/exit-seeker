@@ -211,6 +211,8 @@ exitRoutes.post('/submit', requireSession, async (c) => {
       }
   if (!result.success) {
     console.warn(JSON.stringify({ msg: 'exit_execute_failed', code: result.code }))
+  } else {
+    await createCoinGeckoClient(c.env).forgetWalletBalances(wallet)
   }
   return c.json(body)
 })
@@ -230,5 +232,7 @@ exitRoutes.get('/:signature', requireSession, async (c) => {
     throw rpcAppError(err)
   }
   const body: ExitStatus = { signature, ...exitStatusFrom(status) }
+  // A sale that landed after a `pending` submit is only seen here.
+  if (body.status === 'confirmed') await createCoinGeckoClient(c.env).forgetWalletBalances(c.var.wallet)
   return c.json(body)
 })
