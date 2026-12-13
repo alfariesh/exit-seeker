@@ -18,7 +18,7 @@
   A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Redmi 10C — Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13).
   Galaxy S23+ (`RRCW3043Z7L`) — Phantom and Solflare (the owner's, empty wallets), and Exit's release APK with the
-  D-035 fix, signed out.
+  D-035 fix, signed in with the Solflare wallet (DVLt…WVuy).
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
 - **Open blockers:** see "Waiting on the owner"
 
