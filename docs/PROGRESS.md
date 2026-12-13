@@ -5,7 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 0.3 — Wallet on the phone, connect and sign (needs owner item 15 first)
+- **Next phase:** 0.3 — Wallet on the phone, connect and sign
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -72,7 +72,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
 | 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
 | 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | done 2026-12-13 |
-| 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | open |
+| 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
 
@@ -107,6 +107,8 @@ Record here anything a later session must know and that is not obvious from the 
 - (0.2) After the owner turned off "Verify apps over USB", `adb install` succeeded at once (no MIUI window).
 - (0.2) Taps from the Mac need MIUI's "USB debugging (Security settings)" (`persist.security.adbinput`=1). It read
   1 in 0.1 and 0 after item 14; with 0, `input tap` and argent taps fail (`INJECT_EVENTS` SecurityException).
+  MIUI switches it back off by itself unless the phone is signed in to a Mi account with a SIM and mobile data;
+  the owner re-enabled it that way (reads 1 again). Quick test: `adb -s ee0761e9 shell input keyevent 0` (no output = allowed).
 - (0.2) Open the dev build on Metro with
   `adb -s ee0761e9 reverse tcp:8081 tcp:8081` then
   `adb -s ee0761e9 shell am start -a android.intent.action.VIEW -d "exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" com.exitapp.mobile`.
