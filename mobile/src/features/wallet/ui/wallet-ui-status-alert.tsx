@@ -1,4 +1,5 @@
 import { Alert } from 'heroui-native'
+import { AlertIcon } from '@/components/alert-icon'
 
 type WalletUiStatusAlertProps = {
   description: string
@@ -9,7 +10,9 @@ type WalletUiStatusAlertProps = {
 export function WalletUiStatusAlert({ description, status, title }: WalletUiStatusAlertProps) {
   return (
     <Alert status={status}>
-      <Alert.Indicator />
+      <Alert.Indicator>
+        <AlertIcon status={status} />
+      </Alert.Indicator>
       <Alert.Content>
         <Alert.Title>{title}</Alert.Title>
         <Alert.Description>{description}</Alert.Description>

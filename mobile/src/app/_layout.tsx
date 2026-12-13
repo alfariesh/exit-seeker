@@ -1,6 +1,6 @@
 import '../global.css'
 
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
 import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
@@ -33,27 +33,21 @@ function AppTabs() {
       <Tabs.Screen
         name="(wallet)"
         options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
-          ),
+          tabBarIcon: ({ color, size }) => <Icon color={color as string} name="wallet" size={size} />,
           title: 'Wallet',
         }}
       />
       <Tabs.Screen
         name="tools"
         options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
-          ),
+          tabBarIcon: ({ color, size }) => <Icon color={color as string} name="tools" size={size} />,
           title: 'Tools',
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
+          tabBarIcon: ({ color, size }) => <Icon color={color as string} name="settings" size={size} />,
           title: 'Settings',
         }}
       />

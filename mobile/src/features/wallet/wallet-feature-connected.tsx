@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
 import type { Account, useMobileWallet } from '@wallet-ui/react-native-kit'
 import { Link } from 'expo-router'
 import { Button } from 'heroui-native/button'
@@ -24,7 +24,7 @@ export function WalletFeatureConnected({
       <Link asChild href="./activity">
         <Button variant="outline">
           <View className="flex-row items-center justify-center gap-2">
-            <Ionicons color={tintColor} name="time-outline" size={18} />
+            <Icon color={tintColor} name="clock" size={18} />
             <Button.Label>Activity</Button.Label>
           </View>
         </Button>

@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { Chip } from 'heroui-native/chip'
 import { Description } from 'heroui-native/description'
@@ -47,7 +47,7 @@ export function AppClusterSwitcher({
                 <Label className={cn('text-base font-semibold', isSelected ? 'text-accent' : 'text-foreground')}>
                   {cluster.label}
                 </Label>
-                {isActive ? <Ionicons color={successColor} name="checkmark-circle" size={16} /> : null}
+                {isActive ? <Icon color={successColor} name="checkCircle" size={16} /> : null}
               </View>
               <Description>{cluster.url || 'No RPC URL configured.'}</Description>
             </View>

@@ -44,6 +44,12 @@ while IFS= read -r f; do
 done < <(git ls-files --cached --others --exclude-standard | grep -v -x 'scripts/check-secrets.sh')
 scan_files "${files[@]}"
 
+# Licensed content that must stay out of the public repository (D-026): the Hugeicons Pro icon data.
+if git ls-files --cached --error-unmatch mobile/src/components/icon/icon-data.generated.ts >/dev/null 2>&1; then
+  echo "licensed file tracked by git: mobile/src/components/icon/icon-data.generated.ts (Hugeicons Pro, D-026)"
+  found=1
+fi
+
 if [ "${1:-}" != "" ]; then
   apk="$1"
   tmp=$(mktemp -d)

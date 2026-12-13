@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { useState } from 'react'
 import { Button } from 'heroui-native/button'
@@ -25,7 +25,7 @@ export function SettingsFeatureCluster() {
       <Card className="gap-4 p-5">
         <Card.Body className="gap-1">
           <View className="flex-row items-center gap-2">
-            <Ionicons color={tintColor} name="server-outline" size={22} />
+            <Icon color={tintColor} name="server" size={22} />
             <Card.Title className="text-xl font-bold">Cluster</Card.Title>
           </View>
           <Card.Description className="leading-relaxed">RPC and wallet authorization target.</Card.Description>
@@ -42,7 +42,7 @@ export function SettingsFeatureCluster() {
         <Card className="gap-4 p-5">
           <Card.Body className="gap-1">
             <View className="flex-row items-center gap-2">
-              <Ionicons color={tintColor} name="link-outline" size={22} />
+              <Icon color={tintColor} name="link" size={22} />
               <Card.Title className="text-xl font-bold">{selectedCluster.label} URL</Card.Title>
             </View>
             <Card.Description className="leading-relaxed">

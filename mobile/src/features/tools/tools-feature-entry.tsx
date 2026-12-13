@@ -1,13 +1,13 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
+import type { IconName } from '@/components/icon/icon'
 import { Link } from 'expo-router'
 import { Card } from 'heroui-native/card'
-import type { ComponentProps } from 'react'
 import { Pressable, View } from 'react-native'
 
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 
-type ToolIcon = ComponentProps<typeof Ionicons>['name']
+type ToolIcon = IconName
 type ToolItem = {
   description: string
   href: `/tools/${string}`
@@ -21,7 +21,7 @@ const toolItems = [
   {
     description: 'Run the example wallet requests for signing in, signing messages, and sending transactions.',
     href: '/tools/wallet-actions',
-    icon: 'wallet-outline',
+    icon: 'wallet',
     id: 'wallet-actions',
     summary: 'Wallet examples for signing in, signing messages, and sending transactions.',
     title: 'Wallet actions',
@@ -38,9 +38,9 @@ export function ToolsFeatureEntry() {
           <Pressable accessibilityRole="button">
             <Card className="gap-2 p-5">
               <View className="flex-row items-center gap-2">
-                <Ionicons color={tintColor} name={item.icon} size={22} />
+                <Icon color={tintColor} name={item.icon} size={22} />
                 <Card.Title className="flex-1 text-xl font-bold">{item.title}</Card.Title>
-                <Ionicons color={tintColor} name="chevron-forward" size={18} />
+                <Icon color={tintColor} name="chevronRight" size={18} />
               </View>
               <Card.Description className="leading-relaxed">{item.description}</Card.Description>
             </Card>

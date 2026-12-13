@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useThemeColor } from 'heroui-native/hooks'
 import { ListGroup } from 'heroui-native/list-group'
 import { Skeleton } from 'heroui-native/skeleton'
@@ -9,7 +8,9 @@ import type { Grade } from '@/lib/api/contract'
 import { gradeCopy, holdingCopy } from '@/lib/copy'
 import { formatUsd } from '@/lib/format'
 import { GradeChip } from './grade-chip'
+import { Icon } from './icon/icon'
 import { Money } from './money'
+import { tightLineBox } from './number-style'
 import { TokenAmount } from './token-amount'
 import { TokenIcon } from './token-icon'
 
@@ -54,25 +55,18 @@ export function HoldingRow({
       </ListGroup.ItemPrefix>
       <ListGroup.ItemContent className="gap-1">
         <View className="flex-row items-center gap-2">
-          <Typography numberOfLines={1} truncate weight="semibold">
+          <Typography numberOfLines={1} style={tightLineBox.body} truncate weight="semibold">
             {symbol}
           </Typography>
-          {isArmed ? (
-            <Ionicons
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-              color={mutedColor}
-              name="notifications"
-              size={14}
-            />
-          ) : null}
+          {isArmed ? <Icon color={mutedColor} name="bell" size={14} /> : null}
           <GradeChip grade={grade} />
         </View>
         <TokenAmount balance={balance} color="muted" numberOfLines={1} type="body-sm" />
       </ListGroup.ItemContent>
       <ListGroup.ItemSuffix>
         <View className="items-end gap-1">
-          <Money value={exitValueUsd} weight="semibold" />
+          {/* Same line box as the symbol, so both columns keep their two lines level. */}
+          <Money style={tightLineBox.body} value={exitValueUsd} weight="semibold" />
           <Money color="muted" type="body-sm" value={paperValueUsd} />
         </View>
       </ListGroup.ItemSuffix>

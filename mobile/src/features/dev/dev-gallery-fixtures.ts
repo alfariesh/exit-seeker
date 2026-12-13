@@ -94,7 +94,7 @@ export const sampleHoldings: HoldingRowProps[] = [
 
 export const sampleSignals: SignalRowProps[] = [
   {
-    icon: 'water-outline',
+    icon: 'liquidity',
     tone: 'danger',
     segments: [
       { text: 'Pools hold ' },
@@ -105,7 +105,7 @@ export const sampleSignals: SignalRowProps[] = [
     ],
   },
   {
-    icon: 'swap-vertical-outline',
+    icon: 'swapVertical',
     tone: 'caution',
     segments: [
       { text: '74', strong: true },
@@ -115,7 +115,7 @@ export const sampleSignals: SignalRowProps[] = [
     ],
   },
   {
-    icon: 'people-outline',
+    icon: 'users',
     tone: 'neutral',
     segments: [
       { text: 'Top 10 wallets hold ' },
@@ -125,8 +125,8 @@ export const sampleSignals: SignalRowProps[] = [
       { text: '.' },
     ],
   },
-  { icon: 'lock-closed-outline', tone: 'good', segments: [{ text: 'Minting is disabled.' }] },
-  { icon: 'snow-outline', tone: 'danger', segments: [{ text: 'Accounts can be frozen by the issuer.' }] },
+  { icon: 'lock', tone: 'good', segments: [{ text: 'Minting is disabled.' }] },
+  { icon: 'freeze', tone: 'danger', segments: [{ text: 'Accounts can be frozen by the issuer.' }] },
 ]
 
 export const sampleNumbers = {

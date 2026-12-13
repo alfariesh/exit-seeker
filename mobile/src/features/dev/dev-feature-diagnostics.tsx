@@ -8,6 +8,7 @@ import { Typography } from 'heroui-native/text'
 import { useRef } from 'react'
 import { Text, View } from 'react-native'
 
+import { AlertIcon } from '@/components/alert-icon'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { isApiError } from '@/lib/api/api-error'
 import { appBuild, appVersion } from '@/lib/app-info'
@@ -34,7 +35,9 @@ export function DevFeatureDiagnostics() {
         <Card.Title className="text-lg font-bold">{devCopy.backendSection}</Card.Title>
         {!isOnline ? (
           <Alert status="warning">
-            <Alert.Indicator />
+            <Alert.Indicator>
+              <AlertIcon status="warning" />
+            </Alert.Indicator>
             <Alert.Content>
               <Alert.Title>{commonCopy.offlineTitle}</Alert.Title>
               <Alert.Description>
@@ -62,7 +65,9 @@ export function DevFeatureDiagnostics() {
         )}
         {health.isError && isOnline ? (
           <Alert status="danger">
-            <Alert.Indicator />
+            <Alert.Indicator>
+              <AlertIcon status="danger" />
+            </Alert.Indicator>
             <Alert.Content>
               <Alert.Title>{devCopy.errorTitle}</Alert.Title>
               <Alert.Description>

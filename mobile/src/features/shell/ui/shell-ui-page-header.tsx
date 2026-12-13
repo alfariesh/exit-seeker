@@ -1,5 +1,6 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
-import type { ComponentProps, ReactNode } from 'react'
+import { Icon } from '@/components/icon/icon'
+import type { IconName } from '@/components/icon/icon'
+import type { ReactNode } from 'react'
 import { Text, View } from 'react-native'
 
 export function ShellUiPageHeader({
@@ -33,13 +34,13 @@ export function ShellUiHeaderTitle({
   title,
 }: {
   foregroundColor: string
-  icon: ComponentProps<typeof Ionicons>['name']
+  icon: IconName
   tintColor: string
   title: string
 }) {
   return (
     <View style={{ alignItems: 'center', flexDirection: 'row', gap: 8 }}>
-      <Ionicons color={tintColor} name={icon} size={22} />
+      <Icon color={tintColor} name={icon} size={22} />
       <Text className="text-xl font-semibold" style={{ color: foregroundColor }}>
         {title}
       </Text>

@@ -2,7 +2,7 @@ import { Button } from 'heroui-native/button'
 import { ListGroup } from 'heroui-native/list-group'
 import { Typography } from 'heroui-native/text'
 import type { PropsWithChildren } from 'react'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { View } from 'react-native'
 
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { GradeChip } from '@/components/grade-chip'
 import { HoldingRow, HoldingRowSkeleton } from '@/components/holding-row'
+import { ListDivider } from '@/components/list-divider'
 import { Money } from '@/components/money'
 import { OfflineBanner } from '@/components/offline-banner'
 import { Percent } from '@/components/percent'
@@ -74,8 +75,11 @@ export function DevFeatureGallery() {
       </Section>
       <Section title={devCopy.sectionHoldings}>
         <ListGroup>
-          {sampleHoldings.map((holding) => (
-            <HoldingRow key={holding.symbol} {...holding} onPress={() => undefined} />
+          {sampleHoldings.map((holding, index) => (
+            <Fragment key={holding.symbol}>
+              {index > 0 ? <ListDivider inset="token" /> : null}
+              <HoldingRow {...holding} onPress={() => undefined} />
+            </Fragment>
           ))}
         </ListGroup>
         <Labelled label={devCopy.loadingRow}>
@@ -90,7 +94,7 @@ export function DevFeatureGallery() {
             <SignalRow key={signal.icon} {...signal} />
           ))}
           <SignalRow
-            icon="trending-down-outline"
+            icon="trendDown"
             segments={[{ text: 'Price in the last 24 hours.' }]}
             tone="caution"
             value={<Percent kind="change" value={-12.4} weight="semibold" />}
@@ -106,7 +110,7 @@ export function DevFeatureGallery() {
         <EmptyState
           action={{ label: devCopy.emptyAction, onPress: () => undefined }}
           description={devCopy.emptyDescription}
-          icon="wallet-outline"
+          icon="wallet"
           title={devCopy.emptyTitle}
         />
         <ErrorState message={apiErrorCopy.network} onRetry={() => undefined} />
@@ -153,34 +157,34 @@ function SettingsSection() {
       <ListGroup>
         <SettingRow
           description={devCopy.settingSampleWalletDescription}
-          icon="albums-outline"
+          icon="sampleWallets"
           onPress={() => undefined}
           title={devCopy.settingSampleWallet}
         />
+        <ListDivider inset="icon" />
         <SettingRow
           description={devCopy.settingHideDustDescription}
-          icon="eye-off-outline"
+          icon="viewOff"
           title={devCopy.settingHideDust}
           trailing={{ kind: 'switch', isSelected: hideDust, onSelectedChange: setHideDust }}
         />
+        <ListDivider inset="icon" />
         <SettingRow
-          icon="checkmark-circle-outline"
+          icon="checkCircle"
           title={devCopy.settingNotifications}
           tone="success"
           trailing={{ kind: 'value', text: devCopy.settingNotificationsDescription }}
         />
+        <ListDivider inset="icon" />
         <SettingRow
           description={devCopy.settingBatteryDescription}
-          icon="warning-outline"
+          icon="warning"
           onPress={() => undefined}
           title={devCopy.settingBattery}
           tone="warning"
         />
-        <SettingRow
-          icon="information-circle-outline"
-          title={devCopy.settingVersion}
-          trailing={{ kind: 'value', text: '0.1.0 (1)' }}
-        />
+        <ListDivider inset="icon" />
+        <SettingRow icon="info" title={devCopy.settingVersion} trailing={{ kind: 'value', text: '0.1.0 (1)' }} />
       </ListGroup>
     </Section>
   )

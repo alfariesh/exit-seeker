@@ -38,7 +38,7 @@ repeats the same values so a wrong first frame is still dark. Do not hard-code c
       --danger: oklch(0.66 0.22 25);               /* Trapped, No exit, alarms */
       --danger-foreground: var(--eclipse);         /* dark text on solid danger: 5.1:1 (white was 3.4:1, D-025) */
       --info: oklch(0.76 0.10 235);                /* Thin */
-      --radius: 0.875rem;
+      --radius: 0.25rem;                           /* HeroUI × 3 = 12px cards; buttons 8px; chips pills (D-026) */
     }
     @variant light { /* identical values — the app is dark only */ }
   }
@@ -122,7 +122,8 @@ HeroUI primitives ad hoc.
 | Money | `Typography` | `Money`, `Percent`, `TokenAmount`, `TimeAgo` |
 | Attribution | — | `CoinGeckoAttribution` |
 
-Not in HeroUI Native (free): icons → `@expo/vector-icons` (Ionicons, already in the template);
+Not in HeroUI Native (free): icons → Hugeicons Pro *stroke-sharp* through `<Icon name=…>` (`src/components/icon/`,
+D-026; HeroUI's built-in icons are replaced with it too); token images → SVG squircles (`src/lib/squircle-path.ts`);
 price chart → `react-native-wagmi-charts`; pull to refresh → RN `RefreshControl`.
 Do **not** install `heroui-native-pro` (paid).
 
@@ -131,6 +132,14 @@ Conventions:
 - `onPress`, never `onClick`. Compound components (`<Button><Button.Label>…`).
 - Variants for wrappers with `tv()` from `tailwind-variants`.
 - Fields inside a `Card`/`Surface` set `variant="secondary"` explicitly (HeroUI 1.1.2 behaviour).
+- Buttons follow Cloudflare Kumo's look (reference only, D-026): 8px corners, 1px edge, faint shadow, a 1px light
+  line on filled buttons, labels in `--foreground` except primary/danger. Set once in `global.css`; heights
+  36 / 48 / 52 dp (sm / md / lg).
+- Cards are flat fills: no border, no shadow (`--surface-shadow: none`). Segmented controls and switches use 8px
+  corners, not pills.
+- Rows in a list card are separated by `<ListDivider>`: a hairline from where the text starts to the card edge.
+- Text centred next to a chip uses `tightLineBox` (Inter's natural line height, no Android font padding);
+  otherwise Android sits the text 3 dp low and the chip looks raised.
 
 ## 6. Screens
 

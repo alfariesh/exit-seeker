@@ -1,5 +1,5 @@
 import Constants from 'expo-constants'
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
 import { Link } from 'expo-router'
 import { Card } from 'heroui-native/card'
 import { PressableFeedback } from 'heroui-native/pressable-feedback'
@@ -23,9 +23,9 @@ export function SettingsFeatureEntry() {
             <Card className="gap-2 overflow-hidden p-5">
               <PressableFeedback.Ripple animation={{ backgroundColor: { value: tintColor } }} />
               <View className="flex-row items-center gap-2">
-                <Ionicons color={tintColor} name="server-outline" size={22} />
+                <Icon color={tintColor} name="server" size={22} />
                 <Card.Title className="flex-1 text-xl font-bold">Cluster</Card.Title>
-                <Ionicons color={tintColor} name="chevron-forward" size={18} />
+                <Icon color={tintColor} name="chevronRight" size={18} />
               </View>
               <Card.Description className="leading-relaxed">RPC and wallet authorization target.</Card.Description>
             </Card>
@@ -37,9 +37,9 @@ export function SettingsFeatureEntry() {
               <Card className="gap-2 overflow-hidden p-5">
                 <PressableFeedback.Ripple animation={{ backgroundColor: { value: tintColor } }} />
                 <View className="flex-row items-center gap-2">
-                  <Ionicons color={tintColor} name="pulse-outline" size={22} />
+                  <Icon color={tintColor} name="activity" size={22} />
                   <Card.Title className="flex-1 text-xl font-bold">{devCopy.entryTitle}</Card.Title>
-                  <Ionicons color={tintColor} name="chevron-forward" size={18} />
+                  <Icon color={tintColor} name="chevronRight" size={18} />
                 </View>
                 <Card.Description className="leading-relaxed">{devCopy.entryDescription}</Card.Description>
               </Card>
@@ -52,9 +52,9 @@ export function SettingsFeatureEntry() {
               <Card className="gap-2 overflow-hidden p-5">
                 <PressableFeedback.Ripple animation={{ backgroundColor: { value: tintColor } }} />
                 <View className="flex-row items-center gap-2">
-                  <Ionicons color={tintColor} name="color-palette-outline" size={22} />
+                  <Icon color={tintColor} name="palette" size={22} />
                   <Card.Title className="flex-1 text-xl font-bold">{devCopy.galleryTitle}</Card.Title>
-                  <Ionicons color={tintColor} name="chevron-forward" size={18} />
+                  <Icon color={tintColor} name="chevronRight" size={18} />
                 </View>
                 <Card.Description className="leading-relaxed">{devCopy.galleryEntryDescription}</Card.Description>
               </Card>

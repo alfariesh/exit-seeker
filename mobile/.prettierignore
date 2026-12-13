@@ -9,3 +9,5 @@ pnpm-lock.yaml
 .agents
 agent
 src/uniwind-types.d.ts
+# Generated from Hugeicons Pro, git-ignored (D-026)
+src/components/icon/icon-data.generated.ts

@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
 import type { Lamports } from '@solana/kit'
 import { Account } from '@wallet-ui/react-native-kit'
 import { Card } from 'heroui-native/card'
@@ -35,14 +35,14 @@ export function WalletFeatureBalance({ account }: { account: Account }) {
       <Card.Body className="gap-3">
         <View className="gap-1">
           <View className="flex-row items-center gap-2">
-            <Ionicons color={tintColor} name="cash-outline" size={22} />
+            <Icon color={tintColor} name="money" size={22} />
             <Card.Title className="flex-1 text-xl font-bold">Balance</Card.Title>
             <Pressable
               accessibilityLabel="Refresh balance"
               disabled={balance.isFetching}
               onPress={() => void balance.refetch()}
             >
-              <Ionicons color={tintColor} name={balance.isFetching ? 'sync-outline' : 'refresh-outline'} size={20} />
+              <Icon color={tintColor} name="refresh" size={20} />
             </Pressable>
           </View>
         </View>

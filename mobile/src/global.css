@@ -51,7 +51,7 @@
       --segment-foreground: var(--foreground);
       --focus: var(--accent);
       --link: var(--foreground);
-      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --surface-shadow: 0 0 #0000; /* cards are flat fills, no ring or shadow (D-026) */
       --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.2) inset;
       --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
@@ -93,7 +93,7 @@
       --segment-foreground: var(--foreground);
       --focus: var(--accent);
       --link: var(--foreground);
-      --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+      --surface-shadow: 0 0 #0000; /* cards are flat fills, no ring or shadow (D-026) */
       --overlay-shadow: 0 0 1px 0 rgba(255, 255, 255, 0.2) inset;
       --field-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     }
@@ -101,7 +101,9 @@
 }
 
 @theme {
-  --radius: 0.875rem;
+  /* HeroUI derives every radius from this one (cards and sheets use 3×, chips 1.5×, fields 1.75×): 4px gives
+     12px cards, the Kumo-like tighter look (D-026). Buttons are set to 8px below. */
+  --radius: 0.25rem;
 
   /* Inter, embedded by the expo-font config plugin (app.json). On Android the family name is the file name.
      HeroUI needs all four or none. */
@@ -113,4 +115,86 @@
 
 @theme inline {
   --color-info: var(--info);
+}
+
+/*
+ * Buttons in the spirit of Cloudflare's Kumo (design reference only, nothing installed — D-026): 8px corners, a
+ * 1px edge, a faint shadow, and a 1px light line along the top of filled buttons. Heights stay touch-friendly:
+ * 36 / 48 / 52 dp. These rules override HeroUI's own button classes, so every HeroUI button takes this look.
+ */
+@layer components {
+  .button__root--size-sm {
+    height: calc(var(--spacing) * 9);
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .button__root--size-md {
+    height: calc(var(--spacing) * 12);
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .button__root--size-lg {
+    height: calc(var(--spacing) * 13);
+    padding-inline: calc(var(--spacing) * 5);
+  }
+  .button__root--size-sm,
+  .button__root--size-md,
+  .button__root--size-lg,
+  .button__background--size-sm,
+  .button__background--size-md,
+  .button__background--size-lg {
+    border-radius: var(--radius-2xl);
+  }
+
+  .button__root--variant-primary {
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--accent) 80%, black);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, var(--accent) 65%, white),
+      0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  }
+  .button__root--variant-danger {
+    border-width: 1px;
+    border-color: color-mix(in oklab, var(--danger) 80%, black);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, var(--danger) 65%, white),
+      0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  }
+  .button__root--variant-secondary,
+  .button__root--variant-danger-soft {
+    background-color: var(--surface);
+    border-width: 1px;
+    border-color: var(--border);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  }
+  .button__root--variant-tertiary {
+    background-color: var(--surface-secondary);
+  }
+  .button__root--variant-outline {
+    border-color: var(--border);
+  }
+
+  .button__label--variant-secondary,
+  .button__label--variant-tertiary,
+  .button__label--variant-outline,
+  .button__label--variant-ghost {
+    color: var(--foreground);
+  }
+  .button__label--variant-danger-soft {
+    color: var(--danger);
+  }
+
+  /* Segmented control and switch: rounded like the buttons, not pill-shaped (D-026). */
+  .tabs__list--variant-primary,
+  .tabs__list-background,
+  .tabs__scroll-view--variant-primary {
+    border-radius: var(--radius-2xl);
+  }
+  .tabs__indicator--variant-primary {
+    border-radius: calc(var(--radius-2xl) - 2px);
+  }
+  .switch__root {
+    border-radius: var(--radius-2xl);
+  }
+  .switch__thumb {
+    border-radius: calc(var(--radius-2xl) - 2px);
+  }
 }

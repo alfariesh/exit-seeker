@@ -3,6 +3,7 @@ import { Alert } from 'heroui-native/alert'
 import { commonCopy, stateCopy } from '@/lib/copy'
 import { formatTimeAgo, UNKNOWN } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
+import { AlertIcon } from './alert-icon'
 
 export type OfflineBannerProps = {
   /** When the cached data on screen was fetched; omit when nothing is cached. */
@@ -16,7 +17,9 @@ export function OfflineBanner({ updatedAt, className }: OfflineBannerProps) {
   const age = formatTimeAgo(updatedAt, now)
   return (
     <Alert accessibilityLiveRegion="polite" className={className} status="warning">
-      <Alert.Indicator />
+      <Alert.Indicator>
+        <AlertIcon status="warning" />
+      </Alert.Indicator>
       <Alert.Content>
         <Alert.Title>{commonCopy.offlineTitle}</Alert.Title>
         <Alert.Description>

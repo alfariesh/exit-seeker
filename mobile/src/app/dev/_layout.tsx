@@ -15,7 +15,7 @@ export default function DevLayout() {
           headerTitle: () => (
             <ShellUiHeaderTitle
               foregroundColor={foregroundColor}
-              icon="pulse-outline"
+              icon="activity"
               tintColor={tintColor}
               title={devCopy.title}
             />
@@ -29,7 +29,7 @@ export default function DevLayout() {
           headerTitle: () => (
             <ShellUiHeaderTitle
               foregroundColor={foregroundColor}
-              icon="color-palette-outline"
+              icon="palette"
               tintColor={tintColor}
               title={devCopy.galleryTitle}
             />

@@ -19,12 +19,7 @@ export default function WalletLayout() {
         options={{
           headerRight: () => <ClusterUiSelect contentWidth={280} triggerClassName="min-w-36 rounded-xl px-3 py-2" />,
           headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="wallet-outline"
-              tintColor={tintColor}
-              title="Wallet"
-            />
+            <ShellUiHeaderTitle foregroundColor={foregroundColor} icon="wallet" tintColor={tintColor} title="Wallet" />
           ),
           title: 'Wallet',
         }}
@@ -34,12 +29,7 @@ export default function WalletLayout() {
         options={{
           headerRight: () => <ClusterUiSelect contentWidth={280} triggerClassName="min-w-36 rounded-xl px-3 py-2" />,
           headerTitle: () => (
-            <ShellUiHeaderTitle
-              foregroundColor={foregroundColor}
-              icon="time-outline"
-              tintColor={tintColor}
-              title="Activity"
-            />
+            <ShellUiHeaderTitle foregroundColor={foregroundColor} icon="clock" tintColor={tintColor} title="Activity" />
           ),
           title: 'Activity',
         }}

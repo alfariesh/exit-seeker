@@ -18,3 +18,6 @@ build/
 *.aab
 
 .DS_Store
+
+# Hugeicons Pro data, built from the owner's licensed copy (D-026) — never commit
+mobile/src/components/icon/icon-data.generated.ts

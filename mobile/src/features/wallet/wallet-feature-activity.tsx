@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Icon } from '@/components/icon/icon'
 import { getExplorerUrl, useMobileWallet } from '@wallet-ui/react-native-kit'
 import type { Account } from '@wallet-ui/react-native-kit'
 import * as Linking from 'expo-linking'
@@ -124,7 +124,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
           <View className="gap-1">
             <View className="flex-row items-center justify-between gap-3">
               <View className="flex-row items-center gap-2">
-                <Ionicons color={tintColor} name="time-outline" size={22} />
+                <Icon color={tintColor} name="clock" size={22} />
                 <Card.Title className="text-xl font-bold">Activity</Card.Title>
               </View>
               <Button
@@ -135,7 +135,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                 variant="ghost"
                 onPress={() => void activity.refetch()}
               >
-                <Ionicons color={tintColor} name={activity.isFetching ? 'sync-outline' : 'refresh-outline'} size={20} />
+                <Icon color={tintColor} name="refresh" size={20} />
               </Button>
             </View>
             <Card.Description className="leading-relaxed">
@@ -187,7 +187,7 @@ function WalletFeatureActivityList({ account }: { account: Account }) {
                                 {ellipsify(transaction.signature)}
                               </Text>
                             </Pressable>
-                            <Ionicons color={tintColor} name="open-outline" size={16} />
+                            <Icon color={tintColor} name="externalLink" size={16} />
                           </View>
                           <Chip color={transactionStatus.color} size="sm" variant="soft">
                             {transactionStatus.label}

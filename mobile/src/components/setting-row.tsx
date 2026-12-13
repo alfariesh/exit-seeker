@@ -1,9 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useThemeColor } from 'heroui-native/hooks'
 import { ListGroup } from 'heroui-native/list-group'
 import { Switch } from 'heroui-native/switch'
 import { Typography } from 'heroui-native/text'
-import type { ComponentProps } from 'react'
+import { Icon } from './icon/icon'
+import type { IconName } from './icon/icon'
 
 export type SettingRowTrailing =
   | { kind: 'chevron' }
@@ -13,7 +13,7 @@ export type SettingRowTrailing =
 export type SettingRowTone = 'default' | 'success' | 'warning' | 'danger'
 
 export type SettingRowProps = {
-  icon: ComponentProps<typeof Ionicons>['name']
+  icon: IconName
   title: string
   description?: string
   /** Colours the icon; delivery-health rows use it to show what needs a fix. */
@@ -47,19 +47,17 @@ export function SettingRow({
       onPress={press}
     >
       <ListGroup.ItemPrefix>
-        <Ionicons
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          color={iconColor[tone]}
-          name={icon}
-          size={22}
-        />
+        <Icon color={iconColor[tone]} name={icon} size={22} />
       </ListGroup.ItemPrefix>
       <ListGroup.ItemContent>
         <ListGroup.ItemTitle>{title}</ListGroup.ItemTitle>
         {description ? <ListGroup.ItemDescription>{description}</ListGroup.ItemDescription> : null}
       </ListGroup.ItemContent>
-      {trailing.kind === 'chevron' ? <ListGroup.ItemSuffix /> : null}
+      {trailing.kind === 'chevron' ? (
+        <ListGroup.ItemSuffix>
+          <Icon color={muted} name="chevronRight" size={16} />
+        </ListGroup.ItemSuffix>
+      ) : null}
       {trailing.kind === 'value' ? (
         <ListGroup.ItemSuffix>
           <Typography color="muted" type="body-sm">

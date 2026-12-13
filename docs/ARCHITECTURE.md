@@ -97,7 +97,8 @@ except through `features/<name>/index.ts`.
 | Network state | `expo-network` → React Query `onlineManager`; `AppState` → `focusManager` | offline queries pause and resume (D-023) |
 | Cache persistence | `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister` over MMKV | opt-in per query with `meta.persist` (D-023) |
 | Charts | `react-native-wagmi-charts ^3` | no native code; fallback `react-native-gifted-charts` (D-009) |
-| Icons | `@expo/vector-icons` (Ionicons) | already in the template |
+| Icons | Hugeicons Pro *stroke-sharp*, built by `scripts/build-icons.mjs` from the owner's licensed copy into a git-ignored file; drawn with `react-native-svg` | D-026 — never commit the generated file |
+| Squircles | SVG path from `src/lib/squircle-path.ts`, drawn with `react-native-svg` | token icons; D-026 |
 | Fonts | Inter from `@expo-google-fonts/inter`, embedded by the `expo-font` config plugin | family per weight, e.g. `Inter_600SemiBold` (D-024) |
 | Notifications | `expo-notifications ~58` + local module `exit-alarm` | §7 |
 | Widget | `react-native-android-widget ^0.26` | §8 |

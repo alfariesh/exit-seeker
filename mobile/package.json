@@ -1,12 +1,12 @@
 {
   "name": "mobile",
   "scripts": {
-    "android": "expo run:android",
+    "android": "npm run icons && expo run:android",
     "android:build": "expo prebuild -p android",
-    "build": "tsc --noEmit && npm run android:build",
-    "check": "npm run sync:contract:check && tsc --noEmit && npm run lint:check && npm run format:check && npm run test",
+    "build": "npm run icons && tsc --noEmit && npm run android:build",
+    "check": "npm run icons && npm run sync:contract:check && tsc --noEmit && npm run lint:check && npm run format:check && npm run test",
     "ci": "tsc --noEmit && npm run lint:check && npm run format:check && npm run android:build",
-    "dev": "expo start --clear --dev-client --reset-cache",
+    "dev": "npm run icons && expo start --clear --dev-client --reset-cache",
     "doctor": "npx -y expo-doctor@latest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -16,7 +16,8 @@
     "start": "expo start",
     "web": "expo start --web",
     "test": "vitest run",
-    "sync:contract:check": "node ../scripts/sync-contract.mjs --check"
+    "sync:contract:check": "node ../scripts/sync-contract.mjs --check",
+    "icons": "node ../scripts/build-icons.mjs"
   },
   "displayName": "Mobile example",
   "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",

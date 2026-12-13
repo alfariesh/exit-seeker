@@ -1,30 +1,75 @@
-import type { AvatarSize } from 'heroui-native/avatar'
-import { Avatar } from 'heroui-native/avatar'
+import { useThemeColor } from 'heroui-native/hooks'
+import { Typography } from 'heroui-native/text'
+import { useId, useState } from 'react'
+import { StyleSheet, View } from 'react-native'
+import Svg, { ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg'
+
+import { squirclePath } from '@/lib/squircle-path'
+
+export type TokenIconSize = 'sm' | 'md' | 'lg'
+
+const sizes: Record<TokenIconSize, { box: number; letters: 'body-xs' | 'body-sm' | 'body' }> = {
+  sm: { box: 32, letters: 'body-xs' },
+  md: { box: 40, letters: 'body-sm' },
+  lg: { box: 56, letters: 'body' },
+}
+
+// A quarter of the side with full smoothing: the curve then runs from the middle of each side, the app-icon
+// squircle (D-026).
+const RADIUS_RATIO = 0.25
+const SMOOTHING = 1
 
 export type TokenIconProps = {
   symbol: string
   iconUrl: string | null | undefined
-  size?: AvatarSize
-  className?: string
+  size?: TokenIconSize
 }
 
-/** The token's image, or its first letters while the image loads, when it fails, or when there is none. */
-export function TokenIcon({ symbol, iconUrl, size = 'md', className }: TokenIconProps) {
+/** The token's image clipped to a squircle; its first letters show when there is no image or it has not loaded. */
+export function TokenIcon({ symbol, iconUrl, size = 'md' }: TokenIconProps) {
+  const fill = useThemeColor('surface-tertiary')
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
+  // useId gives ":r1:"-style ids; SVG url(#…) references need a plain name.
+  const clipId = `squircle-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
+  const { box, letters } = sizes[size]
+  const path = squirclePath({ size: box, radius: box * RADIUS_RATIO, smoothing: SMOOTHING })
+  const isLoaded = Boolean(iconUrl) && loadedUrl === iconUrl
+
   return (
-    <Avatar
+    <View
       accessibilityElementsHidden
-      alt={symbol}
-      className={className}
-      color="default"
+      className="items-center justify-center"
       importantForAccessibility="no-hide-descendants"
-      size={size}
-      variant="soft"
+      style={{ width: box, height: box }}
     >
-      {iconUrl ? <Avatar.Image source={{ uri: iconUrl }} /> : null}
-      {/* No fade-in: on the Redmi the entering animation sometimes stayed at opacity 0 after a reload, leaving
-          an empty circle. Letters that appear at once are also cheaper in long lists. */}
-      <Avatar.Fallback animation="disabled">{initials(symbol)}</Avatar.Fallback>
-    </Avatar>
+      <Svg height={box} style={StyleSheet.absoluteFill} width={box}>
+        <Path d={path} fill={fill} />
+      </Svg>
+      {/* Letters sit under the image: they show while it loads, and stay visible if it fails. Android does not
+          always report the load, so they are only dropped once it does (for images with transparent parts). */}
+      {isLoaded ? null : (
+        <Typography color="muted" type={letters} weight="semibold">
+          {initials(symbol)}
+        </Typography>
+      )}
+      {iconUrl ? (
+        <Svg height={box} style={StyleSheet.absoluteFill} width={box}>
+          <Defs>
+            <ClipPath id={clipId}>
+              <Path d={path} />
+            </ClipPath>
+          </Defs>
+          <SvgImage
+            clipPath={`url(#${clipId})`}
+            height={box}
+            href={{ uri: iconUrl }}
+            onLoad={() => setLoadedUrl(iconUrl)}
+            preserveAspectRatio="xMidYMid slice"
+            width={box}
+          />
+        </Svg>
+      ) : null}
+    </View>
   )
 }
 

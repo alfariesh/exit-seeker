@@ -1,9 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
+import { Icon } from './icon/icon'
+import type { IconName } from './icon/icon'
 import { tabularNums } from './number-style'
 
 export type SignalTone = 'neutral' | 'good' | 'caution' | 'danger'
@@ -12,7 +13,7 @@ export type SignalTone = 'neutral' | 'good' | 'caution' | 'danger'
 export type SignalSegment = { text: string; strong?: boolean }
 
 export type SignalRowProps = {
-  icon: ComponentProps<typeof Ionicons>['name']
+  icon: IconName
   segments: SignalSegment[]
   tone?: SignalTone
   /** Optional value on the right, already formatted (e.g. `<Percent kind="change" … />`). */
@@ -27,13 +28,7 @@ export function SignalRow({ icon, segments, tone = 'neutral', value }: SignalRow
 
   return (
     <View accessible accessibilityLabel={sentence} className="min-h-12 flex-row items-center gap-3 py-2">
-      <Ionicons
-        accessibilityElementsHidden
-        importantForAccessibility="no"
-        color={toneColor[tone]}
-        name={icon}
-        size={20}
-      />
+      <Icon color={toneColor[tone]} name={icon} size={20} />
       <Typography className="flex-1" type="body-sm">
         {segments.map((segment, index) =>
           segment.strong ? (

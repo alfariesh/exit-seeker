@@ -29,7 +29,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 0.4 | Backend skeleton, deployed | ✅ | 2026-12-13 | D-022; health live, 9 tables remote, secrets set by the owner |
 | 0.5 | App talks to the backend | ✅ | 2026-12-13 | D-023; Diagnostics "Backend: OK", offline and error states on the Redmi (`docs/evidence/phase-0.5-*.png`) |
 | 1.1 | Theme and base setup | ✅ | 2026-12-13 | D-024; dark tokens, Inter, TrueSheet; `docs/evidence/phase-1.1-*.png` |
-| 1.2 | Shared components and gallery | ✅ | 2026-12-13 | D-025; 16 components, `dev/gallery`; `docs/evidence/phase-1.2-*.png` |
+| 1.2 | Shared components and gallery | ✅ | 2026-12-13 | D-025, D-026 (owner's design corrections); 16 components, `dev/gallery`; `docs/evidence/phase-1.2-*.png` |
 | 1.3 | Navigation shell with mock screens | ⬜ | | |
 | 2.1 | Portfolio API | ⬜ | | |
 | 2.2 | Portfolio screen, live | ⬜ | | |
@@ -159,6 +159,13 @@ Record here anything a later session must know and that is not obvious from the 
   (or Settings → Gallery in dev builds).
 - (1.2) HeroUI `Avatar.Fallback` fades in; after a JS reload the fade sometimes stayed invisible. `TokenIcon`
   turns that animation off (D-025).
+- (1.2) `react-native-fast-squircle` 1.1.7 builds on RN 0.88 but draws a plain rounded square (measured on the
+  Redmi); squircles are drawn with `react-native-svg` instead (D-026).
+- (1.2) Android puts a text's extra line height and font padding above the glyphs: a 16/24 text sits ~3 dp low
+  next to a 12/16 chip label. `tightLineBox` in `src/components/number-style.ts` fixes it (D-026).
+- (1.2) `react-native-svg`'s `Image` does not always fire `onLoad` on Android (local asset over Metro).
+- (1.2) Icons come from the owner's Hugeicons Pro folder via `npm run icons`; the generated
+  `icon-data.generated.ts` is git-ignored and `check-secrets.sh` fails if it is ever tracked (D-026).
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
 ## Ideas parked for later (not in any phase)
@@ -170,6 +177,16 @@ Record here anything a later session must know and that is not obvious from the 
 - The template's Settings footer reads `mobile/package.json` ("Exit v0.0.0"); use `src/lib/app-info.ts` (0.1.0) when Settings is rebuilt (5.3).
 
 ## Session log
+
+### 2026-12-13 — Phase 1.2 design corrections (owner review, D-026)
+- Icons: every Ionicons use and HeroUI's built-in list/alert icons replaced by Hugeicons Pro stroke-sharp through
+  `<Icon name=…>`; SVG data built locally from the owner's licensed copy, never committed.
+- Token icons are real squircles (SVG path, smoothing 1); cards are 12px flat fills without border; buttons in
+  Kumo's style (8px, 1px edge, top highlight on filled); segmented control and switch 8px, not pills.
+- Grade chip now level with the symbol (0.4 dp off, was 3.5 dp); hairline dividers between list rows start at
+  the text and run to the card edge.
+- Checked on the Redmi with a rebuilt APK: `docs/evidence/phase-1.2-fix-*.png` (wallet tab, grades and
+  squircles, holding rows, settings rows and picker, buttons and states, destructive dialog).
 
 ### 2026-12-13 — Phase 1.2 done
 - `src/lib/format.ts`: USD (four ranges incl. subscript zeros), percent, change, gap, token amounts, time ago,

@@ -1,12 +1,12 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { Button } from 'heroui-native/button'
 import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
-import type { ComponentProps } from 'react'
 import { View } from 'react-native'
+import { Icon } from './icon/icon'
+import type { IconName } from './icon/icon'
 
 export type EmptyStateProps = {
-  icon: ComponentProps<typeof Ionicons>['name']
+  icon: IconName
   title: string
   description: string
   action?: { label: string; onPress: () => void }
@@ -17,7 +17,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
   const mutedColor = useThemeColor('muted')
   return (
     <View className="items-center gap-3 px-4 py-8">
-      <Ionicons accessibilityElementsHidden importantForAccessibility="no" color={mutedColor} name={icon} size={40} />
+      <Icon color={mutedColor} name={icon} size={40} />
       <Typography align="center" type="h5">
         {title}
       </Typography>

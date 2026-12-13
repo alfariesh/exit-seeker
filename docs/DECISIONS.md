@@ -355,3 +355,45 @@
   the browser with `Linking`, never fetched. It lives in `attributionCopy.url` (`src/lib/copy.ts`).
 - **Icons are hidden from screen readers** in the shared components (Ionicons renders a glyph character, which
   TalkBack read as an empty item and which put a stray comma at the start of row labels).
+
+## D-026 — Owner's design corrections to Phase 1.2: icons, squircles, radius, buttons, alignment
+- **Date:** 2026-12-13 · **Status:** accepted (the owner, acting as UI/UX lead, after seeing the gallery)
+- **Icons: Hugeicons Pro *stroke-sharp*, kept out of the repository.** The owner wants every icon from their
+  licensed Hugeicons Pro stroke-sharp set (`@hugeicons-pro/core-stroke-sharp` 4.3.4, local SVG export). The Pro
+  licence forbids Pro SVGs in a public repository ("Not in the repository itself", hugeicons.com licensing
+  FAQ) but allows the icons inside a shipped app as long as they are not offered as downloadable files. The repo
+  must be public (Phase 6.3), so — the owner's choice of three options — only the *names* are committed
+  (`src/components/icon/icon-names.ts`); `scripts/build-icons.mjs` reads the SVGs from `HUGEICONS_SVG_DIR`
+  (default `~/Documents/huge-icons/svg/stroke-sharp`) into the git-ignored `icon-data.generated.ts`, run by
+  `npm run icons` before `check`, `dev`, `android` and `build`. Without the folder (a fresh clone) every icon
+  becomes a neutral square placeholder, so the public repo still compiles and runs. `check-secrets.sh` fails if
+  the generated file is ever tracked. Drawn with `react-native-svg`'s `SvgXml` (already a dependency). Every
+  `@expo/vector-icons` use is gone, and HeroUI's own icons (list chevron, alert indicators) are passed ours
+  as children; `@expo/vector-icons` stays installed only because the template ships it.
+- **Token icons are squircles.** First tried `react-native-fast-squircle` 1.1.7 (native view). On the Redmi
+  its corners measured as a plain circular arc (radius 12 dp, no smoothing): it patches React Native's internal
+  background drawables, which do not take its path on RN 0.88. It was removed. The squircle is now an SVG path
+  (`src/lib/squircle-path.ts`, Figma's corner-smoothing method, unit-tested) drawn with `react-native-svg`
+  (already a dependency): radius 25 % of the side, smoothing 1, so each curve runs from the middle of a side.
+  The token image is clipped to it; the letters sit under the image, show while it loads and when it fails, and
+  are dropped once Android reports the load. HeroUI `Avatar` is no longer used for tokens.
+- **Radius and cards.** `--radius` 0.875rem was multiplied by HeroUI (cards, sheets, alerts, dialogs use 3×),
+  giving ~42px cards. Now 0.25rem: 12px cards, 6–7px fields, buttons 8px, grade chips stay pills
+  (`rounded-full`). The segmented control (percent picker) and the switch are 8px too, not pills. Cards are flat
+  fills: `--surface-shadow` is none, so there is no 1px ring (the owner's reference: a plain filled card).
+- **Row dividers.** Rows inside a list card are separated by a hairline (`<ListDivider inset=…>`, HeroUI
+  `Separator` thin) that starts where the row's text starts and runs to the card's right edge, so the leading
+  icons stay one clean column.
+- **Buttons after Kumo** (Cloudflare's design system, used as a reference only — nothing copied or installed):
+  8px corners, 1px edge, faint drop shadow, a 1px lighter line along the top of filled buttons, foreground
+  labels on secondary/ghost/outline (the green label is now only on primary), `danger-soft` reads as Kumo's
+  "secondary destructive". Kumo's 36–40px desktop heights are raised to 36 / 48 / 52 dp for touch (DESIGN §4).
+  Done by overriding HeroUI's button classes in `global.css`, so every `Button` in the app follows it.
+- **Chip alignment.** On the Redmi the grade chip sat 3.5 dp above the symbol: rows centred the boxes, and
+  Android places Inter's glyphs low in their line box. Baseline alignment changed nothing on Android. The
+  cause: Android puts all of a text's extra line height (16/24 body, 12/16 chip label) and its font padding above
+  the glyphs. Text centred against a chip now uses Inter's natural line height without font padding
+  (`tightLineBox`: 20 for body, 15 for xs); measured offset after the fix 0.4 dp. The exit value on the right uses
+  the same box so both columns keep their second lines level.
+- **HeroUI Pro considered, not used.** The owner asked to consider it; CLAUDE.md rule 9 forbids the paid
+  `heroui-native-pro`, and none of these corrections needs it. Open for the owner to decide.
