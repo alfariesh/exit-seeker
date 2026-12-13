@@ -171,6 +171,17 @@ export function formatClockTime(value: string | number | null | undefined, local
   return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
+/**
+ * The time of a point on the price chart, in the phone's time zone: `14:05` on the 24 h chart, `12 Dec, 14:00` on
+ * the 7 d chart. Fixed patterns, so the label does not change width with the locale.
+ */
+export function formatChartTime(value: Maybe<number>, range: '24h' | '7d'): string {
+  if (!isFiniteNumber(value)) return UNKNOWN
+  const date = new Date(value)
+  const clock = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  return range === '24h' ? clock : `${date.getDate()} ${MONTHS[date.getMonth()]}, ${clock}`
+}
+
 export function formatText(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === '') return UNKNOWN
   if (typeof value === 'number' && !Number.isFinite(value)) return UNKNOWN

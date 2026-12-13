@@ -5,17 +5,17 @@ import { View } from 'react-native'
 
 import { Money } from '@/components/money'
 import { tabularNums } from '@/components/number-style'
-import type { TokenPool } from '@/lib/fixtures/tokens'
+import type { TokenPool } from '@/lib/api/contract'
 import { formatPercent } from '@/lib/format'
 import { tokenCopy } from '../token-copy'
 
-/** The pools a sale would go through, largest first, with how much each could absorb. */
-export function TokenUiPools({ pools }: { pools: TokenPool[] }) {
-  if (pools.length === 0) {
+/** The pools a sale would go through, largest first, with how much each could pay out. */
+export function TokenUiPools({ pools, isUnavailable }: { pools: TokenPool[]; isUnavailable: boolean }) {
+  if (isUnavailable || pools.length === 0) {
     return (
       <View className="rounded-3xl bg-surface p-4">
         <Typography color="muted" type="body-sm">
-          {tokenCopy.poolsEmpty}
+          {isUnavailable ? tokenCopy.poolsUnavailable : tokenCopy.poolsEmpty}
         </Typography>
       </View>
     )
@@ -32,13 +32,13 @@ export function TokenUiPools({ pools }: { pools: TokenPool[] }) {
                 {pool.dexName}
               </Typography>
               <Typography color="muted" numberOfLines={1} type="body-xs">
-                {pool.pairLabel}
+                {pool.confidence === 'low' ? `${pool.pairLabel} · ${tokenCopy.poolRough}` : pool.pairLabel}
               </Typography>
             </View>
             <View className="items-end gap-0.5">
               <Money type="body-sm" value={pool.sellSideUsd} weight="semibold" />
               <Typography color="muted" style={tabularNums} type="body-xs">
-                {tokenCopy.poolShare(formatPercent(pool.sharePct))}
+                {pool.sharePct === null ? tokenCopy.poolNotUsed : tokenCopy.poolShare(formatPercent(pool.sharePct))}
               </Typography>
             </View>
           </View>

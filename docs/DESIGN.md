@@ -125,7 +125,8 @@ HeroUI primitives ad hoc.
 
 Not in HeroUI Native (free): icons → Hugeicons Pro *stroke-sharp* through `<Icon name=…>` (`src/components/icon/`,
 D-026; HeroUI's built-in icons are replaced with it too); token images → SVG squircles (`src/lib/squircle-path.ts`);
-price chart → `react-native-wagmi-charts`; pull to refresh → RN `RefreshControl`.
+price chart → `react-native-wagmi-charts` (its cursor and path maths; the line itself is drawn once as a static SVG,
+D-034); pull to refresh → RN `RefreshControl`.
 Do **not** install `heroui-native-pro` (paid).
 
 Conventions:

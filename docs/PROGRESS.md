@@ -5,16 +5,16 @@
 
 ## Current state
 
-- **Next phase:** 2.4 (Token detail screen, live). 3.2 still waits for the owner's real-wallet check (~10 min,
-  owner item 4); everything else in 3.2 passed with the Fake Wallet.
+- **Next phase:** 3.3 (Exit API). 3.2 still waits for the owner's real-wallet check (~10 min, owner item 4);
+  everything else in 3.2 passed with the Fake Wallet.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, with the 2.5 JS and
-  the 3.2 native modules, installed 2026-12-13 — runs without Metro. Exit's app data was cleared for the 2.5
-  first-run test (owner's OK), so it starts on Welcome; the Fake Wallet's own data was not touched.
+- **App on the phone:** **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, with the 2.4 JS and
+  the 3.2 native modules, installed 2026-12-13 — runs without Metro. Signed out, in sample mode (the owner's
+  real-wallet check starts from Welcome → Leave or Settings → Sign out).
   A debug build installs over it (same signer) with `npm run android`.
 - **Wallets on the phone:** Fake Wallet (`com.solana.mobilewalletadapter.fakewallet`, 2026-12-13); no real wallet yet
 - **Backend URL:** https://exit-api.alfarieshsalman.workers.dev (`GET /v1/health`)
@@ -38,7 +38,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 2.1 | Portfolio API | ✅ | 2026-12-13 | D-028; `GET /v1/wallets/:address/portfolio` live, cache 60 s, 58 api tests |
 | 2.2 | Portfolio screen, live | ✅ | 2026-12-13 | D-029; live portfolio for watch/owner, paste, pull to refresh, hide dust, offline cold start; `docs/evidence/phase-2.2-*.png` |
 | 2.3 | Token detail API | ✅ | 2026-12-13 | D-033; `GET /v1/tokens/:mint` + `/chart` live, matched GeckoTerminal by hand; 163 api tests; `docs/evidence/phase-2.3-live-check.txt` |
-| 2.4 | Token detail screen, live | ⬜ | | |
+| 2.4 | Token detail screen, live | ✅ | 2026-12-13 | D-034; live detail + chart (wagmi cursor, static line), block states, info sheets; `docs/evidence/phase-2.4-*.png` |
 | 2.5 | Sample wallets and first-run polish | ✅ | 2026-12-13 | D-032; 3 live sample wallets, 5 grades, first run 20.5 s on the Redmi; `docs/evidence/phase-2.5-*` |
 | 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
 | 3.2 | Connect and sign in from the app | 🟨 | 2026-12-13 | D-031; all done with the Fake Wallet, debug and release variant; waiting for the owner's real-wallet check; `docs/evidence/phase-3.2-*.png` |
@@ -81,6 +81,17 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (2.4) wagmi-charts 3.0.1 `LineChart.Path` animates its SVG's width every frame while touched (62 % late frames on
+  the Redmi); draw `path`/`area` from `LineChartDimensionsContext` yourself (D-034). A child with
+  `position: absolute` as the only content of `<LineChart>` collapses it to zero height and the cursor never fires.
+- (2.4) Measure smoothness with `adb -s ee0761e9 shell dumpsys gfxinfo com.exitapp.mobile reset`, a scripted
+  argent `gesture-custom` drag (Down, Moves, Up with `interpolate`), then `dumpsys gfxinfo` ("Janky frames").
+  Measure on a production-mode bundle (`expo start --no-dev --minify`), never on the dev bundle.
+- (2.4) The session guard sends a client-only `setViewMode({ kind: 'owner' })` without a session back to Welcome
+  ("You are signed out") — owner-mode UI checks need a real Fake Wallet sign-in.
+- (2.4) Settings → Developer forced states can be set from argent's debugger too:
+  `__r(<id of src/lib/dev-data-state.ts>).$devDataState.set('loading'|'error'|'empty'|'offline'|'ready')`.
 
 - (2.3) Live pump-fun curves price at `(SOL + 30) / (tokens + 279.9 M)` (D-033); CoinGecko lists curves of other
   tokens quoted in yours (e.g. "TENT / Rent"), which are not exits.
@@ -257,10 +268,9 @@ Record here anything a later session must know and that is not obvious from the 
 
 - Settings switches alarm sound and speak the alarm are saved but nothing reads them yet (4.5); each says so on
   screen. Hide dust is wired since 2.2.
-- Token-detail types are in `api/src/contract.ts` since 2.3; 2.4 deletes the fixture types in
-  `mobile/src/lib/fixtures/tokens.ts` when the screen goes live.
-- 2.4: the portfolio list (Level 0) and the detail (Level 1) can show different grades for one token (D-033);
-  consider a line on the detail such as "Checked against each pool" so the change is not a surprise.
+- The portfolio list (Level 0) and the detail (Level 1) still show different grades for some tokens (TAIL: tight vs
+  no exit). 2.4 explains it on the detail (estimate line, D-034); the list itself could say "estimate" more
+  clearly — consider in 5.3.
 - Negative cache for unknown mints (404s cost no credit but use the per-minute limit) if the poller or abuse makes
   it matter.
 - `@solana-mobile/skr-genesis-token` and `@solana-mobile/skr-domain` are still installed but unused after the
@@ -284,6 +294,24 @@ Record here anything a later session must know and that is not obvious from the 
 - Report the wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug upstream once the repository is public (D-031).
 
 ## Session log
+
+### 2026-12-13 — Phase 2.4 done
+- Token screen live: `useToken(mint, wallet)` (`GET /v1/tokens/:mint?wallet=`) and `useTokenChart` per range,
+  persisted; 404 → empty state; title from the cached portfolio while loading. Fixtures and `chart-path.ts` deleted.
+- Blocks: position / price / pools / PnL / security + holders each say "unavailable" in place; chart has loading,
+  error with retry and empty. Info sheets (ⓘ) for exit value, why, pools, PnL. Footer: owner without the token →
+  Exit disabled with the reason; read-only modes keep their explanation. Counts grouped (`1,801 sells`).
+- Chart: `react-native-wagmi-charts` 3.0.1 (pure JS, no rebuild); scrub shows time and price of the touched point.
+  wagmi's own path was too slow on the Redmi — measured and replaced by a static line (D-034): 62 % → 15.6 % late
+  frames while scrubbing on the dev client with a production bundle (plain scroll of the same screen: 34 %), and
+  1.45 % (3 of 207 frames) on the release variant.
+- On the Redmi (sample wallets A and B, live data): GNOME *tight* (holder #33, 7 signal rows), Rent *trapped*,
+  WBTC *liquid*, TAIL and BTC *no exit*, VJRA *trapped* with a real PnL block; 24 h and 7 d chart scrubbing; pools
+  info sheet open/close; all blocks unavailable (injected response), chart error → Try again → line; chart and
+  screen loading skeletons; screen error, empty and offline (developer states); owner mode with the Fake Wallet →
+  "This wallet does not hold this token." Evidence: `docs/evidence/phase-2.4-*.png` (14).
+- Checks: `npm run check` green in `mobile/` (168 tests); no `api/` change; `check-secrets.sh` clean (repo and
+  release APK).
 
 ### 2026-12-13 — Phase 2.3 done
 - `GET /v1/tokens/:mint[?wallet=]` and `GET /v1/tokens/:mint/chart?range=24h|7d` (D-033). New pure modules:

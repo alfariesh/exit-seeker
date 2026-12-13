@@ -1,5 +1,7 @@
 import { BlurTargetView } from 'expo-blur'
 import { useIsFocused } from 'expo-router'
+import { Alert } from 'heroui-native/alert'
+import type { BottomSheetRef } from 'heroui-native/bottom-sheet'
 import { Separator } from 'heroui-native/separator'
 import { Typography } from 'heroui-native/text'
 import type { ComponentRef } from 'react'
@@ -8,6 +10,7 @@ import { ScrollView, View } from 'react-native'
 import Animated, { SharedTransitionBoundary } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { AlertIcon } from '@/components/alert-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
@@ -18,35 +21,51 @@ import { SignalRow } from '@/components/signal-row'
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
 import { TwoNumberCard } from '@/components/two-number-card'
-import { commonCopy } from '@/lib/copy'
-import type { TokenDetail } from '@/lib/fixtures/tokens'
+import type { TokenBlock, TokenDetail } from '@/lib/api/contract'
+import { commonCopy, stateCopy } from '@/lib/copy'
+import { formatTimeAgo, minutesSince } from '@/lib/format'
 import { enterFade, enterUp, sharedMove, tokenGradeTag, tokenIconTag } from '@/lib/motion'
 import { useDeferredMount } from '@/lib/use-deferred-mount'
+import { useNow } from '@/lib/use-now'
 import type { ViewMode } from '@/lib/view-mode'
 import { isReadOnly, useViewMode } from '@/lib/view-mode'
 import { useToken, useTokenPreview } from './data-access/use-token'
 import { signalLines } from './signal-copy'
+import type { InfoTopic } from './token-copy'
 import { gradeSummaryCopy, tokenCopy } from './token-copy'
 import { TokenUiAlarmEditor } from './ui/token-ui-alarm-editor'
 import { TokenUiChart } from './ui/token-ui-chart'
 import { TokenUiFooter } from './ui/token-ui-footer'
+import { TokenUiInfoButton, TokenUiInfoSheet } from './ui/token-ui-info'
 import { TokenUiPnl } from './ui/token-ui-pnl'
 import { TokenUiPools } from './ui/token-ui-pools'
 import { TokenUiSkeleton } from './ui/token-ui-skeleton'
+
+// DESIGN.md §7: values older than 15 minutes are dimmed.
+const DIM_AFTER_MINUTES = 15
+
+// Blocks whose loss thins out the "Why" list; the others have a block of their own that says so.
+const SIGNAL_BLOCKS: TokenBlock[] = ['security', 'holders']
 
 export function TokenFeatureScreen({ mint }: { mint: string }) {
   const insets = useSafeAreaInsets()
   const isFocused = useIsFocused()
   const mode = useViewMode()
-  const view = useToken(mint)
-  const preview = useTokenPreview(mint)
+  const wallet = mode?.address ?? null
+  const view = useToken(mint, wallet)
+  const preview = useTokenPreview(mint, wallet)
   const blurTarget = useRef<ComponentRef<typeof View> | null>(null)
+  const infoSheet = useRef<BottomSheetRef>(null)
+  const [infoTopic, setInfoTopic] = useState<InfoTopic>('exitValue')
   const [footerHeight, setFooterHeight] = useState(96)
 
   const token = view.status === 'ready' ? view.data : null
   const symbol = token?.symbol ?? preview?.symbol
   const name = token?.name ?? preview?.name ?? tokenCopy.unknownName
-  const hasPosition = Boolean(token?.position)
+  const showInfo = (topic: InfoTopic) => {
+    setInfoTopic(topic)
+    infoSheet.current?.present()
+  }
 
   return (
     <View className="flex-1 bg-background">
@@ -80,25 +99,36 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
             {view.status === 'loading' ? <TokenUiSkeleton /> : null}
             {view.status === 'error' ? <ErrorState message={view.message} onRetry={view.retry} /> : null}
             {view.status === 'ready' && view.isOffline ? <OfflineBanner updatedAt={view.updatedAt} /> : null}
-            {view.status === 'ready' && (!token || !token.position) ? (
+            {view.status === 'ready' && view.refreshError ? (
+              <RefreshFailed message={view.refreshError} updatedAt={view.updatedAt} />
+            ) : null}
+            {view.status === 'ready' && !token ? (
               <View>
                 <EmptyState description={tokenCopy.emptyDescription} icon="coins" title={tokenCopy.emptyTitle} />
                 <CoinGeckoAttribution />
               </View>
             ) : null}
-            {token?.position ? (
-              <TokenBody mint={mint} mode={mode} position={token.position} token={token} updatedAt={token.updatedAt} />
+            {view.status === 'ready' && token ? (
+              <TokenBody
+                mint={mint}
+                mode={mode}
+                onInfo={showInfo}
+                token={token}
+                updatedAt={view.updatedAt}
+                wallet={wallet}
+              />
             ) : null}
           </ScrollView>
         </BlurTargetView>
         <TokenUiFooter
           blurTarget={blurTarget}
-          grade={token?.grade}
-          hasPosition={hasPosition}
+          grade={view.status === 'ready' ? (token?.grade ?? null) : undefined}
+          hasPosition={Boolean(token?.position)}
           mint={mint}
           mode={mode}
           onHeight={setFooterHeight}
         />
+        <TokenUiInfoSheet sheetRef={infoSheet} topic={infoTopic} />
       </SharedTransitionBoundary>
     </View>
   )
@@ -107,49 +137,71 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
 type TokenBodyProps = {
   mint: string
   mode: ViewMode | null
+  wallet: string | null
   token: TokenDetail
-  position: NonNullable<TokenDetail['position']>
-  updatedAt: string
+  updatedAt: number
+  onInfo: (topic: InfoTopic) => void
 }
 
-function TokenBody({ mint, mode, token, position, updatedAt }: TokenBodyProps) {
+function TokenBody({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyProps) {
   // Chart, pools, PnL and the alarm editor start below the fold; they mount once the screen is already opening.
   const showRest = useDeferredMount()
+  const now = useNow()
+  const ageMinutes = minutesSince(updatedAt, now)
   const lines = signalLines(token.signals)
-  const confidence = tokenCopy.confidence(token.confidence)
+  const estimate = tokenCopy.estimateLine(token.method, token.confidence)
+  const missingSignals = token.unavailable.filter((block) => SIGNAL_BLOCKS.includes(block))
+  const { position, grade } = token
 
   return (
     <>
       <View className="gap-3">
-        <TwoNumberCard
-          exitValueUsd={position.exitValueUsd}
-          gapPct={position.gapPct}
-          gapUsd={position.gapUsd}
-          grade={token.grade}
-          paperValueUsd={position.paperValueUsd}
-          size="section"
-          trailing={
-            <Animated.View sharedTransitionStyle={sharedMove} sharedTransitionTag={tokenGradeTag(mint)}>
-              <GradeChip grade={token.grade} />
-            </Animated.View>
-          }
-        />
-        <Animated.View className="gap-0.5 px-1" entering={enterUp(1)}>
-          <Typography type="body-sm">{gradeSummaryCopy[token.grade]}</Typography>
-          {confidence ? (
-            <Typography color="muted" type="body-xs">
-              {confidence}
-            </Typography>
-          ) : null}
-        </Animated.View>
+        {token.unavailable.includes('position') ? (
+          <Note>{tokenCopy.positionUnavailable}</Note>
+        ) : position ? (
+          <TwoNumberCard
+            dimmed={ageMinutes !== undefined && ageMinutes >= DIM_AFTER_MINUTES}
+            exitValueUsd={position.exitValueUsd}
+            gapPct={position.gapPct}
+            gapUsd={position.gapUsd}
+            grade={grade ?? undefined}
+            paperValueUsd={position.paperValueUsd}
+            size="section"
+            trailing={
+              grade ? (
+                <Animated.View sharedTransitionStyle={sharedMove} sharedTransitionTag={tokenGradeTag(mint)}>
+                  <GradeChip grade={grade} />
+                </Animated.View>
+              ) : null
+            }
+          />
+        ) : (
+          <Note>{wallet ? tokenCopy.notHeld(token.symbol) : tokenCopy.noWallet}</Note>
+        )}
+        {position && grade ? (
+          <Animated.View className="flex-row items-center gap-3 px-1" entering={enterUp(1)}>
+            <View className="flex-1 gap-1">
+              {/* The card already says "No pool can buy…" / "No price…" for these two grades. */}
+              {grade === 'no_exit' || grade === 'unpriced' ? null : (
+                <Typography type="body-sm">{gradeSummaryCopy[grade]}</Typography>
+              )}
+              {estimate ? (
+                <Typography color="muted" type="body-xs">
+                  {estimate}
+                </Typography>
+              ) : null}
+            </View>
+            <TokenUiInfoButton onPress={onInfo} topic="exitValue" />
+          </Animated.View>
+        ) : null}
       </View>
 
       <Animated.View className="gap-3" entering={enterUp(2)}>
-        <SectionLabel title={tokenCopy.why} />
+        <SectionLabel title={tokenCopy.why} trailing={<TokenUiInfoButton onPress={onInfo} topic="why" />} />
         <View className="rounded-3xl bg-surface px-4 py-1">
           {lines.length === 0 ? (
             <Typography className="py-3" color="muted" type="body-sm">
-              {tokenCopy.whyEmpty}
+              {token.method === 'known_liquid' ? tokenCopy.whyNone : tokenCopy.whyEmpty}
             </Typography>
           ) : (
             lines.map((line, index) => (
@@ -159,58 +211,95 @@ function TokenBody({ mint, mode, token, position, updatedAt }: TokenBodyProps) {
               </Fragment>
             ))
           )}
+          {missingSignals.length > 0 ? (
+            <>
+              <Separator variant="thin" />
+              <Typography className="py-3" color="muted" type="body-xs">
+                {tokenCopy.whyPartlyUnavailable(missingSignals.map((block) => tokenCopy.blockName[block]).join(', '))}
+              </Typography>
+            </>
+          ) : null}
         </View>
       </Animated.View>
 
-      {showRest ? <TokenRest mint={mint} mode={mode} token={token} updatedAt={updatedAt} /> : null}
+      {showRest ? (
+        <TokenRest mint={mint} mode={mode} onInfo={onInfo} token={token} updatedAt={updatedAt} wallet={wallet} />
+      ) : null}
     </>
   )
 }
 
-function TokenRest({ mint, mode, token, updatedAt }: Omit<TokenBodyProps, 'position'>) {
+function TokenRest({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyProps) {
   return (
     <>
       <Animated.View entering={enterUp(0)}>
-        <TokenUiChart change24hPct={token.change24hPct} chart={token.chart} priceUsd={token.priceUsd} />
+        <TokenUiChart
+          change24hPct={token.change24hPct}
+          isPriceUnavailable={token.unavailable.includes('token')}
+          mint={mint}
+          priceUsd={token.priceUsd}
+        />
       </Animated.View>
 
       <Animated.View className="gap-3" entering={enterUp(1)}>
         <SectionLabel
           title={tokenCopy.pools}
           trailing={
-            <Typography color="muted" type="body-xs">
-              {tokenCopy.poolsCaption}
-            </Typography>
+            <View className="flex-row items-center gap-3">
+              <Typography color="muted" type="body-xs">
+                {tokenCopy.poolsCaption}
+              </Typography>
+              <TokenUiInfoButton onPress={onInfo} topic="pools" />
+            </View>
           }
         />
-        <TokenUiPools pools={token.pools} />
+        <TokenUiPools isUnavailable={token.unavailable.includes('pools')} pools={token.pools} />
       </Animated.View>
 
-      <Animated.View className="gap-3" entering={enterUp(2)}>
-        <SectionLabel title={tokenCopy.pnl} />
-        <TokenUiPnl pnl={token.pnl} />
-      </Animated.View>
+      {wallet ? (
+        <Animated.View className="gap-3" entering={enterUp(2)}>
+          <SectionLabel title={tokenCopy.pnl} trailing={<TokenUiInfoButton onPress={onInfo} topic="pnl" />} />
+          <TokenUiPnl isUnavailable={token.unavailable.includes('pnl')} pnl={token.pnl} />
+        </Animated.View>
+      ) : null}
 
-      <Animated.View className="gap-3" entering={enterUp(3)}>
-        <SectionLabel title={tokenCopy.alarm} />
-        {isReadOnly(mode) ? (
-          <View className="rounded-3xl bg-surface p-4">
-            <Typography color="muted" type="body-sm">
-              {tokenCopy.alarmReadOnly}
-            </Typography>
-          </View>
-        ) : (
-          <TokenUiAlarmEditor mint={mint} />
-        )}
-      </Animated.View>
+      {token.position ? (
+        <Animated.View className="gap-3" entering={enterUp(3)}>
+          <SectionLabel title={tokenCopy.alarm} />
+          {isReadOnly(mode) ? <Note>{tokenCopy.alarmReadOnly}</Note> : <TokenUiAlarmEditor mint={mint} />}
+        </Animated.View>
+      ) : null}
 
       <Animated.View className="items-center gap-1" entering={enterFade(200)}>
         <TimeAgo align="center" color="muted" template={commonCopy.updated} type="body-xs" value={updatedAt} />
-        <Typography align="center" color="muted" type="body-xs">
-          {commonCopy.fixtureNote}
-        </Typography>
         <CoinGeckoAttribution />
       </Animated.View>
     </>
+  )
+}
+
+function Note({ children }: { children: string }) {
+  return (
+    <View className="rounded-3xl bg-surface p-4">
+      <Typography color="muted" type="body-sm">
+        {children}
+      </Typography>
+    </View>
+  )
+}
+
+/** A refresh failed while online: the detail on screen is still the last good one, with its age. */
+function RefreshFailed({ message, updatedAt }: { message: string; updatedAt: number }) {
+  const now = useNow()
+  return (
+    <Alert accessibilityLiveRegion="polite" status="warning">
+      <Alert.Indicator>
+        <AlertIcon status="warning" />
+      </Alert.Indicator>
+      <Alert.Content>
+        <Alert.Title>{stateCopy.refreshFailed(formatTimeAgo(updatedAt, now))}</Alert.Title>
+        <Alert.Description>{message}</Alert.Description>
+      </Alert.Content>
+    </Alert>
   )
 }

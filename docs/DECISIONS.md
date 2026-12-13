@@ -656,3 +656,31 @@
   quiet hours give fewer points (empty intervals are not padded).
 - **Mobile fixtures:** the contract now holds the token-detail types; the app still draws its 1.3 fixtures, which
   2.4 replaces with the live endpoint.
+
+## D-034 — Token detail screen, live (Phase 2.4)
+
+- **Data.** `useToken(mint, wallet)` reads `GET /v1/tokens/:mint?wallet=<address on screen>` and `useTokenChart`
+  reads `/chart?range=` per range, both persisted to MMKV like the portfolio. A 404 `token_not_found` is the empty
+  state, not an error. The title bar draws from the portfolio already in the query cache until the detail arrives.
+  The 1.3 token fixtures and the hand-drawn chart (`chart-path.ts`) are deleted.
+- **Blocks.** Every part the API can lose (`unavailable`) says so in place: position, price (chart header), pools,
+  PnL, and a line under the "Why" list for security checks and holder data. The chart has its own loading
+  skeleton, error with retry and empty state. A wallet that does not hold the token sees the token's facts with a
+  note instead of the position card, and the owner's Exit button stays disabled with "This wallet does not hold
+  this token."
+- **Grade shown is the detail's own** (Level 1), which can differ from the list (D-033): live, TAIL is *tight* in
+  the list and *no exit* in the detail. The estimate line under the card says how it was reached ("Estimated by
+  selling through each of the largest pools · confidence high") so the change is explained, not hidden.
+- **Jargon** is explained in one bottom sheet (HeroUI `BottomSheet`) behind ⓘ buttons: exit value (with
+  confidence), why, pools, PnL.
+- **Chart: wagmi-charts for the cursor and the path maths, the line drawn by us.** Measured on the Redmi 10C with
+  a production-mode bundle, dragging across the 24 h chart for 3 s: with `LineChart.Path` 62 % of frames were late
+  (median 34 ms) because, while touched, it animates the *width* of its SVG every frame (a layout change and a full
+  redraw). Drawing the same `path`/`area` strings from `LineChartDimensionsContext` once, as a static SVG, and keeping
+  only `CursorCrosshair` brought it to 15.6 % late frames (plain vertical scrolling of the same screen: 34 %). On the
+  release variant (R8, Hermes bytecode) the same drag: 1.45 % late frames (3 of 207), median 18 ms. The
+  footer bar's blur was not the cause: with the label updates switched off, removing the blur left 40–42 % late
+  frames (median 27 → 23 ms). Writing the price label natively on every
+  frame with wagmi's `AnimatedText` was slower (66 %), so the label follows through React state, one update per point
+  crossed; every label is formatted by `format.ts` (new `formatChartTime`).
+- **Counts** in the sell-pressure sentence use the token-amount grouping (`1,801`, `22.5K`).

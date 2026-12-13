@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import { apiUrl } from '@/lib/env'
 import { currentSessionToken } from '@/lib/session'
 import { ApiError } from './api-error'
-import type { SiwsVerifyRequest } from './contract'
+import type { ChartRange, SiwsVerifyRequest } from './contract'
 import {
   errorEnvelopeSchema,
   healthResponseSchema,
@@ -12,6 +12,8 @@ import {
   sampleWalletsResponseSchema,
   sessionResponseSchema,
   siwsNonceResponseSchema,
+  tokenChartSchema,
+  tokenDetailSchema,
 } from './contract'
 
 const DEFAULT_TIMEOUT_MS = 15_000
@@ -112,6 +114,14 @@ export function createApiClient({
         portfolioSchema,
         { signal },
       ),
+    getToken: (mint: string, wallet: string | null, signal?: AbortSignal) =>
+      request(
+        `/v1/tokens/${encodeURIComponent(mint)}${wallet ? `?wallet=${encodeURIComponent(wallet)}` : ''}`,
+        tokenDetailSchema,
+        { signal },
+      ),
+    getTokenChart: (mint: string, range: ChartRange, signal?: AbortSignal) =>
+      request(`/v1/tokens/${encodeURIComponent(mint)}/chart?range=${range}`, tokenChartSchema, { signal }),
     getSampleWallets: (signal?: AbortSignal) => request('/v1/sample-wallets', sampleWalletsResponseSchema, { signal }),
     createSiwsNonce: () => request('/v1/auth/siws/nonce', siwsNonceResponseSchema, { method: 'POST' }),
     verifySiws: (body: SiwsVerifyRequest) =>

@@ -4,7 +4,6 @@ import { alarmEventSchema, alarmRuleSchema, portfolioSchema } from '@/lib/api/co
 
 import { fixtureAlarmEvents, fixtureAlarmRules } from './alarms'
 import { fixtureEmptyPortfolio, fixturePortfolio, FIXTURE_WALLET_ADDRESS } from './portfolio'
-import { fixtureEmptyToken, fixtureToken } from './tokens'
 import { looksLikeSolanaAddress } from '../solana-address'
 
 // The shell's fixtures must have the exact shape of the API contract, so the screens built on them keep working
@@ -42,15 +41,5 @@ describe('fixtures follow the API contract', () => {
       expect(alarmEventSchema.strict().parse(event)).toEqual(event)
       expect(event.simulated).toBe(true)
     }
-  })
-
-  it('has a token detail for every holding, and an empty variant', () => {
-    for (const holding of portfolio.holdings) {
-      const token = fixtureToken(holding.mint)
-      expect(token?.symbol).toBe(holding.symbol)
-      expect(token?.grade).toBe(holding.grade)
-      expect(fixtureEmptyToken(holding.mint)?.signals).toEqual([])
-    }
-    expect(fixtureToken('unknown')).toBeUndefined()
   })
 })

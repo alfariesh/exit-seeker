@@ -14,8 +14,8 @@ type TokenUiFooterProps = {
   blurTarget: RefObject<ComponentRef<typeof View> | null>
   mint: string
   mode: ViewMode | null
-  /** Unknown while the token is loading: the button waits. */
-  grade: Grade | undefined
+  /** `undefined` while the token is loading: the button waits. `null` when there is no position to grade. */
+  grade: Grade | null | undefined
   hasPosition: boolean
   onHeight: (height: number) => void
 }
@@ -24,7 +24,9 @@ type TokenUiFooterProps = {
 export function TokenUiFooter({ blurTarget, mint, mode, grade, hasPosition, onHeight }: TokenUiFooterProps) {
   const insets = useSafeAreaInsets()
   const isOwner = mode?.kind === 'owner'
-  const canExit = hasPosition && grade !== undefined && grade !== 'no_exit' && grade !== 'unpriced'
+  const canExit = hasPosition && grade !== undefined && grade !== null && grade !== 'no_exit' && grade !== 'unpriced'
+  const reason =
+    grade === undefined ? null : !hasPosition ? tokenCopy.exitNotHeld : canExit ? null : tokenCopy.exitUnavailable
 
   return (
     <GlassBar blurTarget={blurTarget} className="absolute inset-x-0 bottom-0" edge="bottom">
@@ -35,9 +37,9 @@ export function TokenUiFooter({ blurTarget, mint, mode, grade, hasPosition, onHe
       >
         {isOwner ? (
           <>
-            {grade !== undefined && !canExit ? (
+            {reason ? (
               <Typography align="center" color="muted" type="body-xs">
-                {tokenCopy.exitUnavailable}
+                {reason}
               </Typography>
             ) : null}
             <Button

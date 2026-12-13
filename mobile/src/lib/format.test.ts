@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   formatChangePercent,
+  formatChartTime,
   formatClockTime,
   formatGap,
   formatPercent,
@@ -194,6 +195,16 @@ describe('formatClockTime', () => {
 
   it('formats a valid ISO time', () => {
     expect(formatClockTime('2026-12-13T08:05:09Z', 'en-GB')).toMatch(/^\d{2}:\d{2}:\d{2}$/)
+  })
+})
+
+describe('formatChartTime', () => {
+  const at = new Date(2026, 11, 12, 9, 5).getTime()
+  it('shows the clock on the 24 h chart', () => expect(formatChartTime(at, '24h')).toBe('09:05'))
+  it('adds the day on the 7 d chart', () => expect(formatChartTime(at, '7d')).toBe('12 Dec, 09:05'))
+  it('turns a missing time into an en dash', () => {
+    expect(formatChartTime(null, '24h')).toBe('–')
+    expect(formatChartTime(Number.NaN, '7d')).toBe('–')
   })
 })
 

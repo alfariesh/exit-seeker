@@ -15,6 +15,7 @@ export const apiErrorCopy: Record<ApiErrorKind | 'unknown', string> = {
 // Server error codes that deserve their own words (DATA.md §6 error envelope); any other code falls back to its kind.
 export const apiErrorCodeCopy: Record<string, string> = {
   invalid_address: 'That is not a Solana wallet address. Check it and try again.',
+  invalid_mint: 'That is not a Solana token address.',
   data_delayed: 'Live market data is paused for a while. Try again later.',
   upstream_busy: 'The market data service is busy. Try again in a minute.',
   upstream_error: 'Market data is unavailable right now. Try again soon.',
@@ -31,7 +32,6 @@ export const commonCopy = {
   back: 'Back',
   offlineTitle: 'You are offline',
   updated: (time: string) => `Updated ${time}`,
-  fixtureNote: 'Example data. Live values arrive in a later build.',
 }
 
 // Grade labels (DESIGN.md §2 "Grade colours"). Every chip carries its label: colour is never the only signal.

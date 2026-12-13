@@ -1,10 +1,10 @@
 import type { Holding, Portfolio } from '@/lib/api/contract'
 
 // Fixture data for the app shell (Phase 1.3), shaped exactly like `GET /wallets/:address/portfolio` (DATA.md §6)
-// and checked against the contract in fixtures.test.ts. Nothing here is fetched or computed. Since Phase 2.5 every
-// portfolio on screen is live (D-032); these holdings remain the base of the token fixtures until Phase 2.4, and
-// the empty portfolio serves the developer "Data screens show: empty" switch. Values are invented but consistent:
-// totals are the sums the backend would send.
+// and checked against the contract in fixtures.test.ts. Nothing here is fetched or computed. Every portfolio on
+// screen is live since Phase 2.5 (D-032) and every token screen since Phase 2.4; these holdings remain for the Exit
+// shell until Phase 3.4, and the empty portfolio serves the developer "Data screens show: empty" switch. Values are
+// invented but consistent: totals are the sums the backend would send.
 
 /** Not a real wallet: an address for fixture data only. */
 export const FIXTURE_WALLET_ADDRESS = 'ExitF1xtureWa11et11111111111111111111111111'

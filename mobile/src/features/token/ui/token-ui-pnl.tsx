@@ -5,16 +5,16 @@ import { View } from 'react-native'
 
 import { Money } from '@/components/money'
 import { Percent } from '@/components/percent'
-import type { TokenPnl } from '@/lib/fixtures/tokens'
+import type { TokenPnl } from '@/lib/api/contract'
 import { tokenCopy } from '../token-copy'
 
-/** What the wallet paid and where it stands, as the backend reports it. */
-export function TokenUiPnl({ pnl }: { pnl: TokenPnl | null }) {
-  if (!pnl) {
+/** What the wallet paid and where it stands, as the backend reports it. Unknown fields read as an en dash. */
+export function TokenUiPnl({ pnl, isUnavailable }: { pnl: TokenPnl | null; isUnavailable: boolean }) {
+  if (isUnavailable || !pnl) {
     return (
       <View className="rounded-3xl bg-surface p-4">
         <Typography color="muted" type="body-sm">
-          {tokenCopy.pnlEmpty}
+          {isUnavailable ? tokenCopy.pnlUnavailable : tokenCopy.pnlEmpty}
         </Typography>
       </View>
     )

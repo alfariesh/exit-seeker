@@ -1,7 +1,7 @@
 import type { IconName } from '@/components/icon/icon'
 import type { SignalSegment, SignalTone as RowTone } from '@/components/signal-row'
-import type { SignalId, SignalTone, TokenSignal } from '@/lib/fixtures/tokens'
-import { formatPercent, formatText, formatUsd } from '@/lib/format'
+import type { SignalId, SignalTone, TokenSignal } from '@/lib/api/contract'
+import { formatPercent, formatText, formatTokenAmount, formatUsd } from '@/lib/format'
 
 // Sentence templates for the token's "Why" list (DESIGN.md §6.4). The backend sends each signal as
 // `{ id, tone, value, params }` (DATA.md §4); the wording, and only the wording, lives here.
@@ -52,9 +52,10 @@ function segmentsFor(signal: TokenSignal): SignalSegment[] {
     }
     case 'sell_pressure':
       return [
-        strong(formatText(number(params.sells))),
+        // Counts use the token-amount grouping: 1,801 and, past 10,000, 12.3K.
+        strong(formatTokenAmount(number(params.sells))),
         plain(' sells vs '),
-        strong(formatText(number(params.buys))),
+        strong(formatTokenAmount(number(params.buys))),
         plain(' buys in the last hour.'),
       ]
     case 'holders_top10':

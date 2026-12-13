@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { TokenSignal } from '@/lib/fixtures/tokens'
+import type { TokenSignal } from '@/lib/api/contract'
 import type { SignalLine } from './signal-copy'
 import { MAX_SIGNAL_ROWS, signalLines } from './signal-copy'
 
@@ -61,6 +61,11 @@ describe('signalLines', () => {
       'Flagged as a honeypot: buyers may not be able to sell.',
       'Trust score 44 out of 100.',
     ])
+  })
+
+  it('groups large trade counts', () => {
+    const [busy] = signalLines([signal('sell_pressure', { sells: 1801, buys: 22_490 })])
+    expect(text(busy)).toBe('1,801 sells vs 22.5K buys in the last hour.')
   })
 
   it('shows at most seven rows', () => {
