@@ -329,17 +329,23 @@ one once).
 
 ## 6. Exit swap
 
-Aggregator: **Jupiter Swap API v2** (`https://api.jup.ag/swap/v2`), called only from the backend.
+Aggregator: **Jupiter Swap API v2** (`https://api.jup.ag/swap/v2`), called only from the backend, keyless unless
+`JUPITER_API_KEY` is set (D-036).
 
 Path A — default (sign-only + Jupiter execute):
 ```
-app → POST /v1/exits/quote {mint, outputMint, amountRaw}        (auth; taker = session wallet)
+app → POST /v1/exits/quote {mint, output: 'USDC'|'SOL', amountRaw} (auth; taker = session wallet)
+api: balance check first (getTokenAccountsByOwner / getBalance): an empty wallet or too large an amount → 422
+     insufficient_balance without calling Jupiter
 api → GET  /order?inputMint&outputMint&amount&taker             → { outAmount, outUsdValue, priceImpact, otherAmountThreshold,
                                                                      routePlan, feeBps, transaction (base64), requestId, expireAt }
+api → app: ExitQuote (decimal amounts, paper vs receive, gap, impact as a positive loss, fees as one USD total, route,
+           the transaction unchanged, expiresAt = min(now + 20 s, expireAt))
 app shows the exact quote (You receive, impact, minimum, route, fees incl. Jupiter's)
 app → wallet: signTransaction(decoded v0 transaction)
-app → POST /v1/exits/submit {requestId, signedTransaction}      api → POST /execute
-app ← { signature, status }   then polls GET /v1/exits/:signature until confirmed/failed (check `err` first)
+app → POST /v1/exits/submit {requestId, signedTransaction}      api: session wallet must have signed → POST /execute
+app ← { signature, status: confirmed | failed (+ reason) | pending }
+      on pending (Jupiter slower than 45 s) the app polls GET /v1/exits/:signature until confirmed/failed (`err` first)
 ```
 
 Path B — fallback, built **only if** a target wallet cannot sign without sending (`getCapabilities()`):

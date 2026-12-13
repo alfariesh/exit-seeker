@@ -1,0 +1,27 @@
+Phase 3.3 — Exit API live check, 2026-12-13
+
+== A. Deployed Worker (https://exit-api.alfarieshsalman.workers.dev, version 3aa4d569), throwaway never-funded key
+   signed in with SIWS (its wallet row was deleted from remote D1 afterwards). Token never printed.
+throwaway wallet: DGfJ8NZUHfqBA7Ksf2D6AUp6E42QSAuxFi9XmMnjZ9Mm
+sign-in: 200
+quote 1,000 TAIL → USDC, empty wallet: 422 (88 ms) {"error":{"code":"insufficient_balance","message":"This wallet holds none of this token, so there is nothing to sell."}}
+quote 0.001 SOL → USDC, empty wallet: 422 (96 ms) {"error":{"code":"insufficient_balance","message":"This wallet holds none of this token, so there is nothing to sell."}}
+quote without a session: 401 (60 ms) {"error":{"code":"unauthorized","message":"Sign in to continue."}}
+quote amount 0: 400 (33 ms) {"error":{"code":"invalid_amount","message":"Choose an amount greater than zero."}}
+quote USDC → USDC: 400 (75 ms) {"error":{"code":"same_asset","message":"This is already USDC. Choose the other output."}}
+submit someone else's transaction: 403 (42 ms) {"error":{"code":"not_signed_by_wallet","message":"This transaction is not signed by the signed-in wallet."}}
+status of a real successful tx NyLfcs9Y…: 200 (145 ms) {"signature":"NyLfcs9YYfFqSkjQRKsCZQbtWeyJDXbZG6tLoEkoKETrr8PSRceDQfEhUHAUuCgJ1sJEDy1HnokLmZ8LvUe8LZT","status":"confirmed","failure":null}
+status of an unknown signature: 200 (145 ms) {"signature":"5MFaQG5Z4TeUvp5Ng9tXbpqZ5PotUBzn5fzf4cenQbFFYjU8CXND19VjynVu6yePDWc9Qdef7voNvNrkfpUZJj81","status":"not_found","failure":null}
+status of a non-signature: 400 (65 ms) {"error":{"code":"invalid_signature","message":"That is not a valid transaction signature."}}
+
+== B. Same code on this Mac (wrangler dev), real Jupiter (keyless) and real mainnet balances read through the
+   deployed /v1/rpc proxy; the session was minted locally with the placeholder secret for sample wallet
+   6GeteZvhByTRwmK39rda8GXoPdtS3Qrq6phEhcqPrhGx (which holds TAIL and GNOME). Transactions shortened.
+live-usdc: {"requestId":"01a26ed6-db89-757b-ab97-114f8f2f43c7","mint":"7nutA3kwRriaeaMXqNgGBaKZFRFNPZ1c1P6QV9KAETCH","output":"USDC","inAmount":"1000","inAmountRaw":"1000000000","outAmount":"0.106491","outAmountRaw":"106491","minOutAmount":"0.105426","minOutAmountRaw":"105426","paperValueUsd":0.109956,"receiveUsd":0.10647,"gapUsd":0.00348539,"gapPct":3.17,"priceImpactPct":3.17,"slippageBps":100,"fees":{"aggregatorBps":10,"aggregatorUsd":0.000109956,"networkSol":"0.000005118","networkUsd":null,"totalUsd":null,"gasless":false},"router":"metis","route":[{"label":"Meteora DAMM v2","inputMint":"7nutA3kwRriaeaMXqNgGBaKZFRFNPZ1c1P6QV9KAETCH","outputMint":"3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh","percent":100},{"label":"Perps","inputMint":"3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh","outputMint":"27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4","percent":100},{"label":"Meteora DLMM","inputMint":"27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4","outputMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","percent":100}],"transaction":"AQAAAAAAAAAAAAAAAAAAAAAA… (1084 base64 chars)","transactionVersion":0,"quotedAt":"2026-12-13T09:58:24.606Z","expiresAt":"2026-12-13T09:58:44.606Z"}
+live-sol: {"requestId":"01a26ed6-e6a1-7411-8d54-4fe9bd9b20f0","mint":"GfJvYA6jDqSY4KcEYSxrfme4FmzhjcM2RzxhKyDjpump","output":"SOL","inAmount":"8627123.261014","inAmountRaw":"8627123261014","outAmount":"8.397765057","outAmountRaw":"8397765057","minOutAmount":"8.313787406","minOutAmountRaw":"8313787406","paperValueUsd":518.24,"receiveUsd":486.79,"gapUsd":31.45,"gapPct":6.07,"priceImpactPct":6.07,"slippageBps":100,"fees":{"aggregatorBps":10,"aggregatorUsd":0.518244,"networkSol":"0.000006965","networkUsd":0.000403739,"totalUsd":0.518648,"gasless":false},"router":"okx","route":[{"label":"OKX DEX Router","inputMint":"GfJvYA6jDqSY4KcEYSxrfme4FmzhjcM2RzxhKyDjpump","outputMint":"So11111111111111111111111111111111111111112","percent":100}],"transaction":"AQAAAAAAAAAAAAAAAAAAAAAA… (1256 base64 chars)","transactionVersion":0,"quotedAt":"2026-12-13T09:58:27.511Z","expiresAt":"2026-12-13T09:58:47.511Z"}
+live-too-much: {"error":{"code":"insufficient_balance","message":"That is more than this wallet holds. Choose a smaller amount."}}
+   (networkUsd is null in live-usdc only because the local run has no CoinGecko key for SOL's price.)
+
+== C. Same code on Cloudflare's network (wrangler dev --remote): Cloudflare → Jupiter keyless works.
+   Balance read with getBalance through a public RPC; selling 0.01 native SOL of the same sample wallet.
+remote-sol-usdc: {"requestId":"01a26edb-0a61-740d-8e5d-90e60453c844","mint":"11111111111111111111111111111111","output":"USDC","inAmount":"0.01","inAmountRaw":"10000000","outAmount":"0.579666","outAmountRaw":"579666","minOutAmount":"0.579666","minOutAmountRaw":"579666","paperValueUsd":0.579666,"receiveUsd":0.579568,"gapUsd":0.0000983101,"gapPct":0.02,"priceImpactPct":0.02,"slippageBps":0,"fees":{"aggregatorBps":2,"aggregatorUsd":0.000115933,"networkSol":"0.000754475","networkUsd":0.0437344,"totalUsd":0.0438503,"gasless":true},"router":"jupiterz","route":[{"label":"JupiterZ","inputMint":"So11111111111111111111111111111111111111112","outputMint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","percent":100}],"transaction":"AgAAAAAAAAAAAAAAAAAAAAAA… (844 base64 chars)","transactionVersion":0,"quotedAt":"2026-12-13T10:02:58.791Z","expiresAt":"2026-12-13T10:03:18.791Z"}

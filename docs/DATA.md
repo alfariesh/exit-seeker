@@ -208,9 +208,9 @@ Auth: `Authorization: Bearer <session token>` where marked 🔒.
 | `GET /tokens/:mint` | token detail: Level-1 exit, signals, pools | optional `?wallet=` adds the position, rank and PnL; each block degrades alone and is listed in `unavailable`; 404 `token_not_found` when CoinGecko knows nothing of the mint (D-033) |
 | `GET /tokens/:mint/chart?range=24h\|7d` | USD close prices, oldest first | from E8: 96 × 15 min or 168 × 1 h candles |
 | `GET /sample-wallets` | curated demo wallets | `{ wallets: [{ address, label, note }] }` |
-| `POST /exits/quote` 🔒 | exact quote + unsigned transaction | see `ARCHITECTURE.md` §Exit swap |
-| `POST /exits/submit` 🔒 | hand the signed transaction to the aggregator for landing | `{ requestId, signedTransaction }` → `{ signature, status }` |
-| `GET /exits/:signature` 🔒 | confirmation status | — |
+| `POST /exits/quote` 🔒 | exact quote + unsigned transaction | `{ mint, output: 'USDC' \| 'SOL', amountRaw }`; 422 `insufficient_balance` / `insufficient_sol` / `no_route`; see `ARCHITECTURE.md` §Exit swap (D-036) |
+| `POST /exits/submit` 🔒 | hand the signed transaction to the aggregator for landing | `{ requestId, signedTransaction }` → `{ signature, status, receivedAmount, failure }`; only a transaction the session wallet signed |
+| `GET /exits/:signature` 🔒 | confirmation status | `{ signature, status: confirmed \| failed \| pending \| not_found, failure }` |
 | `GET /alarms` 🔒 · `PUT /alarms/:id` 🔒 · `POST /alarms` 🔒 · `DELETE /alarms/:id` 🔒 | rule CRUD | enforces slot limit and pool cap |
 | `GET /alarms/history` 🔒 | fired alarms | newest first, 50 |
 | `POST /alarms/:id/snooze` 🔒 | snooze 15 min | — |

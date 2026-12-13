@@ -5,8 +5,7 @@
 
 ## Current state
 
-- **Next phase:** 3.3 (Exit API). 3.2 is done: real-wallet sign-in passed with Phantom and Solflare on the
-  owner's Galaxy S23+ (D-035).
+- **Next phase:** 3.4 (Exit screen and signing). 3.3 is done: the Exit API is live (keyless Jupiter, D-036).
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -44,7 +43,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 2.5 | Sample wallets and first-run polish | ✅ | 2026-12-13 | D-032; 3 live sample wallets, 5 grades, first run 20.5 s on the Redmi; `docs/evidence/phase-2.5-*` |
 | 3.1 | Sign-in API | ✅ | 2026-12-13 | D-030; nonce/verify/me/rpc/favicon live, 115 api tests; `docs/evidence/phase-3.1-live-check.txt` |
 | 3.2 | Connect and sign in from the app | ✅ | 2026-12-13 | D-031, D-035; Fake Wallet (Redmi) and Phantom + Solflare (S23+), debug and release variant; `docs/evidence/phase-3.2-*.png` |
-| 3.3 | Exit API | ⬜ | | |
+| 3.3 | Exit API | ✅ | 2026-12-13 | D-036; quote/submit/status live, keyless Jupiter, 238 api tests; `docs/evidence/phase-3.3-live-check.txt` |
 | 3.4 | Exit screen and signing | ⬜ | | |
 | 3.5 | Real exit and release-mode rehearsal | ⬜ | | |
 | 4.1 | Alarm rules API and push sending | ⬜ | | |
@@ -71,7 +70,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 4 | Install Solflare or Phantom on the Redmi 10C, create a new, empty test wallet, then in Exit: Connect → approve, Sign in → approve, close and reopen Exit, Settings → Sign out (steps in the 3.2 log) | 3.2 (last open check) | done 2026-12-13 — on the Galaxy S23+ with Phantom and Solflare |
 | 5 | Set `COINGECKO_API_KEY` and `SESSION_SECRET` (Cloudflare login already works) | 0.4 | done 2026-12-13 |
 | 6 | Free Helius account, set `SOLANA_RPC_URL` | 3.1 | done (found set on 2026-12-13; live `getLatestBlockhash` works) |
-| 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` | 3.3 | open |
+| 7 | Optional: free Jupiter API key, set `JUPITER_API_KEY` (keyless works: 30 quotes a minute, D-036) | 3.3 | open — optional, not blocking |
 | 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | open |
 | 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | open |
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | open |
@@ -83,6 +82,18 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (3.3) Jupiter Swap API v2 works keyless from this Mac and from Cloudflare's network; `/order` keyless is 30 a
+  minute. `/order` without `taker` gives a quote but `transaction: null`; with a taker that lacks the token it gives
+  `transaction: ""` and `errorCode: 1`. Native SOL's `111…1` is "not a valid token mint" (400) — use wrapped SOL.
+  `priceImpact` is percentage points (negative = loss); `priceImpactPct` is deprecated. JupiterZ (RFQ) quotes are
+  gasless with the market maker as first signer, so the taker is not always signer 0.
+- (3.3) `api.mainnet-beta.solana.com` answers 403 to local `workerd`; publicnode refuses indexed calls
+  (`getTokenAccountsByOwner`) without a token. For a live local check, point `SOLANA_RPC_URL` at the deployed
+  `/v1/rpc` proxy in an `--env-file` outside the repo (`.dev.vars` wins over `--var`); with `--remote` the Worker
+  cannot call its own workers.dev URL. Port 8799/8801 dev servers must be stopped by PID (workerd outlives wrangler).
+- (3.3) Live exit check pattern: `docs/evidence/phase-3.3-live-check.txt` (throwaway key on the deployed Worker;
+  real quotes with a locally minted session for a public sample wallet, local and `--remote`).
 
 - (2.4) wagmi-charts 3.0.1 `LineChart.Path` animates its SVG's width every frame while touched (62 % late frames on
   the Redmi); draw `path`/`area` from `LineChartDimensionsContext` yourself (D-034). A child with
@@ -305,6 +316,22 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-13 — Phase 3.3 done
+- Exit API (D-036): `POST /v1/exits/quote`, `POST /v1/exits/submit`, `GET /v1/exits/:signature`, all for the
+  session wallet only. New: `services/jupiter.ts` (keyless, key header when `JUPITER_API_KEY` exists, own token
+  bucket, zod-parsed answers), `domain/exit-quote.ts` (quote view, error mapping, status), `domain/transaction.ts`
+  (reads signers of a legacy/v0 transaction), `routes/exits.ts`; balance and signature-status helpers in
+  `services/solana-rpc.ts`. Contract synced to the app (no app screen changed).
+- Validation: owner only (session wallet is the taker; `/submit` forwards only a transaction it has signed), mint
+  held and amount ≤ balance before any Jupiter call, output USDC or SOL only, amount a positive integer.
+- Live (version `3aa4d569`): empty wallet → 422 `insufficient_balance` "nothing to sell" (88 ms, no 500); no session
+  401; foreign transaction 403; status of a real transaction "confirmed", random signature "not_found". Real quotes
+  with transactions for a sample wallet: 1,000 TAIL → 0.106491 USDC (impact 3.17 %, 3-hop route), all GNOME →
+  8.40 SOL via OKX (gap $31.45, 6.07 %), and from Cloudflare's network 0.01 SOL → 0.58 USDC via JupiterZ.
+- Not verified yet: a real `/execute` (needs a funded wallet; Phase 3.5 with the owner).
+- Checks: `npm run check` green in `api/` (238 tests, 75 new) and `mobile/` (171 tests, contract copy only);
+  `check-secrets.sh` clean.
 
 ### 2026-12-13 — Phase 2.4 done
 - Token screen live: `useToken(mint, wallet)` (`GET /v1/tokens/:mint?wallet=`) and `useTokenChart` per range,

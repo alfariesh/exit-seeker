@@ -709,3 +709,45 @@
 - **Still open:** Phantom shows a red warning, "This app's identity could not be verified. It may be impersonating
   another app." It is the same missing Digital Asset Links as D-031's "Verification failed", but much louder in a
   real wallet. Serving `/.well-known/assetlinks.json` needs the signing certificate's fingerprint (see PROGRESS).
+
+## D-036 — Exit API: keyless Jupiter, balance check first, stateless exits (Phase 3.3)
+- **Date:** 2026-12-13 · **Status:** accepted
+- **Keyless Jupiter.** The owner has not created a Jupiter key (optional, PROGRESS item 7), so `services/jupiter.ts`
+  calls `/order` and `/execute` without `x-api-key`; it adds the header as soon as `JUPITER_API_KEY` exists. Keyless
+  is 30 `/order` calls a minute (one shared token bucket per isolate; a quote that would wait over 2 s gets
+  `upstream_busy`); `/execute` has its own bucket (20 RPS keyless). Verified on 2026-12-13 that keyless calls work
+  from this Mac and from Cloudflare's network (`wrangler dev --remote`). The live docs mark `x-api-key` as
+  "required" in the OpenAPI page, but the rate-limit page lists Keyless (no key) and keyless calls succeed.
+- **Request uses `output: 'USDC' | 'SOL'`, not an output mint** (ARCHITECTURE §6 said `outputMint`): the backend
+  maps the two allowed outputs to their mints, so the proxy cannot be used to swap into anything else and the app
+  needs no mint constants. Native SOL (`111…1`, as CoinGecko lists it) is sold as wrapped SOL; Jupiter wraps it.
+- **Balance before Jupiter.** The quote route reads the session wallet's balance of the mint
+  (`getTokenAccountsByOwner` with a mint filter, jsonParsed; `getBalance` for native SOL) and answers 422
+  `insufficient_balance` for an empty wallet or too large an amount without calling Jupiter. This is the empty-test-
+  wallet path of Phase 3.4 and saves keyless calls. "Invalid param: could not find mint" counts as "none held";
+  any other RPC error is a 502 — a provider refusing the query must never look like an empty wallet (found live:
+  publicnode answers -32602 "Indexed requests require a personal token").
+- **Jupiter's answers mapped to plain codes:** `/order` with `transaction: ""` → by router + `errorCode`
+  (`insufficient_balance`, `insufficient_sol`, `amount_too_small`, else `no_route`); `/order` 400 ("Failed to get
+  quotes", invalid mint) → 422 `no_route`; 429 → 503 `upstream_busy`; other failures → 502. `/execute` codes →
+  `quote_expired`, `invalid_transaction`, `not_landed`, `swap_rejected`, `price_moved`, `swap_failed`; a failed
+  execution is a 200 with `status: failed` and a reason, because it may carry a signature worth showing.
+- **Numbers.** Amounts are decimal strings computed with integer maths; Jupiter's `priceImpact` (percentage points,
+  negative = loss) is sent as a positive loss. Fees as one USD total: Jupiter's total `feeBps` applied to the paper
+  value (labelled an estimate) plus the network fees the seller pays (`*FeePayer == taker`), priced with SOL's
+  price from the order when SOL is one side, else CoinGecko E3 for wrapped SOL (cached 60 s); unknown stays null.
+  `expiresAt` is 20 s after the quote, or Jupiter's RFQ `expireAt` when sooner.
+- **Owner only, without an exits table.** The quote's taker is the session wallet; the quote route also checks that
+  the returned transaction lists the session wallet as a required signer. `/submit` parses the signed transaction
+  (legacy or v0; anything else refused) and forwards it only when the session wallet's signature slot is filled
+  (403 `not_signed_by_wallet` otherwise), so the Worker is not a relay for other people's transactions. No exits are
+  stored: the status route reads public on-chain status (`getSignatureStatuses`, history search), still behind the
+  session and a per-wallet limit. If Jupiter does not answer `/execute` within 45 s, `/submit` answers `pending` with
+  the transaction id (the first signature; null when Jupiter pays the fees and signs first, e.g. JupiterZ).
+- **Testing method (no funded wallet yet).** Deployed: a throwaway key signs in; empty-wallet quote, auth, input
+  checks, foreign-transaction submit and status of real signatures. A real quote with a transaction can only be made
+  for a wallet that holds the token, so it was run with the same code locally and on Cloudflare (`--remote`) with a
+  locally minted session for a public sample wallet (placeholder secret, never valid on the deployed Worker).
+  `docs/evidence/phase-3.3-live-check.txt`. The first real `/execute` happens in Phase 3.5 with the owner.
+- **Found:** `api.mainnet-beta.solana.com` answers 403 to local `workerd`; for local live checks use the deployed
+  `/v1/rpc` proxy as `SOLANA_RPC_URL` (in an `--env-file` outside the repo; `.dev.vars` wins over `--var`).
