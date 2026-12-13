@@ -249,6 +249,39 @@ describe('POST /v1/exits/quote', () => {
     expect(response.status).toBe(502)
   })
 
+  it('sells a percent of the balance the chain reports, rounded down to a whole raw unit', async () => {
+    const wallet = newWallet()
+    let amount: string | null = null
+    fakeUpstreams({
+      heldRaw: '8585997139045',
+      order: (url) => {
+        amount = url.searchParams.get('amount')
+        return json(tailOrderFor(wallet))
+      },
+    })
+    const response = await send('POST', '/v1/exits/quote', wallet, { mint: TAIL, output: 'USDC', percent: 25 })
+    expect(response.status).toBe(200)
+    expect(amount).toBe('2146499284761')
+  })
+
+  it('answers a percent of an empty wallet with insufficient_balance and never calls Jupiter', async () => {
+    fakeUpstreams({ heldRaw: null })
+    const response = await send('POST', '/v1/exits/quote', newWallet(), { mint: TAIL, output: 'USDC', percent: 100 })
+    expect(response.status).toBe(422)
+    const body = errorEnvelopeSchema.parse(await response.json())
+    expect(body.error.code).toBe('insufficient_balance')
+    expect(body.error.message).toMatch(/nothing to sell/)
+    expect(calls).toEqual(['rpc:getTokenAccountsByOwner'])
+  })
+
+  it('refuses a share that rounds down to nothing', async () => {
+    fakeUpstreams({ heldRaw: '3' })
+    const response = await send('POST', '/v1/exits/quote', newWallet(), { mint: TAIL, output: 'USDC', percent: 25 })
+    expect(response.status).toBe(422)
+    expect(await errorCode(response)).toBe('amount_too_small')
+    expect(calls).not.toContain('jupiter:/swap/v2/order')
+  })
+
   it('needs a session', async () => {
     fakeUpstreams({})
     const response = await send('POST', '/v1/exits/quote', null, sellTail())
@@ -263,6 +296,9 @@ describe('POST /v1/exits/quote', () => {
     ['a zero amount', { mint: TAIL, output: 'USDC', amountRaw: '0' }, 'invalid_amount'],
     ['a bad mint', { mint: 'O'.repeat(44), output: 'USDC', amountRaw: '1' }, 'invalid_mint'],
     ['USDC for USDC', { mint: USDC_MINT, output: 'USDC', amountRaw: '1' }, 'same_asset'],
+    ['both an amount and a percent', { mint: TAIL, output: 'USDC', amountRaw: '1', percent: 25 }, 'invalid_request'],
+    ['neither an amount nor a percent', { mint: TAIL, output: 'USDC' }, 'invalid_request'],
+    ['a percent the picker does not offer', { mint: TAIL, output: 'USDC', percent: 30 }, 'invalid_request'],
   ])('refuses %s before any upstream call', async (_, body, code) => {
     fakeUpstreams({})
     const response = await send('POST', '/v1/exits/quote', newWallet(), body)

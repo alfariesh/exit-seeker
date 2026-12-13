@@ -27,6 +27,17 @@ export function parseAmountRaw(value: string): bigint | null {
   return amount > 0n ? amount : null
 }
 
+/** `percent` of a raw balance, rounded down to a whole raw unit (never more than is held). */
+export function amountForPercent(held: bigint, percent: number): bigint {
+  if (held <= 0n) return 0n
+  return (held * BigInt(percent)) / 100n
+}
+
+export const SHARE_TOO_SMALL: ExitFailure = {
+  code: 'amount_too_small',
+  message: 'That share of this position is too small to sell. Choose a larger amount.',
+}
+
 export type BalanceCheck = 'ok' | 'nothing_held' | 'exceeds_balance'
 
 export function checkBalance(amount: bigint, held: bigint): BalanceCheck {

@@ -9,6 +9,7 @@ import {
 import { type ExitStatus, exitQuoteRequestSchema, type ExitSubmitResponse, exitSubmitRequestSchema } from '../contract'
 import { decodeBase64 } from '../domain/base64'
 import {
+  amountForPercent,
   balanceFailure,
   buildExitQuote,
   checkBalance,
@@ -20,6 +21,7 @@ import {
   parseAmountRaw,
   receivedAmount,
   sellerNetworkLamports,
+  SHARE_TOO_SMALL,
   solPriceFromOrder,
   swapMintFor,
 } from '../domain/exit-quote'
@@ -99,12 +101,18 @@ exitRoutes.post('/quote', requireSession, async (c) => {
   checkLimit(quoteLimiter, wallet, (n, v) => c.header(n, v))
   const parsed = exitQuoteRequestSchema.safeParse(await jsonBody(c.req))
   if (!parsed.success) {
-    throw new AppError(400, 'invalid_request', 'Expected a token address, an output (USDC or SOL) and an amount.')
+    throw new AppError(
+      400,
+      'invalid_request',
+      'Expected a token address, an output (USDC or SOL) and an amount or a percent.',
+    )
   }
-  const { mint, output } = parsed.data
+  const { mint, output, percent } = parsed.data
   if (!isSolanaAddress(mint)) throw new AppError(400, 'invalid_mint', 'That is not a valid Solana token address.')
-  const amount = parseAmountRaw(parsed.data.amountRaw)
-  if (amount === null) throw new AppError(400, 'invalid_amount', 'Choose an amount greater than zero.')
+  const requested = parsed.data.amountRaw === undefined ? null : parseAmountRaw(parsed.data.amountRaw)
+  if (percent === undefined && requested === null) {
+    throw new AppError(400, 'invalid_amount', 'Choose an amount greater than zero.')
+  }
 
   const inputMint = swapMintFor(mint)
   const outputMint = EXIT_OUTPUTS[output].mint
@@ -118,11 +126,14 @@ exitRoutes.post('/quote', requireSession, async (c) => {
   } catch (err) {
     throw rpcAppError(err)
   }
-  const check = checkBalance(amount, held.amount)
+  // A percent is taken of what the chain says is held right now, so "100 %" sells exactly the whole position.
+  const amount = percent === undefined ? (requested ?? 0n) : amountForPercent(held.amount, percent)
+  const check = held.amount <= 0n ? 'nothing_held' : checkBalance(amount, held.amount)
   if (check !== 'ok' || held.decimals === null) {
     const failure = balanceFailure(check === 'ok' ? 'nothing_held' : check)
     throw new AppError(422, failure.code, failure.message)
   }
+  if (amount <= 0n) throw new AppError(422, SHARE_TOO_SMALL.code, SHARE_TOO_SMALL.message)
 
   let order
   try {

@@ -4,6 +4,7 @@ import { exitQuoteSchema } from '../src/contract'
 import { decodeBase64 } from '../src/domain/base64'
 import {
   buildExitQuote,
+  amountForPercent,
   checkBalance,
   executeFailure,
   exitStatusFrom,
@@ -43,6 +44,14 @@ describe('parseAmountRaw and checkBalance', () => {
     expect(checkBalance(1n, 0n)).toBe('nothing_held')
     expect(checkBalance(11n, 10n)).toBe('exceeds_balance')
     expect(checkBalance(10n, 10n)).toBe('ok')
+  })
+
+  it('takes a percent of the balance, rounded down, never more than is held', () => {
+    expect(amountForPercent(1000n, 100)).toBe(1000n)
+    expect(amountForPercent(1001n, 25)).toBe(250n)
+    expect(amountForPercent(3n, 25)).toBe(0n)
+    expect(amountForPercent(0n, 100)).toBe(0n)
+    expect(amountForPercent(18_446_744_073_709_551_615n, 50)).toBe(9_223_372_036_854_775_807n)
   })
 
   it('sells native SOL as wrapped SOL', () => {

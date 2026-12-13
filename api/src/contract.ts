@@ -285,13 +285,26 @@ export type AlarmEvent = z.infer<typeof alarmEventSchema>
 export const exitOutputSchema = z.enum(['USDC', 'SOL'])
 export type ExitOutput = z.infer<typeof exitOutputSchema>
 
-// POST /exits/quote 🔒 — the seller is always the session wallet.
-export const exitQuoteRequestSchema = z.object({
-  mint: z.string().min(32).max(44),
-  output: exitOutputSchema,
-  /** Integer string in the token's smallest unit, greater than zero. */
-  amountRaw: z.string().regex(/^\d{1,30}$/),
-})
+// The share of the position an exit sells (DESIGN.md §6.5 `PercentPicker`).
+export const exitPercentSchema = z.union([z.literal(25), z.literal(50), z.literal(100)])
+export type ExitPercent = z.infer<typeof exitPercentSchema>
+
+// POST /exits/quote 🔒 — the seller is always the session wallet. Exactly one of `amountRaw` and `percent`: with
+// `percent` the backend takes that share of the wallet's on-chain balance, so the app never works out an amount.
+export const exitQuoteRequestSchema = z
+  .object({
+    mint: z.string().min(32).max(44),
+    output: exitOutputSchema,
+    /** Integer string in the token's smallest unit, greater than zero. */
+    amountRaw: z
+      .string()
+      .regex(/^\d{1,30}$/)
+      .optional(),
+    percent: exitPercentSchema.optional(),
+  })
+  .refine((body) => (body.amountRaw === undefined) !== (body.percent === undefined), {
+    message: 'Give either amountRaw or percent.',
+  })
 export type ExitQuoteRequest = z.infer<typeof exitQuoteRequestSchema>
 
 // One leg of the route as the aggregator planned it: `percent` is the share of that leg's input sent through it.
