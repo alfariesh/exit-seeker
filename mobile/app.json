@@ -71,6 +71,7 @@
       ],
       "./plugins/with-wallet-query",
       "./plugins/with-exit-alarm",
+      "./plugins/with-release-signing",
       [
         "react-native-android-widget",
         {
@@ -116,7 +117,7 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "0.1.0",
+    "version": "1.0.0",
     "backgroundColor": "#070f21"
   }
 }

@@ -118,12 +118,13 @@ export const EXIT_MAX_TRANSACTION_BASE64 = 4096
 /** The Android app wallets see as the caller (app.json `android.package`). */
 export const ANDROID_PACKAGE = 'com.exitapp.mobile'
 /**
- * SHA-256 of the certificates that sign the APK, as Digital Asset Links writes them. Public values: wallets use them
- * to check that the app calling them belongs to our identity origin (D-040). Today only the debug keystore's;
- * the release keystore's is added in 6.1.
+ * SHA-256 of the certificate that signs the release APK (`CN=Exit, O=Exit`, Phase 6.1), as Digital Asset Links writes
+ * it. A public value: wallets use it to check that the app calling them belongs to our identity origin (D-040). The
+ * debug keystore's fingerprint was removed (D-055): that keystore ships with every Expo project, so anyone could
+ * sign an APK with it.
  */
 export const ANDROID_CERT_FINGERPRINTS = [
-  'FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C',
+  '99:9D:D9:DA:72:DF:D6:17:72:35:D1:3A:CE:41:03:37:C6:FD:DC:5E:9F:25:7E:3E:8D:60:89:30:64:9D:12:8B',
 ]
 
 /** Alarm rules (DATA.md §5, D-018): each armed token is watched through at most this many pools. */

@@ -6,6 +6,12 @@
 # Run before every commit and every release build (ARCHITECTURE.md §10).
 set -euo pipefail
 
+# Resolve the APK path before changing directory, so a relative path works too.
+apk_arg="${1:-}"
+if [ "$apk_arg" != "" ]; then
+  apk_arg="$(cd "$(dirname "$apk_arg")" && pwd)/$(basename "$apk_arg")"
+fi
+
 cd "$(dirname "$0")/.."
 
 # Extended regular expressions for things that must never be committed or shipped.
@@ -50,18 +56,31 @@ if git ls-files --cached --error-unmatch mobile/src/components/icon/icon-data.ge
   found=1
 fi
 
-if [ "${1:-}" != "" ]; then
-  apk="$1"
-  tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp"' EXIT
-  unzip -q -o "$apk" -d "$tmp"
-  # Text inside binaries (JS bundle, dex) is checked through `strings`.
-  while IFS= read -r -d '' f; do
-    if strings "$f" | grep -q -E -e "$regex"; then
-      echo "possible secret in APK: ${f#"$tmp"/}"
+if [ "$apk_arg" != "" ]; then
+  apk="$apk_arg"
+  # Each entry is read straight from the archive. Extracting to disk would merge entries whose names differ only in
+  # case (res/-k.xml, res/-K.xml) on the Mac's file system, and the overwritten ones would never be searched.
+  # Binaries (JS bundle, dex, resources) are searched byte for byte; macOS `strings` skips files that look like
+  # Mach-O (DebugProbesKt.bin) with an error, which would hide a hit.
+  #
+  # One value is allowed: the Firebase client API key from mobile/google-services.json. The google-services Gradle
+  # plugin writes it into resources.arsc, FCM needs it on the phone, and Firebase documents it as public (it names
+  # the project; it grants nothing — ARCHITECTURE.md §2 and §4). Only that exact value passes; any other match fails.
+  firebase_client_key=""
+  if [ -f mobile/google-services.json ]; then
+    firebase_client_key=$(grep -o -E 'AIza[0-9A-Za-z_-]{35}' mobile/google-services.json | head -1 || true)
+  fi
+  while IFS= read -r entry; do
+    case "$entry" in */) continue ;; esac
+    hits=$(unzip -p "$apk" "$entry" | LC_ALL=C grep -a -o -E -e "$regex" | sort -u || true)
+    if [ -n "$firebase_client_key" ]; then
+      hits=$(printf '%s\n' "$hits" | grep -v -x -F -e "$firebase_client_key" || true)
+    fi
+    if [ -n "$hits" ]; then
+      echo "possible secret in APK: $entry"
       found=1
     fi
-  done < <(find "$tmp" -type f -print0)
+  done < <(unzip -Z1 "$apk")
 fi
 
 if [ "$found" -ne 0 ]; then

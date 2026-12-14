@@ -1,0 +1,40 @@
+Phase 6.1 — release APK checks (2026-12-14 22:20 WIB)
+
+## File
+52572290 bytes
+a4915ced238e503caa83d6f4f85236c12c5e1bd22f1d6b1ec4e8bd61f60aa9c0  app-release.apk
+
+## apksigner verify --print-certs
+V2 Signer: certificate DN: CN=Exit, O=Exit
+V2 Signer: certificate SHA-256 digest: 999dd9da72dfd6177235d13ace410337c6fddc5e9f257e3e8d608930649d128b
+V2 Signer: certificate SHA-1 digest: 3d58b0955e0590eb9c75abace38215b8e5c7c9a3
+V2 Signer: certificate MD5 digest: 681f1559e0646885390c854cb5b5a5c1
+
+## npx solana-mobile@latest release check --apk
+Solana Mobile Release Check
+Expo project at ~/Documents/long-tail/mobile
+
+  ✓ App config           resolved with expo config
+  ✓ App name             Exit
+  ✓ Android package      com.exitapp.mobile
+  ✓ Version name         1.0.0
+  ✓ Version code         1
+  ✓ App icon             ./assets/images/android-icon-foreground.png, ./assets/images/icon.png
+  • Native project       android/ is ignored by git; checking the output of the last expo prebuild
+  ✓ Native package       com.exitapp.mobile
+  ✓ Native version name  1.0.0
+  ✓ Native version code  1
+  • APK                  ~/Documents/long-tail/mobile/android/app/build/outputs/apk/release/app-release.apk
+  ✓ APK package          com.exitapp.mobile
+  ✓ APK version name     1.0.0
+  ✓ APK version code     1
+  ✓ APK signature        signed by CN=Exit, O=Exit
+
+dApp Store
+  • Every dApp Store release needs a higher versionCode than the release already published.
+  • Sign dApp Store releases with a dedicated key, not the one used for Google Play.
+
+✓ Ready to build a dApp Store release.
+
+## scripts/check-secrets.sh <apk>
+check-secrets: nothing found.

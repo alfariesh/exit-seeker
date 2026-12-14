@@ -1339,3 +1339,36 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
 - **Where:** the portfolio header (`TwoNumberCard rolling`) and the token screen's hero. Not on rows, the Welcome
   example, the alarm or the Exit screen.
 
+
+## D-055 — Signed release APK (Phase 6.1)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **The key.** `~/keys/exit-release.jks` (PKCS12, RSA 2048, 10 000 days, alias `exit-release`, `CN=Exit, O=Exit` —
+  no personal data). The owner created it with `scripts/create-release-key.sh` in their own terminal and chose the
+  password; Claude never saw it. The script also writes `EXIT_RELEASE_*` to `~/.gradle/gradle.properties`
+  (mode 600, outside every repository) after checking that the typed password opens the keystore. Certificate
+  SHA-256 `99:9D:D9:DA:72:DF:D6:17:72:35:D1:3A:CE:41:03:37:C6:FD:DC:5E:9F:25:7E:3E:8D:60:89:30:64:9D:12:8B`.
+  Every future update must be signed with this key (dApp Store rule): the owner backs it up.
+- **Signing plugin** `mobile/plugins/with-release-signing.js`: adds a `release` signing config that reads the
+  `EXIT_RELEASE_*` properties with `findProperty` (falling back to the environment), and replaces only the
+  `signingConfig signingConfigs.debug` line inside `buildTypes.release`, keeping Expo's minify / shrink / crunch
+  lines. It throws during prebuild when that line is gone (a silent no-op would ship a debug-signed APK), and a
+  Gradle guard fails any release task when the keystore is missing — debug builds never need the key. Unit-tested
+  against the generated `build.gradle` shape (`plugins/with-release-signing.test.mjs`).
+- **R8 keep rules** for `com.solana.mobilewalletadapter.**` and `com.solanamobile.**` are now added by the same
+  plugin (ARCHITECTURE §11, the publishing skill). D-031 had found none necessary; they are cheap insurance against a
+  future R8 or MWA change and do not change today's behaviour (connect, sign-in and the alarm were re-checked).
+- **Version** `1.0.0`, `versionCode` 1 (the first public release; the earlier 0.1.0 builds were never published).
+- **Asset links now name only the release certificate.** The debug keystore's fingerprint was removed: that
+  keystore ships with every Expo project, so anyone could sign an APK as `com.exitapp.mobile` with it and pass the
+  wallets' identity check. Debug builds therefore show "unverified" in wallets again — acceptable for development.
+- **Secrets scan of the APK.** `scripts/check-secrets.sh <apk>` used macOS `strings`, which skipped one file with an
+  error (`DebugProbesKt.bin`, read as Mach-O), and unzipped to disk, where 63 entries whose names differ only in case
+  overwrite each other on the Mac's file system. It now reads each entry straight from the archive and searches the
+  bytes. That surfaced one hit: the Firebase client API key in `resources.arsc`, written by the google-services
+  plugin from `google-services.json`. It is public by design (ARCHITECTURE §2, Firebase documents it as an
+  identifier, not a secret) and FCM needs it on the phone, so that exact value — read from
+  `mobile/google-services.json` — is allowed; any other match still fails (checked with a planted fake APK).
+  No CoinGecko, RPC, Jupiter or service-account value is in the APK.
+- **Phone test** on the Galaxy S23+ (the old debug-signed Exit uninstalled first, owner's yes): steps 1, 2, 4 and 5
+  of `SUBMISSION.md` and the Fake Wallet half of step 3 pass; see PROGRESS for the rest.

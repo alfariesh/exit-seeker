@@ -13,8 +13,9 @@ describe('GET /.well-known/assetlinks.json', () => {
     expect(body[0]?.relation).toContain('delegate_permission/common.handle_all_urls')
     expect(body[0]?.target.namespace).toBe('android_app')
     expect(body[0]?.target.package_name).toBe('com.exitapp.mobile')
-    for (const fingerprint of body[0]?.target.sha256_cert_fingerprints ?? []) {
-      expect(fingerprint).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/)
-    }
+    // Only the release key (D-055): the Expo debug keystore is public, so its fingerprint must not vouch for us.
+    expect(body[0]?.target.sha256_cert_fingerprints).toEqual([
+      '99:9D:D9:DA:72:DF:D6:17:72:35:D1:3A:CE:41:03:37:C6:FD:DC:5E:9F:25:7E:3E:8D:60:89:30:64:9D:12:8B',
+    ])
   })
 })

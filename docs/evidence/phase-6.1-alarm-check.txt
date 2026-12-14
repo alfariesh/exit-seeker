@@ -1,0 +1,7 @@
+Phase 6.1 — test alarm on the locked Galaxy S23+ (release APK, signed CN=Exit)
+POST /v1/alarms/test at 22:20:05 WIB; phone locked (PIN) with the power key right after the tap
+Exit's activity resumed over the keyguard after ~1 s:
+    isKeyguardShowing=true
+12-14 22:20:06:227 new player piid:7007 uid/pid:10578/1526 package:com.exitapp.mobile type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:13505
+12-14 22:20:10:095 new player piid:7015 uid/pid:10276/12477 package:com.google.android.tts type:android.media.AudioTrack attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SPEECH flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:13529
+12-14 22:20:18:339 new player piid:7023 uid/pid:10276/12477 package:com.google.android.tts type:android.media.AudioTrack attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SPEECH flags=0x800(FLAG_MUTE_HAPTIC)  tags= bundle=null session:13537

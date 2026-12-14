@@ -5,7 +5,11 @@
 
 ## Current state
 
-- **Next phase:** 6.1 (Signed release APK). The review before release is done (D-050, 2026-12-14): no critical
+- **Next phase:** finish 6.1 (Signed release APK) — 🟨. The APK is signed with Exit's own key (D-055), passes the
+  dApp Store release check and the secrets scan, and steps 1, 2, 4, 5 of the test script (plus the Fake Wallet half
+  of step 3) pass on the S23+. Still open: deploy the backend with the release key's fingerprint (needs the owner's
+  yes), then step 3 with a real wallet and step 6 (a small real exit) — the owner taps in the wallet.
+  Before 6.1: the review before release is done (D-050, 2026-12-14): no critical
   defect, the important findings fixed with tests, the rest under "Known limits". The backend fixes are deployed
   (version `880af641`, 2026-12-14 13:45 WIB) and the app fixes are on the S23+.
   5.3 is done (D-048): Settings is complete (open-source licences
@@ -18,12 +22,13 @@
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with D-052, D-053 and D-054 (rolling exit value)
-  (debug-signed, installed over the old one 2026-12-14 21:34 WIB, data kept), signed in with
-  Solflare (`DVLt…WVuy`) by the owner at 12:08 WIB (after the Welcome / Sign in screenshots), registered for pushes; Exit's full-screen alerts allowed, battery
-  unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
-  5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
-  widget.
+- **App on the phone:** Galaxy S23+ — the **signed release APK** 1.0.0 (1), `release/exit-1.0.0.apk`
+  (SHA-256 `a4915ced…aa9c0`, signer `CN=Exit, O=Exit`), installed 2026-12-14 22:03 WIB after the debug-signed
+  Exit was uninstalled (owner's yes: its Solflare sign-in and both home-screen widgets went with it). Signed in
+  with the Fake Wallet (`E9uk…cnhK`, empty); notifications allowed, battery unrestricted, full-screen alarm OK,
+  "Alarm sound" on (owner approved). The phone now has a **PIN lock** (new since 5.3): Claude cannot unlock it.
+  The Fake Wallet is installed there too (owner approved); Phantom and Solflare were disabled for the no-wallet
+  check and enabled again.
   Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
   commit `5336c99` (D-039 glass, 3.4 Exit screen), installed 2026-12-13 19:40 WIB — runs without Metro. Signed in
   with the Fake Wallet (`4S3M…tZK5`, owner mode, empty).
@@ -67,7 +72,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 5.1 | Home-screen widget | ✅ | 2026-12-14 | D-046; `features/widget` with `react-native-android-widget` 0.26.1: 2×2 and 4×2 entries with picker previews, summary in MMKV `exit-widget`, redraw after refresh / wallet change / push / 30 min, taps open the app or the weakest token; all four checks on the S23+ release variant; 244 mobile tests; `docs/evidence/phase-5.1-*` |
 | 5.2 | Seeker features | ✅ | 2026-12-14 | D-047; Genesis Token + primary `.skr` name at sign-in with Solana Mobile's packages over our RPC (one token, one wallet), `GET /v1/names/:name`, SKR first, chip badge, Settings → Seeker; `alice.skr` watched and non-Seeker explanation on the S23+ release variant; positive Genesis check untested (no Seeker); 358 api tests, 278 mobile tests; `docs/evidence/phase-5.2-*` |
 | 5.3 | Settings and quality pass | ✅ | 2026-12-14 | D-048; licences (generated, checked) and privacy pages, dev area out of release, audit checklist ticked at font scale 1.0 and 1.5 on the S23+ release variant, haptics, token-text cleaning (deployed), alarm icons; 362 api tests, 281 mobile tests; `docs/evidence/phase-5.3-*` |
-| 6.1 | Signed release APK | ⬜ | | |
+| 6.1 | Signed release APK | 🟨 | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1, 2, 4, 5 + Fake Wallet sign-in ✓ on the S23+; real wallet (3) and real exit (6) and the backend deploy open; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ⬜ | | |
 | 6.3 | README and public repository | ⬜ | | |
 | 6.4 | Demo video | ⬜ | | |
@@ -114,7 +119,7 @@ screen; token symbols, names and pool labels cleaned of bidi controls and HTML e
 | 8 | Fund the test wallet with a small amount and hold one long-tail token | 3.5 | done 2026-12-13 — Solflare and Phantom funded, BONK bought |
 | 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | done 2026-12-13 — project, app and key file by Claude; the owner piped the key into `FCM_CLIENT_EMAIL` / `FCM_PRIVATE_KEY` |
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | done 2026-12-13 (secret listed on the Worker; key file `~/keys/exit-admin-token`, mode 600) |
-| 11 | Release keystore password and backup | 6.1 | open |
+| 11 | Release keystore password and backup | 6.1 | done 2026-12-14 — key made by the owner (`scripts/create-release-key.sh`); backing up `~/keys/exit-release.jks` + password is the owner's (permanent: every update needs it) |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
 | 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
 | 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | done 2026-12-13 |
@@ -122,6 +127,19 @@ screen; token symbols, names and pool labels cleaned of bidi controls and HTML e
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (6.1) On the S23+ the Fake Wallet's buttons only react to `adb shell input tap`, not to argent taps. The "Open with"
+  chooser sometimes keeps the last wallet preselected: tapping that wallet then opens it at once, and a second tap
+  meant for "Just once" lands on the wallet's own screen — once on "SIMULATE INTERNAL ERROR" (`-32603 … -1234`),
+  which looked like an app bug until the wallet's own log said "Simulating internal error".
+- (6.1) Release builds still send `console.warn` to logcat (`ReactNativeJS`): a one-line temporary log in a release
+  build, installed over the signed APK with the same key, is how the wallet error above was read. Removed again;
+  the shipped APK was rebuilt and is byte-identical to the first signed build.
+- (6.1) The server allows one test alarm a minute (`ALARM_TESTS_PER_MINUTE`); a second tap within the minute is
+  refused, so a quick retry looks like "the alarm never came".
+- (6.1) macOS `strings` skips files it takes for Mach-O, and unzipping an APK on the Mac merges 63 entries whose
+  names differ only in case — both hid files from the old APK secrets scan (fixed, D-055).
+- (6.1) Every `assembleRelease` of the same source and key gave the same APK bytes (SHA-256 `a4915ced…`).
 
 - (5.3) Changing the phone's font size restarts Exit (activity recreated); a screen held only in memory is lost.
 - (5.3) `cmd connectivity airplane-mode enable|disable` toggles airplane mode over adb (owner approved, ~45 s); adb over
@@ -480,11 +498,8 @@ Alarm on the phone
   signed APK; Phase 4.5 on the Redmi 10C (MIUI's own lock-screen and pop-up permissions); an alarm arriving with
   Exit's notifications switched off (the new rule: it stays silent).
 
-For 6.1 (from the review): the signing plugin must read the keystore values with `findProperty` from
-`~/.gradle/gradle.properties`, replace only the `signingConfig` line inside `release {}`, and fail loudly when it
-cannot find it (a silent no-op ships a debug-signed APK). The new key cannot install over the debug-signed build on
-the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGERPRINTS`
-(`api/src/config/constants.ts`) needs the new SHA-256. `mobile/README.md` and `mobile/package.json`
+For 6.1 (from the review) — done in D-055: `findProperty`, only the `signingConfig` line replaced, loud failure;
+uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed (deploy pending). Still for 6.3: `mobile/README.md` and `mobile/package.json`
 (`displayName`, `description`) are still the template's and describe things Exit does not do (6.3).
 
 ## Ideas parked for later (not in any phase)
@@ -519,13 +534,44 @@ the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGE
 - The poller does not know when a token migrates to a new pool between hourly list refreshes; a drained old pool
   then reads as a drop until the list refreshes. Acceptable for v1 (it is a real exit-liquidity loss for sellers).
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
-- 6.1: add the release keystore's SHA-256 to `ANDROID_CERT_FINGERPRINTS` (api/src/config/constants.ts); asset
-  links are served since 3.5 with the debug key's (D-040). Before that they were missing. Today the Fake Wallet shows "Verification failed" and Phantom a red
+- 6.1: the release key's SHA-256 replaced the debug key's in `ANDROID_CERT_FINGERPRINTS` (D-055; deploy pending);
+  asset links were served since 3.5 with the debug key's (D-040). Before that they were missing. Today the Fake Wallet shows "Verification failed" and Phantom a red
   "This app's identity could not be verified. It may be impersonating another app." on Connect (D-031, D-035).
 - Report upstream once the repository is public: wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug, and
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 6.1 (Signed release APK): signed, checked, mostly tested; real-wallet steps open (D-055)
+
+- Key: the owner ran `scripts/create-release-key.sh` in the Terminal panel and typed the password there (Claude saw
+  only that `~/keys/exit-release.jks` and the four `EXIT_RELEASE_*` property names exist).
+- Build: `mobile/plugins/with-release-signing.js` (signing + MWA keep rules, 4 unit tests), version 1.0.0 (1),
+  `assembleRelease` arm64-v8a, 52.6 MB. `apksigner`: v2, `CN=Exit, O=Exit`, SHA-256 `999dd9da…49d128b`.
+  `npx solana-mobile@latest release check --apk`: all ✓, "Ready to build a dApp Store release".
+  `scripts/check-secrets.sh <apk>`: clean (after the scan fix and the Firebase-client-key allowance, D-055).
+  Evidence: `docs/evidence/phase-6.1-release-check.txt`. Tested file kept at `release/exit-1.0.0.apk` (git-ignored)
+  for the GitHub Release in 6.3.
+- Backend: `ANDROID_CERT_FINGERPRINTS` now holds only the release fingerprint; test updated; `npm run check` green
+  (375 tests). **Not deployed yet** — the deploy waits for the owner's yes. Until then wallets show
+  "Verification failed" / Phantom's red identity warning for the release APK.
+- On the Galaxy S23+ (release APK, no Metro):
+  1. ✅ opens without a dev server (intro screen) — `phase-6.1-first-launch.png`.
+  2. ✅ with Phantom and Solflare disabled: "No wallet app found" + "Explore a sample wallet" — `phase-6.1-no-wallet.png`.
+  3. ✅ Fake Wallet: decline on connect → "The wallet declined the connection" toast, no crash
+     (`phase-6.1-connect-declined.png`); decline on sign-in → stays on Sign in, no crash; connect + sign in → owner
+     mode, empty portfolio (`phase-6.1-signed-in-fakewallet.png`; server log: nonce → verify → portfolio).
+     ⬜ the same with a real wallet (owner approves) — open.
+  4. ✅ Sample wallet A → Bitcat detail with chart, pools, "Data by Coingecko API" — `phase-6.1-sample-token.png`.
+  5. ✅ Send test alarm → locked with the power key → Exit's alarm over the keyguard in ~1 s, tone on the alarm
+     stream, then the spoken text (Google TTS, alarm usage) — `phase-6.1-alarm-lock-screen.png`,
+     `phase-6.1-alarm-check.txt`.
+  6. ⬜ a small real exit with the explorer link — open (the owner sells and approves in the wallet).
+- Seen, not changed (outside this phase): Bitcat in Sample wallet A reads "Tight" on the list and "$0.00 · No exit"
+  on the detail ("No pool can buy this token right now") while its pool list says the pools "could pay out" ~$172 —
+  the known list/detail difference (D-034) plus wording that reads as a contradiction; for the owner to judge.
+- Checks: `npm run check` green in `mobile/` (319 tests) and `api/` (375 tests); `scripts/check-secrets.sh` clean.
+
 
 ### 2026-12-14 — Rolling exit value, bold paper total, delivery card at the bottom (owner's request, not a phase; D-054)
 
