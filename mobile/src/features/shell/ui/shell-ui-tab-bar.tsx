@@ -11,6 +11,7 @@ import type { GlassBarProps } from '@/components/glass-bar'
 import { GLASS_FADE, GlassBar } from '@/components/glass-bar'
 import type { IconName } from '@/components/icon/icon'
 import { Icon } from '@/components/icon/icon'
+import { CoachTarget } from '@/features/coach'
 import { shellCopy } from '../shell-copy'
 
 /** Height of the bar above the system navigation area. Tab screens add `useTabBarSpace()` below their content. */
@@ -71,26 +72,33 @@ export function ShellUiTabBar({ target }: { target: GlassBarProps['target'] }) {
               key={tab.key}
               onPress={() => router.navigate(tab.href)}
             >
-              <View className="h-8 w-16 items-center justify-center">
-                <Animated.View
-                  className="absolute inset-0 rounded-full bg-accent"
-                  style={{
-                    opacity: isActive ? 1 : 0,
-                    transform: [{ scaleX: isActive ? 1 : 0.6 }],
-                    transitionDuration: '220ms',
-                    transitionProperty: ['opacity', 'transform'],
-                    transitionTimingFunction: 'ease-out',
-                  }}
-                />
-                <Icon color={isActive ? onAccent : muted} name={tab.icon} size={22} />
-              </View>
-              <Typography
-                className={isActive ? 'text-accent' : 'text-muted'}
-                type="body-xs"
-                weight={isActive ? 'semibold' : 'medium'}
+              {/* The tip about alarms rings the icon and its label, not the whole column down to the screen edge. */}
+              <CoachTarget
+                className="items-center gap-1 px-2"
+                id={tab.key === 'alarms' ? 'tab.alarms' : undefined}
+                radius={12}
               >
-                {tab.label}
-              </Typography>
+                <View className="h-8 w-16 items-center justify-center">
+                  <Animated.View
+                    className="absolute inset-0 rounded-full bg-accent"
+                    style={{
+                      opacity: isActive ? 1 : 0,
+                      transform: [{ scaleX: isActive ? 1 : 0.6 }],
+                      transitionDuration: '220ms',
+                      transitionProperty: ['opacity', 'transform'],
+                      transitionTimingFunction: 'ease-out',
+                    }}
+                  />
+                  <Icon color={isActive ? onAccent : muted} name={tab.icon} size={22} />
+                </View>
+                <Typography
+                  className={isActive ? 'text-accent' : 'text-muted'}
+                  type="body-xs"
+                  weight={isActive ? 'semibold' : 'medium'}
+                >
+                  {tab.label}
+                </Typography>
+              </CoachTarget>
             </Pressable>
           )
         })}

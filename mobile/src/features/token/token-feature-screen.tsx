@@ -26,6 +26,7 @@ import { SignalRow } from '@/components/signal-row'
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
 import { AlarmsFeatureRuleEditor, isPayoutMint, useAlarmRules } from '@/features/alarms'
+import { CoachTarget, useCoachTour } from '@/features/coach'
 import type { TokenBlock, TokenDetail } from '@/lib/api/contract'
 import { commonCopy, stateCopy, valueCopy } from '@/lib/copy'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
@@ -103,6 +104,7 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
   const hasExitValue = exitValueUsd !== null && exitValueUsd !== undefined && grade !== 'unpriced'
   const now = useNow()
   const ageMinutes = view.status === 'ready' ? minutesSince(view.updatedAt, now) : undefined
+  useCoachTour('token', token !== null)
 
   const showInfo = (topic: InfoTopic) => {
     setInfoTopic(topic)
@@ -147,27 +149,29 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
           >
             {/* The hero is the first thing in every state: the row's icon lands inside its arc, so it is in
                 place from the first frame and is never faded. */}
-            <TokenUiHero
-              bleedTop={contentTop}
-              gapPct={hasExitValue ? values?.gapPct : null}
-              grade={grade}
-              name={name}
-              scrollY={scrollY}
-              symbol={symbol}
-              tags={heroTags}
-            >
-              {view.status === 'loading' && !values ? <TokenUiHeroSkeleton /> : null}
-              {values ? (
-                <TokenUiHeroNumbers
-                  dimmed={ageMinutes !== undefined && ageMinutes >= DIM_AFTER_MINUTES}
-                  estimate={estimate}
-                  info={hasExitValue ? <TokenUiInfoButton onPress={showInfo} topic="exitValue" /> : null}
-                  grade={grade}
-                  tags={heroTags}
-                  values={values}
-                />
-              ) : null}
-            </TokenUiHero>
+            <CoachTarget id="token.hero" radius={24}>
+              <TokenUiHero
+                bleedTop={contentTop}
+                gapPct={hasExitValue ? values?.gapPct : null}
+                grade={grade}
+                name={name}
+                scrollY={scrollY}
+                symbol={symbol}
+                tags={heroTags}
+              >
+                {view.status === 'loading' && !values ? <TokenUiHeroSkeleton /> : null}
+                {values ? (
+                  <TokenUiHeroNumbers
+                    dimmed={ageMinutes !== undefined && ageMinutes >= DIM_AFTER_MINUTES}
+                    estimate={estimate}
+                    info={hasExitValue ? <TokenUiInfoButton onPress={showInfo} topic="exitValue" /> : null}
+                    grade={grade}
+                    tags={heroTags}
+                    values={values}
+                  />
+                ) : null}
+              </TokenUiHero>
+            </CoachTarget>
             {view.status === 'loading' ? (
               <View className="gap-6">
                 <TokenUiSkeleton />
@@ -290,29 +294,31 @@ function TokenBody({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyPr
       )}
 
       <Animated.View className="gap-1" entering={enterUp(2)}>
-        <SectionLabel title={tokenCopy.why} trailing={<TokenUiInfoButton onPress={onInfo} topic="why" />} />
-        <View className="rounded-3xl bg-surface py-1">
-          {lines.length === 0 ? (
-            <Typography className="px-4 py-3" color="muted" type="body-sm">
-              {token.method === 'known_liquid' ? tokenCopy.whyNone : tokenCopy.whyEmpty}
-            </Typography>
-          ) : (
-            lines.map((line, index) => (
-              <Fragment key={line.id}>
-                {index > 0 ? <ListDivider inset="signal" /> : null}
-                <SignalRow icon={line.icon} segments={line.segments} tone={line.tone} />
-              </Fragment>
-            ))
-          )}
-          {missingSignals.length > 0 ? (
-            <>
-              {lines.length > 0 ? <ListDivider inset="full" /> : null}
-              <Typography className="px-4 py-3" color="muted" type="body-xs">
-                {tokenCopy.whyPartlyUnavailable(missingSignals.map((block) => tokenCopy.blockName[block]).join(', '))}
+        <CoachTarget id="token.why" radius={24}>
+          <SectionLabel title={tokenCopy.why} trailing={<TokenUiInfoButton onPress={onInfo} topic="why" />} />
+          <View className="rounded-3xl bg-surface py-1">
+            {lines.length === 0 ? (
+              <Typography className="px-4 py-3" color="muted" type="body-sm">
+                {token.method === 'known_liquid' ? tokenCopy.whyNone : tokenCopy.whyEmpty}
               </Typography>
-            </>
-          ) : null}
-        </View>
+            ) : (
+              lines.map((line, index) => (
+                <Fragment key={line.id}>
+                  {index > 0 ? <ListDivider inset="signal" /> : null}
+                  <SignalRow icon={line.icon} segments={line.segments} tone={line.tone} />
+                </Fragment>
+              ))
+            )}
+            {missingSignals.length > 0 ? (
+              <>
+                {lines.length > 0 ? <ListDivider inset="full" /> : null}
+                <Typography className="px-4 py-3" color="muted" type="body-xs">
+                  {tokenCopy.whyPartlyUnavailable(missingSignals.map((block) => tokenCopy.blockName[block]).join(', '))}
+                </Typography>
+              </>
+            ) : null}
+          </View>
+        </CoachTarget>
       </Animated.View>
 
       {showRest ? (

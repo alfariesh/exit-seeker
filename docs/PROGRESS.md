@@ -18,8 +18,8 @@
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with the introduction of D-052 (debug-signed, installed
-  over the old one 2026-12-14 21:13 WIB, data kept), signed in with
+- **App on the phone:** Galaxy S23+ — release-variant APK with the introduction of D-052 and the coach marks of
+  D-053 (debug-signed, installed over the old one 2026-12-14 21:25 WIB, data kept), signed in with
   Solflare (`DVLt…WVuy`) by the owner at 12:08 WIB (after the Welcome / Sign in screenshots), registered for pushes; Exit's full-screen alerts allowed, battery
   unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
   5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
@@ -526,6 +526,22 @@ the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGE
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Coach marks on Portfolio and the token screen (owner's request, not a phase; D-053)
+- Built: `features/coach` — a spotlight overlay drawn over every screen (root layout), three tips on Portfolio
+  (totals, first holding and its grade, the Alarms tab) and three on the token screen (exit meter, "Why", the Exit
+  button for the user's own wallet). Each tour shows once, the first time the screen has data; targets off screen
+  are skipped. "Skip tips", "Got it" and the back key end it; Settings → About → "Show tips again" brings them
+  back and opens Portfolio. Geometry is pure with 14 unit tests (`util/coach-layout.test.ts`).
+- Checked on the S23+ (debug build with Metro, the owner's signed-in wallet, nothing signed or sent): all six tips,
+  Next, Got it, the tour not returning after it, "Show tips again", back key, Skip on the token screen. The first
+  try ringed the whole Alarms tab column down to the navigation bar; the target is now the icon and its label.
+  `npm run check` green (312 tests), `check-secrets` clean on the repository and the APK. Then the release variant
+  (debug-signed, arm64) was installed over the debug build (21:25 WIB, data kept) and "Show tips again" brought the
+  Portfolio tips up on it; the tips are left armed for the owner to try.
+- Evidence: `docs/evidence/design-053-*.png`.
+- Not verified: 150 % font size, the Redmi 10C, a sample or watched wallet (no Exit button tip there by design),
+  TalkBack reading the tips aloud.
 
 ### 2026-12-14 — Introduction before Welcome (owner's request, not a phase; D-052)
 - Built: `features/onboarding` — three swipeable pages (exit value on the half-circle meter, a ringing alarm, the

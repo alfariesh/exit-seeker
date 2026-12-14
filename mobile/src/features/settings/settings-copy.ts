@@ -52,6 +52,8 @@ export const settingsCopy = {
   about: 'About',
   aboutIntro: 'How Exit works',
   aboutIntroDescription: 'The three-page introduction',
+  aboutTips: 'Show tips again',
+  aboutTipsDescription: 'Short tips on the portfolio and token screens',
   aboutData: 'Market data',
   aboutVersion: 'Version',
   aboutLicences: 'Open-source licences',

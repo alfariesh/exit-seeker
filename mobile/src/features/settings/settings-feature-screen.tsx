@@ -11,6 +11,7 @@ import { ScreenTitle, SectionLabel, TabScreen } from '@/components/screen-header
 import { SettingRow } from '@/components/setting-row'
 import { AlarmsUiDeliveryRows } from '@/features/alarms'
 import { signOut } from '@/features/auth'
+import { resetTips } from '@/features/coach'
 import { enterSampleWallet, SamplesUiList } from '@/features/samples'
 import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
 import { appBuild, appVersion } from '@/lib/app-info'
@@ -150,6 +151,16 @@ export function SettingsFeatureScreen() {
               icon="sparkles"
               onPress={() => router.push('/intro')}
               title={settingsCopy.aboutIntro}
+            />
+            <ListDivider inset="icon" />
+            <SettingRow
+              description={settingsCopy.aboutTipsDescription}
+              icon="refresh"
+              onPress={() => {
+                resetTips()
+                router.navigate('/')
+              }}
+              title={settingsCopy.aboutTips}
             />
             <ListDivider inset="icon" />
             <SettingRow

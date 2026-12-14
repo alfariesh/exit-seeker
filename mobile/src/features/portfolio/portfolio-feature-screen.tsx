@@ -22,6 +22,7 @@ import { ScreenTitle, SectionLabel, TabScreen } from '@/components/screen-header
 import { TimeAgo } from '@/components/time-ago'
 import { TwoNumberCard } from '@/components/two-number-card'
 import { AlarmsFeatureArmOffer, useAlarmRules } from '@/features/alarms'
+import { CoachTarget, useCoachTour } from '@/features/coach'
 import { enterSampleWallet, SamplesUiPickerSheet } from '@/features/samples'
 import { $hideDust } from '@/features/settings'
 import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
@@ -74,6 +75,7 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
   const holdings = view.status === 'ready' ? view.data.holdings : []
   const lastIndex = holdings.length - 1
   const refresh = view.status === 'ready' ? view.refresh : undefined
+  useCoachTour('portfolio', holdings.length > 0)
 
   async function pullToRefresh() {
     if (!refresh) return
@@ -124,7 +126,9 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
               entering={index < STAGGERED_ROWS ? enterUp(index + 2) : undefined}
               style={{ height: HOLDING_ROW_HEIGHT }}
             >
-              <Row holding={item} isArmed={rules.some((rule) => rule.enabled && rule.mint === item.mint)} />
+              <CoachTarget className="flex-1" id={index === 0 ? 'portfolio.row' : undefined} radius={24}>
+                <Row holding={item} isArmed={rules.some((rule) => rule.enabled && rule.mint === item.mint)} />
+              </CoachTarget>
             </Animated.View>
           )}
           showsVerticalScrollIndicator={false}
@@ -179,15 +183,17 @@ function Header({ mode, view }: { mode: ViewMode; view: DataView<Portfolio> }) {
       {view.status === 'loading' ? <PortfolioUiHeroSkeleton /> : null}
       {hasHoldings ? (
         <Animated.View className="gap-6" entering={enterUp(0)}>
-          <TwoNumberCard
-            className="pt-2"
-            dimmed={ageMinutes !== undefined && ageMinutes >= DIM_AFTER_MINUTES}
-            exitValueUsd={view.data.exitTotalUsd}
-            gapPct={view.data.gapPct}
-            gapUsd={view.data.gapUsd}
-            paperValueUsd={view.data.paperTotalUsd}
-            variant="plain"
-          />
+          <CoachTarget id="portfolio.totals" radius={16}>
+            <TwoNumberCard
+              className="pt-2"
+              dimmed={ageMinutes !== undefined && ageMinutes >= DIM_AFTER_MINUTES}
+              exitValueUsd={view.data.exitTotalUsd}
+              gapPct={view.data.gapPct}
+              gapUsd={view.data.gapUsd}
+              paperValueUsd={view.data.paperTotalUsd}
+              variant="plain"
+            />
+          </CoachTarget>
           {mode.kind === 'owner' ? (
             <AlarmsFeatureArmOffer address={mode.address} holdings={view.data.holdings} />
           ) : null}

@@ -1303,3 +1303,22 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
 - **Not verified:** the first-launch path itself (it would need the S23+ signed out of the owner's wallet; the
   same component and its Skip / Get started were checked through the Settings route), 150 % font size, the
   Redmi 10C (not connected). Checked on a debug build with Metro, then once more on the release variant.
+
+## D-053 — Coach marks on Portfolio and the token screen (owner's request, not a phase)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Why:** the owner asked for coach marks that guide the user. The introduction (D-052) explains the ideas with
+  examples; coach marks point at the same ideas on the user's real screen, the first time it has data.
+- **Where it lives.** `features/coach`: `CoachTarget` names a view, `useCoachTour(tour, isReady)` starts a screen's
+  tour ~900 ms after its data shows (the sections' rise-in has settled), and `CoachFeatureOverlay`, drawn once in
+  the root layout after the `Stack`, covers every screen and the tab bar. The geometry (visible part, hole, card
+  side, arrow, spotlight path) is pure, in `util/coach-layout.ts`, with unit tests.
+- **Measured once per tour** with `measureInWindow`; the overlay takes every touch, so nothing under it moves
+  while it shows. Targets off screen or not drawn are skipped instead of scrolling to them: a scrolled screen
+  under a dim layer is harder to follow than a shorter tour.
+- **No new library.** The dim layer is one `react-native-svg` path with an even-odd hole; motion is Reanimated
+  entering/exiting (opacity and transform only). The ring does not pulse: DESIGN.md §7 keeps one looping
+  animation, the alarm's.
+- **Seen state:** `coach-seen` (a list of tour ids) in MMKV. "Skip tips", "Got it" and the back key count as seen;
+  a tour cut short by another screen opening does not. Settings → About → "Show tips again" empties the list.
+

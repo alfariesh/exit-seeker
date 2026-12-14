@@ -186,6 +186,22 @@ scroll offset. Header: the Exit mark and **Skip** (fades out on the last page). 
 dot that slides and stretches between stops) and one full-width button, **Next**, then **Get started**. Android's
 back steps back through the pages. Each page scrolls on its own when large fonts make it taller than the screen.
 
+### 6.0.1 Coach marks (D-053)
+Short tips that point at the real screen, the first time it shows real data. A tour per screen, each shown once
+(`coach-seen` in MMKV); Settings → About → "Show tips again" shows them again and opens Portfolio.
+- **Portfolio** (when it has holdings): the two totals → the first holding row and its grade → the Alarms tab.
+- **Token detail** (when the detail has loaded): the exit meter → the "Why" list → the **Exit** button (only
+  when the wallet is the user's own; sample and watched wallets have no button to point at).
+
+A tip only points at what is on screen: a target below the fold, or not drawn in this mode, is left out, and a tour
+with nothing to point at does not start. The screen is dimmed (`background` at 80 %) except for a rounded hole
+around the target, which a 2 dp accent ring settles onto once (no loop: the alarm pulse stays the only looping
+animation). The card (`surface-secondary`, 24 dp corners, an arrow at the target) sits on the side with more
+room: "Tip 1 of 3" in accent, an `h5` title, a muted body, **Skip tips** (ghost) and **Next** / **Got it**. While a
+tip shows, the overlay takes every touch; Android's back key ends the tour. A tour that is interrupted (another
+screen opens over it) ends without counting as seen. Step changes cross-fade; the card rises 10 dp in. Each tip
+is announced to screen readers.
+
 ### 6.1 Welcome
 Logo, one sentence ("See what your tokens are really worth if you sell now."), a static two-number
 illustration, then: **Connect wallet** (primary), **Explore a sample wallet** (secondary), "Watch an address"

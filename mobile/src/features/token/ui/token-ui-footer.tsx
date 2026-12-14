@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { GlassBarProps } from '@/components/glass-bar'
 import { GlassBar } from '@/components/glass-bar'
+import { CoachTarget } from '@/features/coach'
 import type { Grade } from '@/lib/api/contract'
 import type { ViewMode } from '@/lib/view-mode'
 import { haptics } from '@/lib/haptics'
@@ -43,16 +44,18 @@ export function TokenUiFooter({ target, mint, mode, grade, hasPosition, onHeight
                 {reason}
               </Typography>
             ) : null}
-            <Button
-              isDisabled={!canExit}
-              onPress={() => {
-                haptics.primary()
-                router.push({ pathname: '/exit/[mint]', params: { mint } })
-              }}
-              size="lg"
-            >
-              {tokenCopy.exit}
-            </Button>
+            <CoachTarget id="token.exit" radius={8}>
+              <Button
+                isDisabled={!canExit}
+                onPress={() => {
+                  haptics.primary()
+                  router.push({ pathname: '/exit/[mint]', params: { mint } })
+                }}
+                size="lg"
+              >
+                {tokenCopy.exit}
+              </Button>
+            </CoachTarget>
           </>
         ) : (
           <Typography align="center" color="muted" type="body-sm">
