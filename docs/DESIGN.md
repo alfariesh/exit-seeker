@@ -259,7 +259,8 @@ Never auto-advance past a quote older than 20 seconds: refresh it and show that 
 ### 6.6 Alarms (tab 2)
 Segmented `Tabs`: **Armed** (list of rules: token, rule sentence, level chip, switch) and **History**
 (fired alarms, newest first). Slot counter "2 of 3 slots used" with the Seeker upgrade line.
-A `Surface` at the top: **Send test alarm** button and delivery-health summary (green tick or "2 things to fix").
+A `Surface` below the lists (D-054): **Send test alarm** button and delivery-health summary (green tick or "2 things
+to fix"). Armed rules and history come first.
 
 ### 6.7 Alarm (full screen)
 Background `--danger` at low chroma, pulsing icon, token, headline ("Liquidity fell 34 % in 6 minutes"),
@@ -300,7 +301,10 @@ as hex (`widget-palette.ts`), the only place besides `global.css` with colour li
     redrawn).
   - *Token hero:* the icon's move into the title bar and the title's fade follow the scroll offset.
   - *Screens:* tabs and token cross-fade; Exit, Sign in and developer screens slide from the right; the alarm
-    rises from the bottom. Numbers never count up. The one attention-seeking animation is the alarm pulse.
+    rises from the bottom. The one attention-seeking animation is the alarm pulse.
+  - *Rolling exit value (D-054):* the exit value on the portfolio header and the token screen rolls its digits
+    into place when it first shows and when it changes — each column a strip of 0–9 sliding behind a clip, 900 ms,
+    columns 35 ms apart (`RollingMoney`). Nowhere else; other numbers never count up.
   - Honour Reduce Motion (Reanimated skips the above; the pulse and meter check it themselves).
 - Glass (D-027, D-038, D-039): **progressive blur** on what floats over scrolling content — the tab bar, the
   header of every screen, and the token screen's sticky action bar. The blur grows steadily from nothing where the

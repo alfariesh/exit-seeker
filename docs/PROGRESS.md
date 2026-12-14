@@ -18,8 +18,8 @@
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with the introduction of D-052 and the coach marks of
-  D-053 (debug-signed, installed over the old one 2026-12-14 21:25 WIB, data kept), signed in with
+- **App on the phone:** Galaxy S23+ — release-variant APK with D-052, D-053 and D-054 (rolling exit value)
+  (debug-signed, installed over the old one 2026-12-14 21:34 WIB, data kept), signed in with
   Solflare (`DVLt…WVuy`) by the owner at 12:08 WIB (after the Welcome / Sign in screenshots), registered for pushes; Exit's full-screen alerts allowed, battery
   unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
   5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
@@ -526,6 +526,20 @@ the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGE
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Rolling exit value, bold paper total, delivery card at the bottom (owner's request, not a phase; D-054)
+
+- `RollingMoney` (own component, built after looking at the reacticx Number Flow example): the exit value on the
+  portfolio header and the token screen's hero rolls its digits into place when it shows and when it changes. One
+  Text and one transform per column; `lib/rolling-cells.ts` with 3 unit tests. The header keeps shrinking to fit
+  its width (a transform now, instead of `adjustsFontSizeToFit`).
+- Portfolio header: the paper value is set like its label (Inter, body-sm, muted) in bold.
+- Alarms tab: the delivery card (Send test alarm, delivery check) moved below Armed / History.
+- Seen on the S23+ (release variant, installed over the old one 21:34 WIB, data kept): the header rolls to $2.77
+  after launch; Alarms shows the delivery card under the slots line. Evidence: `docs/evidence/d054-*.png`.
+- **Not ideal / not verified:** on the token screen most of the roll happens while the amount flies in from the
+  row (shared move, 420 ms), so only its end is visible. Not checked at 150 % font size, with Reduce Motion on,
+  or on the Redmi 10C (not connected).
 
 ### 2026-12-14 — Coach marks on Portfolio and the token screen (owner's request, not a phase; D-053)
 - Built: `features/coach` — a spotlight overlay drawn over every screen (root layout), three tips on Portfolio

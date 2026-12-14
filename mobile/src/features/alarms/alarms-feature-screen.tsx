@@ -84,13 +84,8 @@ export function AlarmsFeatureScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenTitle title={alarmsCopy.title} />
-        {mode ? (
-          <Animated.View entering={enterUp(0)}>
-            <AlarmsUiDeliveryCard mode={mode} />
-          </Animated.View>
-        ) : null}
         {readOnly || !rulesView || !historyView ? (
-          <Animated.View entering={enterUp(1)}>
+          <Animated.View entering={enterUp(0)}>
             <EmptyState
               action={{ label: alarmsCopy.readOnlyAction, onPress: leaveReadOnlyWallet }}
               description={alarmsCopy.readOnlyDescription}
@@ -99,7 +94,7 @@ export function AlarmsFeatureScreen() {
             />
           </Animated.View>
         ) : (
-          <Animated.View className="gap-4" entering={enterUp(1)}>
+          <Animated.View className="gap-4" entering={enterUp(0)}>
             <Tabs onValueChange={(next) => setSection(next === 'history' ? 'history' : 'armed')} value={section}>
               <Tabs.List className="w-full">
                 <Tabs.Indicator />
@@ -122,6 +117,12 @@ export function AlarmsFeatureScreen() {
             )}
           </Animated.View>
         )}
+        {/* Below the rules and history: what is armed and what fired matter more than the delivery check. */}
+        {mode ? (
+          <Animated.View entering={enterUp(1)}>
+            <AlarmsUiDeliveryCard mode={mode} />
+          </Animated.View>
+        ) : null}
         {/* Alarm rules and events are computed from pool data that comes from CoinGecko. */}
         <Animated.View className="pt-6" entering={enterFade(300)}>
           <CoinGeckoAttribution />

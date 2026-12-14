@@ -191,6 +191,7 @@ function Header({ mode, view }: { mode: ViewMode; view: DataView<Portfolio> }) {
               gapPct={view.data.gapPct}
               gapUsd={view.data.gapUsd}
               paperValueUsd={view.data.paperTotalUsd}
+              rolling
               variant="plain"
             />
           </CoachTarget>

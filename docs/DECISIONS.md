@@ -1322,3 +1322,20 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
 - **Seen state:** `coach-seen` (a list of tour ids) in MMKV. "Skip tips", "Got it" and the back key count as seen;
   a tour cut short by another screen opening does not. Settings → About → "Show tips again" empties the list.
 
+## D-054 — Rolling exit value, bold paper total, delivery card at the bottom (owner's request, not a phase)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Why:** the owner asked for a "Number Flow" roll on the exit value (shown them as a reacticx example), the
+  portfolio header's paper value in the label's font but bold, and the alarm delivery card below Armed / History,
+  which matter more. This replaces "Numbers never count up" in DESIGN.md §7 for these two places only.
+- **Own component, not a copy.** The reacticx example draws ten glyphs per digit, each with its own animated style.
+  `RollingMoney` draws one Text per column (the digits 0–9 on ten lines) and moves it with one transform on the UI
+  thread; the column's width is the final digit's own, so at rest it reads like `Money`. Text comes from
+  `formatUsd` unchanged: the app still does no arithmetic on money, and `$`, `,`, `.`, the en dash and subscript
+  zeros stand still (`lib/rolling-cells.ts`, unit-tested). Columns are keyed from the right so a value that gains
+  a digit keeps its columns. Reduce Motion shows the final digits at once.
+- **Fit to width.** The portfolio header used `adjustsFontSizeToFit`, which per-glyph cells cannot use: the number
+  is measured at its natural width and scaled down with a transform instead.
+- **Where:** the portfolio header (`TwoNumberCard rolling`) and the token screen's hero. Not on rows, the Welcome
+  example, the alarm or the Exit screen.
+

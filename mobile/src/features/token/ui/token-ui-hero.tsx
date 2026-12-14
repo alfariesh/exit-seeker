@@ -10,6 +10,7 @@ import { useCSSVariable } from 'uniwind'
 
 import { EXIT_ARC_HEIGHT, ExitArc } from '@/components/exit-arc'
 import { Money } from '@/components/money'
+import { RollingMoney } from '@/components/rolling-money'
 import { gapSentence } from '@/components/two-number-card'
 import type { Grade, Holding } from '@/lib/api/contract'
 import { valueCopy } from '@/lib/copy'
@@ -144,11 +145,9 @@ export function TokenUiHeroNumbers({ values, grade, dimmed, tags, estimate, info
       </View>
       <View accessible accessibilityLabel={a11yLabel} className="items-center self-stretch">
         <Animated.View sharedTransitionStyle={sharedScaleMove} sharedTransitionTag={tags.exit}>
-          <Money
+          <RollingMoney
             className={cn('text-4xl leading-tight text-foreground', dimmed && 'opacity-60')}
-            numberOfLines={1}
             value={exitValueUsd}
-            weight="bold"
           />
         </Animated.View>
         <View className="mt-1 flex-row items-baseline gap-2">

@@ -9,6 +9,7 @@ import { valueCopy } from '@/lib/copy'
 import { formatPercent, formatUsd } from '@/lib/format'
 import { ExitMeter } from './exit-meter'
 import { Money } from './money'
+import { RollingMoney } from './rolling-money'
 
 const card = tv({
   slots: {
@@ -51,6 +52,8 @@ export type TwoNumberCardProps = {
   dimmed?: boolean
   /** Shown at the top right, level with the "Exit value" label (a grade chip, for example). */
   trailing?: ReactNode
+  /** Roll the exit value's digits into place when it shows and when it changes (D-054). */
+  rolling?: boolean
   className?: string
 }
 
@@ -65,6 +68,7 @@ export function TwoNumberCard({
   variant,
   dimmed,
   trailing,
+  rolling,
   className,
 }: TwoNumberCardProps) {
   const styles = card({ size, variant, dimmed })
@@ -82,13 +86,29 @@ export function TwoNumberCard({
         </Typography>
         {trailing}
       </View>
-      <Money adjustsFontSizeToFit className={styles.exit()} numberOfLines={1} value={exitValueUsd} weight="bold" />
+      {rolling ? (
+        <RollingMoney className={styles.exit()} fit value={exitValueUsd} />
+      ) : (
+        <Money adjustsFontSizeToFit className={styles.exit()} numberOfLines={1} value={exitValueUsd} weight="bold" />
+      )}
       {gapPct !== undefined ? <ExitMeter className="mt-3" gapPct={hasExitValue ? gapPct : null} grade={grade} /> : null}
       <View className="mt-3 flex-row items-baseline justify-between gap-3">
         <Typography color="muted" type="body-sm">
           {valueCopy.paperValue}
         </Typography>
-        <Money className={styles.paper()} value={paperValueUsd} weight="medium" />
+        {variant === 'plain' ? (
+          // On the portfolio header the paper value is set like its label, in bold (owner's request, D-054).
+          <Money
+            className={cn(dimmed && 'opacity-60')}
+            color="muted"
+            face="text"
+            type="body-sm"
+            value={paperValueUsd}
+            weight="bold"
+          />
+        ) : (
+          <Money className={styles.paper()} value={paperValueUsd} weight="medium" />
+        )}
       </View>
       {gapLine ? (
         <Typography className="mt-3" type="body-sm" weight="medium">
