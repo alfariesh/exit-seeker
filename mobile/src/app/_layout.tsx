@@ -6,6 +6,7 @@ import { useAlarmNotifications } from '@/features/alarms'
 import { useSessionGuard } from '@/features/auth'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { useWidgetSync } from '@/features/widget'
 import { useViewMode } from '@/lib/view-mode'
 
 export default function Layout() {
@@ -25,6 +26,7 @@ function RootStack() {
   const { backgroundColor } = useTheme()
   useSessionGuard()
   useAlarmNotifications()
+  useWidgetSync()
   const hasWallet = mode !== null
 
   return (

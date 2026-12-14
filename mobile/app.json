@@ -66,7 +66,44 @@
         }
       ],
       "./plugins/with-wallet-query",
-      "./plugins/with-exit-alarm"
+      "./plugins/with-exit-alarm",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+            "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/zen-dots/400Regular/ZenDots_400Regular.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "ExitWidgetSmall",
+              "label": "Exit value",
+              "description": "Estimated exit value and paper value of the wallet shown in Exit.",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widget-preview/exit-small.png"
+            },
+            {
+              "name": "ExitWidgetWide",
+              "label": "Exit value, wide",
+              "description": "Estimated exit value and paper value of the wallet shown in Exit.",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/widget-preview/exit-wide.png"
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "exit",
     "slug": "exit",
