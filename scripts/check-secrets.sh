@@ -2,9 +2,16 @@
 # Looks for secret values in the repository (tracked and untracked, not ignored) and, optionally, in a built APK.
 #   scripts/check-secrets.sh              scan the repository
 #   scripts/check-secrets.sh path/app.apk also scan the APK's files
+#   scripts/check-secrets.sh --history    also scan every version of every file in every commit (before going public)
 # Prints only file names and line numbers, never the matched text, so a hit does not leak the secret again.
 # Run before every commit and every release build (ARCHITECTURE.md §10).
 set -euo pipefail
+
+history=0
+if [ "${1:-}" = "--history" ]; then
+  history=1
+  shift
+fi
 
 # Resolve the APK path before changing directory, so a relative path works too.
 apk_arg="${1:-}"
@@ -54,6 +61,32 @@ scan_files "${files[@]}"
 if git ls-files --cached --error-unmatch mobile/src/components/icon/icon-data.generated.ts >/dev/null 2>&1; then
   echo "licensed file tracked by git: mobile/src/components/icon/icon-data.generated.ts (Hugeicons Pro, D-026)"
   found=1
+fi
+
+if [ "$history" -eq 1 ]; then
+  # A secret removed in a later commit is still readable in a public repository's history, so every commit counts.
+  # `git grep` over all revisions prints "commit:path" only. This script is skipped in every version: it holds the
+  # patterns.
+  revs=()
+  while IFS= read -r rev; do
+    revs+=("$rev")
+  done < <(git rev-list --all)
+  while IFS= read -r hit; do
+    echo "possible secret in history: $hit"
+    found=1
+  done < <(git grep -I -l -E -e "$regex" "${revs[@]}" -- . ':(exclude)scripts/check-secrets.sh' 2>/dev/null || true)
+  # Files that must never have been committed at all, whatever they contain.
+  while IFS= read -r path; do
+    case "$path" in
+      .env.example | */.env.example | *.example.json) ;;
+      .env | .env.* | */.env | */.env.* | .dev.vars | */.dev.vars | google-services.json | */google-services.json | \
+        *.jks | *.keystore | *.apk | *.aab | mobile/src/components/icon/icon-data.generated.ts)
+        echo "file that must not be committed is in history: $path"
+        found=1
+        ;;
+    esac
+  done < <(git log --all --format= --name-only | sort -u)
+  echo "check-secrets: history scanned (${#revs[@]} commits)."
 fi
 
 if [ "$apk_arg" != "" ]; then

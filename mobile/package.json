@@ -21,8 +21,8 @@
     "licences": "node ../scripts/build-licences.mjs",
     "licences:check": "node ../scripts/build-licences.mjs --check"
   },
-  "displayName": "Mobile example",
-  "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",
+  "displayName": "Exit",
+  "description": "Exit: the exit value of your Solana tokens, liquidity alarms and one-flow selling, on Android.",
   "usecase": "Mobile",
   "keywords": [
     "expo",
