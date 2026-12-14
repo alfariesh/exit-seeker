@@ -1016,3 +1016,38 @@
   notification Snooze silenced the alarm but paused nothing.
 - **Live check** on the S23+ (release variant): `docs/evidence/phase-4.4-live-check.txt`. The slot-limit screen was
   shown by lowering this wallet's `slot_limit` to 1 in D1 for the test (it holds only two tokens) and restoring 3.
+
+## D-045 — Alarm-grade delivery: our own Firebase service, a ringing foreground service, runtime lock-screen flags (Phase 4.5)
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Interception.** expo-notifications 58.1 presents a data-only push itself and offers no hook to add a full-screen
+  intent. Its `ExpoFirebaseMessagingService` is `open`, so `modules/exit-alarm` ships `AlarmMessagingService`
+  extending it, and `plugins/with-exit-alarm.js` removes expo's entry from the app manifest (Android hands a push to
+  one service). Every push that is not an alarm-level push for a closed app goes to `super` unchanged.
+- **Re-post, not double post.** The alarm is not shown first by expo and replaced (a race, and a replaced
+  notification does not reliably fire its full-screen intent). The module builds the notification with
+  expo-notifications' own `ExpoNotificationBuilder` — so Exit now / Snooze / Dismiss and the tap reach the app as
+  the same responses as in 4.2 — then adds the full-screen intent, `CATEGORY_ALARM` and a stop-on-swipe intent with
+  `Notification.Builder.recoverBuilder`. expo-notifications is a prebuilt artifact in SDK 58; the module compiles
+  against it (`compileOnly`, version read from its package.json).
+- **A foreground service rings it** (`mediaPlayback`, allowed from a high-priority FCM message; the service checks
+  the priority and falls back when Android refuses). It owns the notification, so the sound cannot outlive it and
+  the process is not reclaimed mid-sentence. Tone (3.5 s of `alarm.wav`) and speech take turns on the alarm stream;
+  vibration repeats; ringing stops after 3 minutes and leaves the notification silent. New channel
+  `exit_alarm_ring_v1` (no channel sound, so tone and speech never overlap); `exit_alarm_v1` stays as the baseline,
+  renamed "Alarms (backup)". The headless background task is not started for a push the module rings (it does
+  nothing for a received push and raced the launching activity in 4.2).
+- **Lock screen at runtime, not in the manifest** (ARCHITECTURE §7 said the plugin adds `showWhenLocked` and
+  `turnScreenOn` to the activity). Static flags would let anyone holding the locked phone use the whole app,
+  including the wallet flows. The flags are set by an activity lifecycle listener only for a launch by the
+  full-screen intent while the alarm rings, and released when the alarm screen closes (any button, Back) or the
+  alarm stops. "Exit now" asks Android to dismiss the keyguard first (`requestDismissKeyguard`).
+- **Opening the alarm screen.** A deep link in the full-screen intent was lost on a cold start (the portfolio showed
+  over the lock screen — found on the phone). The module now records the launch and the app takes it once at start
+  and whenever it comes to the front (`takeLaunchedAlarm`).
+- **Preferences.** Settings → Sound and voice are copied to the module's SharedPreferences at start and on change,
+  so they apply with no JavaScript running.
+- **Do Not Disturb row.** Samsung One UI (Android 17) has no per-channel "override Do Not Disturb" switch. Because the
+  alarm is in the alarm category and plays on the alarm stream, the row is OK when the channel may override Do Not
+  Disturb **or** the main Do Not Disturb mode allows alarms (`getNotificationPolicy()`); the fix opens the Do Not
+  Disturb page. Other modes (Samsung's "Relax", "Sleeping") need policy access to read and are not checked.
+- **Live check:** `docs/evidence/phase-4.5-live-check.txt`.

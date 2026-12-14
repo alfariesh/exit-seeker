@@ -5,16 +5,18 @@
 
 ## Current state
 
-- **Next phase:** 4.5 (Alarm-grade delivery). 4.4 is done (D-044): Alarms tab and token-screen rule editor are live
-  on the server, the first-run arm offer works, Snooze (alarm screen and notification button) pauses the rule on the
-  server. The S23+ Solflare wallet has one rule armed: Bonk liquidity drop 25 % / 15 min / Alarm.
+- **Next phase:** 5.1 (Home-screen widget). 4.5 is done (D-045): an alarm with the app closed and the phone locked
+  wakes the screen with the alarm screen, rings the tone and speaks the alarm on the alarm stream until a button;
+  Settings → Alarm delivery shows five live checks with Fix buttons. The S23+ Solflare wallet has one rule armed:
+  Bonk liquidity drop 25 % / 15 min / Alarm.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 4.4 (2026-12-14 08:47 WIB), signed in with
-  Solflare (`DVLt…WVuy`), notifications allowed, registered for pushes.
+- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 4.5 (2026-12-14 09:21 WIB), signed in with
+  Solflare (`DVLt…WVuy`), notifications allowed, registered for pushes; Exit's full-screen alerts allowed, battery
+  unrestricted and "Alarm sound" on (owner approved, left on).
   Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
   commit `5336c99` (D-039 glass, 3.4 Exit screen), installed 2026-12-13 19:40 WIB — runs without Metro. Signed in
   with the Fake Wallet (`4S3M…tZK5`, owner mode, empty).
@@ -54,7 +56,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 4.2 | Notifications in the app (baseline alarm) | ✅ | 2026-12-13 | D-042; remote test ~1 s on the locked S23+, app swiped away, release variant; DND result recorded; `docs/evidence/phase-4.2-*` |
 | 4.3 | The poller | ✅ | 2026-12-13 | D-043; cron every minute live, 35 runs / 0 errors / 0 missed, 1 E6 credit a minute; simulated alarm on the locked S23+ in ~1.5 s; 329 api tests; `docs/evidence/phase-4.3-*` |
 | 4.4 | Alarms tab and rule editor | ✅ | 2026-12-14 | D-044; create/edit/disable/delete, slot limit, simulated alarm in History and server snooze on the S23+ (release variant); 218 mobile tests; `docs/evidence/phase-4.4-*` |
-| 4.5 | Alarm-grade delivery | ⬜ | | |
+| 4.5 | Alarm-grade delivery | ✅ | 2026-12-14 | D-045; `modules/exit-alarm`: full-screen alarm over the lock screen in ~1.5 s with tone + speech, stops on any button, baseline when full-screen is denied, five live health rows (S23+, Android 17); 224 mobile tests; `docs/evidence/phase-4.5-*` |
 | 5.1 | Home-screen widget | ⬜ | | |
 | 5.2 | Seeker features | ⬜ | | |
 | 5.3 | Settings and quality pass | ⬜ | | |
@@ -86,6 +88,19 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (4.5) Expo SDK 58 links expo-notifications as a prebuilt Maven artifact (`host.exp.exponent:expo.modules.notifications`
+  in its `local-maven-repo`), not a Gradle project: `project(':expo-notifications')` is not found. A local module
+  compiles against the artifact.
+- (4.5) A full-screen intent with a deep link lost the link on a cold start (the activity got the task's old
+  intent first; React was not up for `onNewIntent`). Hand the launch over through the module instead.
+- (4.5) Samsung One UI (Android 17) has no "override Do Not Disturb" switch on a channel page. The phone's default
+  Do Not Disturb policy allows alarms and media and suppresses full-screen intents.
+- (4.5) The S23+'s lock screen has no PIN (`dumpsys trust`: deviceLocked=0): `requestDismissKeyguard` succeeds
+  at once. Android 17 granted Exit's full-screen permission by default for this sideloaded install.
+- (4.5) Check sound on the phone with `dumpsys audio` (AudioPlaybackConfiguration: MediaPlayer for the tone in our
+  uid, Google TTS AudioTrack with usage=ALARM content=SPEECH) and `dumpsys activity services com.exitapp.mobile`.
+- (4.5) A release-build screenshot of the keyguard bouncer is black and `describe` is empty (secure window).
 
 - (4.4) The expo-notifications background task receives a push's fields as `request.content.dataString` (a JSON
   string), not `data` (D-044). Its headless run takes ~1 s and the React instance is torn down ~2 s later.
@@ -361,8 +376,10 @@ Record here anything a later session must know and that is not obvious from the 
 
 ## Ideas parked for later (not in any phase)
 
-- Settings switches alarm sound and speak the alarm are saved but nothing reads them yet (4.5); each says so on
-  screen. Hide dust is wired since 2.2.
+- 4.5 leftovers to check when possible: the alarm on the Redmi 10C (Android 13, MIUI Autostart) and, if the owner
+  ever sets a PIN, that "Exit now" over the lock screen shows Android's unlock prompt.
+- On a cold start by the full-screen alarm the portfolio shows for a moment before the alarm screen; a blank
+  launch screen while an alarm is pending would hide it (5.3).
 - The portfolio list (Level 0) and the detail (Level 1) still show different grades for some tokens (TAIL: tight vs
   no exit). 2.4 explains it on the detail (estimate line, D-034); the list itself could say "estimate" more
   clearly — consider in 5.3.
@@ -396,6 +413,25 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 4.5 done: alarm-grade delivery (D-045)
+- Built: local module `mobile/modules/exit-alarm` (Kotlin) + `plugins/with-exit-alarm.js`: Firebase service that
+  extends expo's, `mediaPlayback` foreground service ringing tone + TTS on the alarm stream with vibration (3 min
+  limit), notification built by expo-notifications with full-screen intent and alarm category on the new channel
+  `exit_alarm_ring_v1`, stop on any button / swipe, runtime show-when-locked only for the alarm launch, unlock
+  before "Exit now", delivery health read and fix intents. App: foreground pushes and the local test ring through
+  the module; Settings → Alarm delivery rows (notifications, channels, full screen, Do Not Disturb, battery,
+  MIUI Autostart hand check) with Fix; Alarms tab summary counts what to fix; Sound and voice switches now steer
+  the alarm.
+- Verified on the Galaxy S23+ (release variant, Android 17): see `docs/evidence/phase-4.5-live-check.txt` — locked,
+  app process killed: screen woke in ~1.5 s with the alarm screen, tone + speech; Dismiss, Snooze, Exit now and the
+  notification's Dismiss all stopped it; lock screen comes back; full-screen permission denied → notification +
+  sound + speech (baseline behaviour holds); each health row followed the phone setting as it changed.
+- Fixed during the session: health read before the channel existed; deep link lost on cold start (portfolio over
+  the lock screen); Do Not Disturb row pointed at a switch One UI does not have.
+- Not verified: unlock prompt with a PIN (phone has none); an alarm during Do Not Disturb; the Redmi 10C (Android
+  13, MIUI — not connected); the sound by ear (measured as active players).
+- Checks: `mobile` `npm run check` green (224 tests, 6 new); `check-secrets.sh` clean.
 
 ### 2026-12-14 — Phase 4.4 done: Alarms tab and rule editor (D-044)
 - Built: live Armed/History lists (React Query, persisted, four states, pull to refresh, switch per rule, snoozed

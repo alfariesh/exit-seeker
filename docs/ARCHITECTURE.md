@@ -380,7 +380,8 @@ immutable after creation, so changing them means a new channel id):
 
 | Channel id | Importance | Sound | Used for level |
 |---|---|---|---|
-| `exit_alarm_v1` | MAX, `audioAttributes.usage = ALARM`, `bypassDnd: true` (ignored by Android, D-042), lock-screen public | `alarm.wav` (bundled) | `alarm` |
+| `exit_alarm_v1` | MAX, `audioAttributes.usage = ALARM`, `bypassDnd: true` (ignored by Android, D-042), lock-screen public | `alarm.wav` (bundled) | `alarm` — baseline, named "Alarms (backup)" |
+| `exit_alarm_ring_v1` | HIGH, no sound (the module plays tone and speech), vibration, lock-screen public; created by `modules/exit-alarm` | none | `alarm` — full-screen (D-045) |
 | `exit_push_v1` | HIGH | default | `push` |
 | `exit_status_v1` | LOW | none | exit confirmations |
 
@@ -389,15 +390,24 @@ immutable after creation, so changing them means a new channel id):
 **Two stages** so the app is always shippable:
 1. **Baseline (Phase 4.2)** — everything above with `expo-notifications` only. Loud alarm-usage sound, heads-up,
    actions, works when killed.
-2. **Alarm-grade (Phase 4.5)** — local Expo module `mobile/modules/exit-alarm` (Kotlin + config plugin):
-   re-posts the notification with a **full-screen intent** and `CATEGORY_ALARM`, speaks the `speech` text with
-   Android `TextToSpeech` on the alarm stream, and stops on any action. The plugin adds
-   `USE_FULL_SCREEN_INTENT`, `showWhenLocked` and `turnScreenOn` on the activity.
-   Fallback if the module proves unstable: `react-native-notify-kit`'s `fullScreenAction`.
+2. **Alarm-grade (Phase 4.5, D-045)** — local Expo module `mobile/modules/exit-alarm` (Kotlin) + config plugin
+   `plugins/with-exit-alarm.js`. The module's `AlarmMessagingService` extends expo-notifications' Firebase service
+   (the plugin removes expo's entry from the app manifest). An `alarm`-level push (channel `exit_alarm_v1`, FCM
+   priority high) that arrives while Exit is not on screen starts `AlarmRingService`, a `mediaPlayback` foreground
+   service that posts the notification expo-notifications builds (same buttons, same responses) on
+   `exit_alarm_ring_v1` with a **full-screen intent** and `CATEGORY_ALARM`, and plays the bundled tone and the
+   `speech` text (Android `TextToSpeech`) in turns on the alarm stream, with vibration, until a button, a swipe or
+   3 minutes. With Exit on screen the app rings it through the module itself. Settings → Sound and voice switch the
+   tone and the speech. `showWhenLocked` / `turnScreenOn` are set **at runtime**, only on a launch by the
+   full-screen intent while it rings, and released when the alarm screen closes; "Exit now" asks Android to unlock
+   first. Anything that fails (foreground service refused, build error) falls back to stage 1 for that push.
+   Fallback if the module proves unstable: `react-native-notify-kit`'s `fullScreenAction` (not needed).
 
-**Delivery health check (Settings):** notification permission (Android 13+) · alarm channel not blocked or muted ·
-full-screen intent allowed (Android 14+: `canUseFullScreenIntent`) · Do Not Disturb bypass · battery optimisation
-exempt. Each row has a button that opens the right system screen.
+**Delivery health check (Settings):** notification permission (Android 13+) · alarm channels (both) not blocked or
+silent · full-screen intent allowed (Android 14+: `canUseFullScreenIntent`) · Do Not Disturb lets the alarm ring
+(channel override, or the main Do Not Disturb mode allows alarms — Samsung's channel page has no override switch) ·
+battery optimisation exempt · on Xiaomi/Redmi/POCO a hand check for Autostart. Each row has a button that opens the
+right system screen; the rows are read again whenever Exit comes back to the front.
 
 Known limits (documented in the README, not hidden): Android Doze can delay messages; a **force-stopped** app
 receives nothing until reopened; some manufacturer skins (the test Redmi runs MIUI 14) need "Autostart" and

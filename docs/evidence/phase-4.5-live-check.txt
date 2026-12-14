@@ -1,0 +1,43 @@
+Phase 4.5 — Alarm-grade delivery: live check on the Galaxy S23+ (RRCW3043Z7L, Android 17 / SDK 37), 2026-12-14
+App: release variant (debug-signed, arm64-v8a), owner mode, Solflare wallet DVLt…WVuy, one rule armed (Bonk
+liquidity drop 25 % / 15 min / alarm). Alarms sent with scripts/simulate-alarm.sh <wallet> <Bonk> 60 drain.
+Read from the phone with adb: dumpsys power / window / activity services / audio / notification, logcat.
+The phone's lock screen has no PIN (swipe), so Android's unlock prompt could not be shown.
+
+1. Settings → Alarm delivery on first start read "Alarm channel: Not set up yet" (the check ran before the channel
+   existed). Fixed: the check is read again once the channels are created.
+2. Alarm with Exit open (Settings tab): the alarm screen opened; AlarmRingService in the foreground with its
+   notification on exit_alarm_ring_v1, category=alarm, 3 actions; Google TTS AudioTrack usage=USAGE_ALARM
+   content=SPEECH started. Dismiss on the alarm screen -> service gone, no alarm-stream player, no notification.
+3. Alarm with the process killed, screen off and keyguard showing: logcat "Waking up from Dozing … reason=
+   full_screen_intent::com.exitapp.mobile" ~0.7 s after the request; keyguard occluded by MainActivity — but the
+   PORTFOLIO showed, not the alarm screen (deep link lost on a cold start). Fixed (D-045: takeLaunchedAlarm);
+   the stop path now also releases the lock screen.
+4. Same test after the fix: alarm screen over the lock screen, speech on the alarm stream. No tone: the owner's
+   Settings "Alarm sound" switch was off, and the module honoured it (MediaPlayer created only with it on).
+   "Exit now": ringing stopped, keyguard dismissed (no PIN), Exit screen for Bonk opened.
+5. With the owner's approval, "Alarm sound" turned on (left on).
+6. Full-screen permission denied (appops USE_FULL_SCREEN_INTENT deny, owner approved): the row turned to
+   "Full-screen alarm — Not allowed: only a notification at the top · Fix"   phase-4.5-health-fullscreen-denied.png
+   Locked alarm: no wake-up, keyguard not occluded (no full-screen launch), notification posted with Exit now /
+   Snooze 15 min / Dismiss, tone (MediaPlayer, 22 050 Hz alarm.wav, usage=ALARM) started ~1/3 of samples and speech
+   playing.                                                                  phase-4.5-notification-no-fullscreen.png
+   Notification "Dismiss" (app in the background) -> service gone, no player, no notification.
+7. Fix buttons: Full-screen -> "Full screen alerts" page for Exit, switched on -> row OK. Battery -> "Stop
+   optimizing battery usage?" -> OK -> row OK. Do Not Disturb -> the channel page, which on One UI has no override
+   switch; the row was changed to read the Do Not Disturb policy (alarms allowed here; consolidated policy
+   priorityCategories=ALARMS,MEDIA) and to open the Do Not Disturb page. All five rows OK.
+                                                                              phase-4.5-health-all-ok.png
+   Alarms tab card: "Notifications are on. Alarms can reach this phone." (green).
+8. "Ring on this phone only": alarm screen opened, service running, MediaPlayer and TTS players alternating;
+   Snooze -> "Alarm silenced · A test alarm pauses nothing."; service, players and notification gone.
+9. Final build, process killed (pidof empty), screen off, keyguard showing: request 09:22:56.8, screen woken by the
+   full-screen intent 09:22:58.35 (~1.5 s including the server), keyguard occluded, alarm screen
+   ("Simulated: Bonk liquidity fell 60% in 14 minutes"), tone + speech alternating.
+                                                                              phase-4.5-alarm-over-lock-screen.png
+   Dismiss -> service, players and notification gone; keyguard showing again, not occluded (the app does not stay
+   over the lock screen).
+
+Not verified: the unlock prompt with a PIN lock (this phone has none); an alarm while Do Not Disturb is on (not
+switched on — a phone-wide setting); the Redmi 10C / Android 13 / MIUI (not connected); hearing it — sound was
+measured as active alarm-stream players, not listened to.
