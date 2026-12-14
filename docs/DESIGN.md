@@ -169,6 +169,23 @@ screens. The alarm screen is a full-screen modal route reachable from a notifica
 Tab screens have no header bar — a large title scrolls with the content; pushed screens have a slim title bar with
 a back button. Screens scroll under the tab bar, so their bottom padding comes from `useTabBarSpace()`.
 
+### 6.0 Introduction (D-052)
+Shown once, on the first launch, in Welcome's place; Settings → About → "How Exit works" opens it again. Three
+pages that swipe sideways, each a picture of the app with an example and two lines of text (eyebrow in capitals,
+a `text-3xl` title, a muted body):
+1. **Exit value** — the token screen's half-circle meter with an example exit value inside it, the paper value and
+   the gap sentence under it, a `GradeChip` (Tight).
+2. **Alarms** — a ringing bell (the alarm's pulse, twice, half a beat apart) over a small copy of the full-screen
+   alarm.
+3. **Selling** — a small copy of the exact quote ending in "Confirm in wallet", and "Your keys stay in your wallet".
+
+Every picture carries an "Example" chip; none of its numbers are live. Behind the pages, the token screen's dotted
+wave once per page, tinted with what the page is about (warning, danger, accent) and cross-faded by the swipe.
+The picture lags behind the swipe and shrinks a little, the text fades: transform and opacity only, driven by the
+scroll offset. Header: the Exit mark and **Skip** (fades out on the last page). Footer: a page indicator (a lime
+dot that slides and stretches between stops) and one full-width button, **Next**, then **Get started**. Android's
+back steps back through the pages. Each page scrolls on its own when large fonts make it taller than the screen.
+
 ### 6.1 Welcome
 Logo, one sentence ("See what your tokens are really worth if you sell now."), a static two-number
 illustration, then: **Connect wallet** (primary), **Explore a sample wallet** (secondary), "Watch an address"

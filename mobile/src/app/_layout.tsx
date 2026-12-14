@@ -47,6 +47,8 @@ function RootStack() {
         <Stack.Screen name="welcome" />
         <Stack.Screen name="sign-in" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
+      {/* The introduction again, from Settings; the first one shows in Welcome's place (app/welcome.tsx). */}
+      <Stack.Screen name="intro" options={{ animation: 'slide_from_bottom' }} />
       {/* The developer area does not exist in a release build: a link to it lands on the first allowed screen. */}
       <Stack.Protected guard={__DEV__} redirectTo="/">
         <Stack.Screen name="dev" options={{ animation: 'slide_from_right' }} />

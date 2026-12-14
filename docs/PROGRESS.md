@@ -18,8 +18,8 @@
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with the token hero of D-051 (debug-signed, installed
-  over the old one 2026-12-14 20:58 WIB, data kept), signed in with
+- **App on the phone:** Galaxy S23+ — release-variant APK with the introduction of D-052 (debug-signed, installed
+  over the old one 2026-12-14 21:13 WIB, data kept), signed in with
   Solflare (`DVLt…WVuy`) by the owner at 12:08 WIB (after the Welcome / Sign in screenshots), registered for pushes; Exit's full-screen alerts allowed, battery
   unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
   5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
@@ -526,6 +526,18 @@ the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGE
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Introduction before Welcome (owner's request, not a phase; D-052)
+- Built: `features/onboarding` — three swipeable pages (exit value on the half-circle meter, a ringing alarm, the
+  exact quote and wallet confirm), each picture labelled "Example", a dotted backdrop whose colour follows the page,
+  parallax on the pictures, a sliding page indicator, Skip / Next / Get started, Android back through the pages.
+  Shown once in Welcome's place (`intro-seen` in MMKV); Settings → About → "How Exit works" opens it again
+  (`/intro`).
+- Checked on the S23+ (debug build with Metro, then the release variant; the owner's Solflare session kept): all three pages, a frame mid
+  swipe, Next, swipe, back key, Skip and Get started returning to Settings, the Settings row.
+- Evidence: `docs/evidence/design-052-*.png`.
+- Not verified: the first-launch path (needs the phone signed out of the owner's wallet), 150 % font size, the
+  Redmi 10C. The S23+ runs the new release variant (debug-signed, installed over the old one 21:13 WIB, data kept).
 
 ### 2026-12-14 — Token screen hero: half circle, pattern, more shared elements (owner's request, not a phase; D-051)
 - Built: `ExitArc` (half-circle exit meter, 20 dp band, 4 dp corners, entrance by a rotating cover), the token

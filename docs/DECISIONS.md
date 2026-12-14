@@ -1280,3 +1280,26 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
 - **Not verified:** the hero at 150 % font size, and the Redmi 10C (not connected). Grades other than Liquid were
   checked in the developer gallery and with a token that is not held, not with a live held position.
 
+## D-052 — An introduction before Welcome (owner's request, not a phase)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Why:** the owner asked for an onboarding with an impressive design. Welcome already shows one sentence and one
+  example card; a judge who opens the APK cold still has to discover the alarm and the sell flow on their own.
+  Three pages say the three things Exit does (exit value, alarms, selling) before the first button.
+- **Where it lives.** `features/onboarding`. The first launch renders it inside the `welcome` route instead of
+  Welcome (`app/welcome.tsx`), so the protected-route setup of `_layout.tsx` is unchanged and Welcome simply rises in
+  when it is done. A separate `intro` route, outside the guards, opens it again from Settings → About; it was also
+  the only way to check it on the S23+ without signing the owner's Solflare wallet out.
+- **Seen once.** `intro-seen` in MMKV (`persistentAtom`). Its default is "seen" when a wallet is already shown, so
+  a phone updated from an older build does not get it the next time it signs out.
+- **Built from the app's own parts**, not new art or libraries: `ExitArc`, `GradeChip`, `Money`, `Percent`,
+  `TokenIcon`, the alarm's pulse, the silk pattern of D-051. Pager is a horizontal `Animated.ScrollView` with
+  paging and a Reanimated scroll handler; no pager dependency was added.
+- **Honest numbers.** Every picture is labelled "Example"; the four values on page 1 agree with each other
+  (4,160 − 3,640 = 520, 12.5 %). The copy says "estimates" and "exact quote", never "real".
+- **Motion rules kept** (DESIGN.md §7): transform and opacity only, on the UI thread; the only looping animation is
+  the alarm pulse, which Reduce Motion turns off. The page indicator slides one dot (`translateX` + `scaleX`)
+  instead of animating dot widths.
+- **Not verified:** the first-launch path itself (it would need the S23+ signed out of the owner's wallet; the
+  same component and its Skip / Get started were checked through the Settings route), 150 % font size, the
+  Redmi 10C (not connected). Checked on a debug build with Metro, then once more on the release variant.

@@ -146,6 +146,13 @@ export function SettingsFeatureScreen() {
         <Animated.View entering={enterUp(6)}>
           <SettingsUiSection title={settingsCopy.about}>
             <SettingRow
+              description={settingsCopy.aboutIntroDescription}
+              icon="sparkles"
+              onPress={() => router.push('/intro')}
+              title={settingsCopy.aboutIntro}
+            />
+            <ListDivider inset="icon" />
+            <SettingRow
               description={attributionCopy.label}
               icon="chart"
               onPress={() => {

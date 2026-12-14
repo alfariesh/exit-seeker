@@ -50,6 +50,8 @@ export const settingsCopy = {
   samplesDescription: 'Public wallets with live data, opened read only.',
 
   about: 'About',
+  aboutIntro: 'How Exit works',
+  aboutIntroDescription: 'The three-page introduction',
   aboutData: 'Market data',
   aboutVersion: 'Version',
   aboutLicences: 'Open-source licences',
