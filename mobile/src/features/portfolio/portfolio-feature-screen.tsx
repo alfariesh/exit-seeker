@@ -21,7 +21,7 @@ import { OfflineBanner } from '@/components/offline-banner'
 import { ScreenTitle, SectionLabel, TabScreen } from '@/components/screen-header'
 import { TimeAgo } from '@/components/time-ago'
 import { TwoNumberCard } from '@/components/two-number-card'
-import { useAlarms } from '@/features/alarms'
+import { AlarmsFeatureArmOffer, useAlarmRules } from '@/features/alarms'
 import { enterSampleWallet, SamplesUiPickerSheet } from '@/features/samples'
 import { $hideDust } from '@/features/settings'
 import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
@@ -59,7 +59,7 @@ function PortfolioList({ mode }: { mode: ViewMode }) {
   const isFocused = useIsFocused()
   const { scrollY, onScroll } = useScrollY()
   const view = usePortfolio(mode)
-  const { rules } = useAlarms()
+  const rules = useAlarmRules()
   const [isPulling, setIsPulling] = useState(false)
   const accentColor = useThemeColor('accent')
   const surfaceColor = useThemeColor('surface')
@@ -174,6 +174,9 @@ function Header({ mode, view }: { mode: ViewMode; view: DataView<Portfolio> }) {
             paperValueUsd={view.data.paperTotalUsd}
             variant="plain"
           />
+          {mode.kind === 'owner' ? (
+            <AlarmsFeatureArmOffer address={mode.address} holdings={view.data.holdings} />
+          ) : null}
           <SectionLabel
             title={portfolioCopy.holdings}
             trailing={

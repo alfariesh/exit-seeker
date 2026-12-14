@@ -3,18 +3,28 @@ import { Chip } from 'heroui-native/chip'
 import { useThemeColor } from 'heroui-native/hooks'
 import { Switch } from 'heroui-native/switch'
 import { Typography } from 'heroui-native/text'
-import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
 import { TokenIcon } from '@/components/token-icon'
 import type { AlarmRule } from '@/lib/api/contract'
+import { formatChartTime } from '@/lib/format'
+import { useNow } from '@/lib/use-now'
 import { alarmLevelCopy, alarmRuleSentence, alarmsCopy } from '../alarms-copy'
+import { snoozedUntil } from '../util/rule-settings'
 
-/** One armed rule: the token, what it watches for, how loud it is, and its switch. */
-export function AlarmsUiRuleRow({ rule }: { rule: AlarmRule }) {
+type AlarmsUiRuleRowProps = {
+  rule: AlarmRule
+  /** What the switch shows: the saved value, or where a change on its way is going. */
+  isEnabled: boolean
+  isDisabled: boolean
+  onToggle: (enabled: boolean) => void
+}
+
+/** One armed rule: the token, what it watches for, how loud it is, whether it is paused, and its switch. */
+export function AlarmsUiRuleRow({ rule, isEnabled, isDisabled, onToggle }: AlarmsUiRuleRowProps) {
   const ripple = useThemeColor('surface-tertiary')
-  // On-screen only until rules are saved on the server (Phase 4.2).
-  const [isEnabled, setIsEnabled] = useState(rule.enabled)
+  const now = useNow()
+  const pausedUntil = snoozedUntil(rule, now)
 
   return (
     <View className="min-h-18 flex-row items-center">
@@ -32,23 +42,29 @@ export function AlarmsUiRuleRow({ rule }: { rule: AlarmRule }) {
             </Typography>
             <Chip
               className="rounded-full"
-              color={rule.level === 'alarm' ? 'danger' : 'default'}
+              color={rule.level === 'alarm' && isEnabled ? 'danger' : 'default'}
               size="sm"
               variant="soft"
             >
-              <Chip.Label>{alarmLevelCopy[rule.level].label}</Chip.Label>
+              <Chip.Label>{isEnabled ? alarmLevelCopy[rule.level].label : alarmsCopy.offState}</Chip.Label>
             </Chip>
           </View>
           <Typography color="muted" type="body-sm">
             {alarmRuleSentence(rule)}
           </Typography>
+          {pausedUntil && isEnabled ? (
+            <Typography className="text-warning" type="body-xs">
+              {alarmsCopy.snoozedUntil(formatChartTime(pausedUntil, '24h'))}
+            </Typography>
+          ) : null}
         </View>
       </Pressable>
       <View className="px-4">
         <Switch
           accessibilityLabel={alarmsCopy.a11yRuleSwitch(rule.symbol)}
+          isDisabled={isDisabled}
           isSelected={isEnabled}
-          onSelectedChange={setIsEnabled}
+          onSelectedChange={onToggle}
         />
       </View>
     </View>

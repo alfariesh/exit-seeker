@@ -3,8 +3,19 @@ import { z } from 'zod'
 import { apiUrl } from '@/lib/env'
 import { currentSessionToken } from '@/lib/session'
 import { ApiError } from './api-error'
-import type { ChartRange, DeviceRegister, ExitQuoteRequest, ExitSubmitRequest, SiwsVerifyRequest } from './contract'
+import type {
+  AlarmRuleCreate,
+  AlarmRuleUpdate,
+  ChartRange,
+  DeviceRegister,
+  ExitQuoteRequest,
+  ExitSubmitRequest,
+  SiwsVerifyRequest,
+} from './contract'
 import {
+  alarmHistoryResponseSchema,
+  alarmRuleSchema,
+  alarmRulesResponseSchema,
   alarmTestResponseSchema,
   deviceResponseSchema,
   errorEnvelopeSchema,
@@ -151,6 +162,15 @@ export function createApiClient({
     unregisterDevice: (id: string) =>
       request(`/v1/devices/${encodeURIComponent(id)}`, noContentSchema, { method: 'DELETE' }),
     sendTestAlarm: () => request('/v1/alarms/test', alarmTestResponseSchema, { method: 'POST' }),
+    getAlarmRules: (signal?: AbortSignal) => request('/v1/alarms', alarmRulesResponseSchema, { signal }),
+    getAlarmHistory: (signal?: AbortSignal) => request('/v1/alarms/history', alarmHistoryResponseSchema, { signal }),
+    createAlarmRule: (body: AlarmRuleCreate) => request('/v1/alarms', alarmRuleSchema, { method: 'POST', body }),
+    updateAlarmRule: (id: string, body: AlarmRuleUpdate) =>
+      request(`/v1/alarms/${encodeURIComponent(id)}`, alarmRuleSchema, { method: 'PUT', body }),
+    deleteAlarmRule: (id: string) =>
+      request(`/v1/alarms/${encodeURIComponent(id)}`, noContentSchema, { method: 'DELETE' }),
+    snoozeAlarmRule: (id: string) =>
+      request(`/v1/alarms/${encodeURIComponent(id)}/snooze`, alarmRuleSchema, { method: 'POST' }),
   }
 }
 

@@ -20,6 +20,8 @@ export const DEFAULT_ACTION = 'expo.modules.notifications.actions.DEFAULT'
 /** One alarm as it reached this phone, from a push or from the local test. Kept so the alarm screen can show it. */
 export const ringingAlarmSchema = z.object({
   eventId: z.string(),
+  // The rule that fired, so Snooze can pause it on the server. Null for a test; alarms kept before 4.4 have none.
+  ruleId: z.string().nullable().default(null),
   // The id of the notification in the tray, so the alarm screen can take it away (and with it the sound).
   notificationId: z.string().nullable(),
   type: z.enum(['alarm', 'test']),
@@ -54,6 +56,7 @@ export function ringingAlarmFrom(notification: NotificationLike): RingingAlarm |
   const body: PushBody = parsed.data
   return {
     eventId: body.eventId,
+    ruleId: body.ruleId ?? null,
     notificationId: notification.identifier,
     type: body.type,
     level: body.level,
@@ -65,6 +68,21 @@ export function ringingAlarmFrom(notification: NotificationLike): RingingAlarm |
     exitValueUsd: body.exitValueUsd,
     simulated: body.simulated,
     firedAt: body.firedAt,
+  }
+}
+
+/**
+ * The data of a notification as the background task receives it. That payload is the raw native bundle: a push's
+ * fields arrive as the JSON string `dataString` instead of the parsed `data` the listeners get (expo-notifications
+ * 58.1 `NotificationSerializer`). Unreadable JSON is no data.
+ */
+export function taskNotificationData(content: { data?: unknown; dataString?: unknown }): unknown {
+  if (content.data !== undefined && content.data !== null) return content.data
+  if (typeof content.dataString !== 'string') return null
+  try {
+    return JSON.parse(content.dataString)
+  } catch {
+    return null
   }
 }
 

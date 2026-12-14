@@ -2,13 +2,21 @@ import { describe, expect, it } from 'vitest'
 
 import type { ViewMode } from '@/lib/view-mode'
 import type { RingingAlarm } from './ringing-alarm'
-import { ALARM_ACTION, DEFAULT_ACTION, rememberAlarm, ringingAlarmFrom, routeForAction } from './ringing-alarm'
+import {
+  ALARM_ACTION,
+  DEFAULT_ACTION,
+  rememberAlarm,
+  ringingAlarmFrom,
+  routeForAction,
+  taskNotificationData,
+} from './ringing-alarm'
 
 const MINT = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
 
 const body = {
   type: 'alarm',
   eventId: 'event-1',
+  ruleId: 'rule-1',
   level: 'alarm',
   mint: MINT,
   symbol: 'BONK',
@@ -32,6 +40,7 @@ describe('ringingAlarmFrom', () => {
   it('reads a push: title and message from the notification, our fields from its data', () => {
     expect(alarm()).toEqual({
       eventId: 'event-1',
+      ruleId: 'rule-1',
       notificationId: 'n-1',
       type: 'alarm',
       level: 'alarm',
@@ -56,6 +65,11 @@ describe('ringingAlarmFrom', () => {
     expect(parsed?.type).toBe('test')
     expect(parsed?.mint).toBeNull()
     expect(parsed?.message).toBe('')
+  })
+
+  it('reads a push sent before rules travelled with it as having no rule', () => {
+    const { ruleId: _omitted, ...older } = body
+    expect(ringingAlarmFrom({ identifier: 'n-3', title: 'BONK', body: null, data: older })?.ruleId).toBeNull()
   })
 
   it('ignores notifications that are not ours', () => {
@@ -103,5 +117,18 @@ describe('rememberAlarm', () => {
       ['a', 'new'],
       ['b', 'BONK: liquidity fell'],
     ])
+  })
+})
+
+describe('taskNotificationData', () => {
+  it('reads the JSON string the background task gets for a push', () => {
+    const data = taskNotificationData({ dataString: JSON.stringify(body) })
+    expect(ringingAlarmFrom({ identifier: 'n', title: 'BONK', body: null, data })?.ruleId).toBe('rule-1')
+  })
+
+  it('prefers parsed data when it is there, and gives nothing for unreadable JSON', () => {
+    expect(taskNotificationData({ data: body, dataString: '{}' })).toBe(body)
+    expect(taskNotificationData({ dataString: '{not json' })).toBeNull()
+    expect(taskNotificationData({})).toBeNull()
   })
 })

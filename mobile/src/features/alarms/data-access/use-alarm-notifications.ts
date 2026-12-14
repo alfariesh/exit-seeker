@@ -2,6 +2,8 @@ import * as Notifications from 'expo-notifications'
 import { router } from 'expo-router'
 import { useEffect } from 'react'
 
+import { queryClient } from '@/lib/query-client'
+import { queryKeys } from '@/lib/query-keys'
 import { isSessionExpired, useSession } from '@/lib/session'
 import { $viewMode, useViewMode } from '@/lib/view-mode'
 import type { RingingAlarm } from '../util/ringing-alarm'
@@ -16,6 +18,7 @@ import {
   watchNotificationPermission,
 } from './alarm-notifications'
 import { registerChangedPushToken, registerPushDevice } from './push-device'
+import { snoozeOnServer } from './snooze-on-server'
 
 // With the app open, an alarm still shows as a notification with its sound (the alarm screen opens on top).
 Notifications.setNotificationHandler({
@@ -44,7 +47,14 @@ function handleResponse(response: Notifications.NotificationResponse) {
   rememberRingingAlarm(alarm)
   // Android leaves a notification in place after an action button, and with it the sound.
   if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) void silenceAlarm(alarm)
-  if (response.actionIdentifier === ALARM_ACTION.snooze || response.actionIdentifier === ALARM_ACTION.dismiss) return
+  if (response.actionIdentifier === ALARM_ACTION.snooze) {
+    // The background task pauses the rule too when the app is closed; a second pause changes nothing.
+    void snoozeOnServer(alarm.ruleId)
+      .then(() => queryClient.invalidateQueries({ queryKey: queryKeys.allAlarmRules() }))
+      .catch(() => undefined)
+    return
+  }
+  if (response.actionIdentifier === ALARM_ACTION.dismiss) return
   openAlarm(alarm, response.actionIdentifier)
 }
 
@@ -58,6 +68,8 @@ const opened = new Set<string>()
 function handleReceived(notification: Notifications.Notification) {
   const alarm = alarmFromNotification(notification)
   if (!alarm) return
+  // A real alarm is in the server's history now; the History list should show it without a pull.
+  if (alarm.type === 'alarm') void queryClient.invalidateQueries({ queryKey: queryKeys.allAlarmHistory() })
   const { request } = notification
   if (isPush(request.trigger) && alarm.level !== 'silent') {
     // Not shown by the library while Exit is open; show it, and handle the copy when it arrives.

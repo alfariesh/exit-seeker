@@ -1,4 +1,4 @@
-import type { AlarmLevel, AlarmRule } from '@/lib/api/contract'
+import type { AlarmLevel, AlarmRule, AlarmRuleType, AlarmWindow } from '@/lib/api/contract'
 
 const NBSP = ' '
 
@@ -8,12 +8,40 @@ export const alarmLevelCopy: Record<AlarmLevel, { label: string; description: st
   alarm: { label: 'Alarm', description: 'Full screen, loud and spoken' },
 }
 
+export const alarmRuleTypeCopy: Record<AlarmRuleType, { label: string; description: string }> = {
+  liquidity_drop: {
+    label: 'Liquidity',
+    description: 'Rings when the money in the pools you would sell into falls fast.',
+  },
+  price_drop: {
+    label: 'Price',
+    description: 'Rings when the price falls from its highest point in the window. Checked once a minute.',
+  },
+  exit_gap: {
+    label: 'Exit gap',
+    description: 'Rings when selling now would leave more than this share of the paper value behind.',
+  },
+}
+
+export function alarmWindowLabel(windowMin: AlarmWindow): string {
+  return windowMin === 60 ? `1${NBSP}hour` : `${windowMin}${NBSP}min`
+}
+
+// Why a rule could not be saved, by the server's error code (DATA.md §6, D-041).
+const ruleErrors: Record<string, string> = {
+  slot_limit_reached: 'All your slots are used. Remove the alarms of another token in the Alarms tab, then try again.',
+  watch_capacity_reached: 'Exit is watching as many tokens as it can right now. Try this alarm again later.',
+  rule_exists: 'This token already has this alarm. It was reloaded; change it instead.',
+  rule_not_found: 'This alarm was removed meanwhile. The list was reloaded.',
+  invalid_threshold: 'Choose a threshold between 1 and 99 %.',
+}
+
 /** What a rule watches for, as one sentence. Thresholds and windows are whole numbers set by the user. */
 export function alarmRuleSentence(rule: Pick<AlarmRule, 'type' | 'thresholdPct' | 'windowMin'>): string {
   const percent = `${rule.thresholdPct}${NBSP}%`
-  const window = `${rule.windowMin}${NBSP}min`
+  const window = alarmWindowLabel(rule.windowMin)
   if (rule.type === 'liquidity_drop') return `Sell-side liquidity drops ${percent} within ${window}`
-  if (rule.type === 'price_drop') return `Price drops ${percent} within ${window}`
+  if (rule.type === 'price_drop') return `Price drops ${percent} from its high within ${window}`
   return `Exit gap rises above ${percent}`
 }
 
@@ -30,7 +58,19 @@ export const alarmsCopy = {
   tabArmed: 'Armed',
   tabHistory: 'History',
   slots: (used: number, limit: number) => `${used} of ${limit} slots used`,
+  slotsExplain: 'A slot is one token, however many alarms it has.',
   slotsSeeker: 'Verified Seeker owners get 10 slots.',
+  ruleErrors,
+  ruleSaveFailed: 'The alarm was not saved',
+  ruleDeleteFailed: 'The alarm was not removed',
+  ruleSwitchFailed: 'The alarm was not changed',
+  ruleArmed: (symbol: string) => `Alarm armed for ${symbol}`,
+  ruleSaved: 'Alarm saved',
+  ruleDeleted: 'Alarm removed',
+  ruleEnabled: (symbol: string) => `Alarm for ${symbol} is on`,
+  ruleDisabled: (symbol: string) => `Alarm for ${symbol} is off`,
+  snoozedUntil: (time: string) => `Snoozed until ${time}`,
+  offState: 'Off',
   testTitle: 'Alarm delivery',
   deliveryReady: 'Notifications are on. Alarms can reach this phone.',
   deliveryReadyReadOnly: 'Notifications are on. A test rings this phone only; real alarms need your own wallet.',
@@ -72,6 +112,7 @@ export const alarmsCopy = {
   readOnlyAction: 'Use my own wallet',
   emptyArmedTitle: 'No alarms armed',
   emptyArmedDescription: 'Open a token in your portfolio to arm an alarm for it.',
+  emptyArmedAction: 'Go to portfolio',
   emptyHistoryTitle: 'No alarms have fired',
   emptyHistoryDescription: 'When an alarm fires, it is listed here with what happened.',
   simulated: 'Simulated',
@@ -81,9 +122,47 @@ export const alarmsCopy = {
   ringingViewToken: 'View token',
   ringingSnooze: 'Snooze 15 min',
   ringingDismiss: 'Dismiss',
-  ringingSnoozed: 'Alarm silenced',
-  ringingSnoozedDescription: 'Pausing the rule for 15 minutes is not available yet; it arrives with the alarm editor.',
+  ringingSnoozed: 'Snoozed for 15 minutes',
+  ringingSnoozedDescription: 'The alarm stays armed and rings again if it still applies after that.',
+  ringingSilenced: 'Alarm silenced',
+  ringingSilencedTest: 'A test alarm pauses nothing.',
+  ringingSnoozeFailed: (reason: string) => `Silenced on this phone, but the pause did not reach Exit. ${reason}`,
   ringingTest: 'Test',
   ringingGoneTitle: 'This alarm is no longer available',
   ringingGoneDescription: 'It may have been removed from the history.',
+
+  // The rule editor on the token screen (DESIGN.md §6.4).
+  editorTitle: 'Alarm',
+  editorType: 'Watch for',
+  editorArmed: 'Armed',
+  editorLevel: 'How loud',
+  editorThreshold: 'Threshold',
+  editorThresholdValue: (percent: number) => `${percent}${NBSP}%`,
+  editorWindow: 'Within',
+  editorArm: 'Arm alarm',
+  editorSave: 'Save changes',
+  editorDelete: 'Remove alarm',
+  editorDeleteTitle: (symbol: string) => `Remove this alarm for ${symbol}?`,
+  editorDeleteDescription: 'Exit stops watching for it. If it was the last alarm of this token, its slot is freed.',
+  editorDeleteConfirm: 'Remove',
+  editorSlotsFullTitle: 'All slots are used',
+  editorSlotsFull: (limit: number) =>
+    limit === 1
+      ? 'You can watch one token at a time, and its slot is taken. Remove the alarms of that token in the Alarms tab to arm one here.'
+      : `You can watch up to ${limit} tokens at once, and all ${limit} slots are taken. Remove the alarms of another token in the Alarms tab to arm one here.`,
+  editorOpenAlarms: 'Open Alarms',
+  editorNotHeld: 'You do not hold this token, so there is nothing for an alarm to protect.',
+  editorLoadFailed: 'Your alarms could not be loaded.',
+  editorOffline: 'You are offline. Alarms can be changed once you are back online.',
+
+  // The first-run offer on the portfolio (PRODUCT.md §6.5, §8). Nothing is armed until the user confirms.
+  offerTitle: (count: number) =>
+    count === 1 ? 'Arm a liquidity alarm on your top holding?' : `Arm liquidity alarms on your top ${count} holdings?`,
+  offerDescription: (symbols: string) =>
+    `Exit rings this phone if the sell-side liquidity of ${symbols} drops 25${NBSP}% within 15${NBSP}minutes. Exit asks for permission to send notifications first. You can change or remove the alarms at any time.`,
+  offerConfirm: 'Arm alarms',
+  offerLater: 'Not now',
+  offerDone: (count: number) => (count === 1 ? 'One alarm armed' : `${count} alarms armed`),
+  offerPartial: (armed: number, wanted: number) => `${armed} of ${wanted} alarms armed`,
+  offerNoNotifications: 'Alarms are armed, but notifications are off, so they cannot ring this phone yet.',
 }

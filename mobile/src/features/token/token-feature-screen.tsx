@@ -20,6 +20,7 @@ import { SignalRow } from '@/components/signal-row'
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
 import { TwoNumberCard } from '@/components/two-number-card'
+import { AlarmsFeatureRuleEditor, useAlarmRules } from '@/features/alarms'
 import type { TokenBlock, TokenDetail } from '@/lib/api/contract'
 import { commonCopy, stateCopy } from '@/lib/copy'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
@@ -33,7 +34,6 @@ import { useToken, useTokenPreview } from './data-access/use-token'
 import { signalLines } from './signal-copy'
 import type { InfoTopic } from './token-copy'
 import { gradeSummaryCopy, tokenCopy } from './token-copy'
-import { TokenUiAlarmEditor } from './ui/token-ui-alarm-editor'
 import { TokenUiChart } from './ui/token-ui-chart'
 import { TokenUiFooter } from './ui/token-ui-footer'
 import { TokenUiInfoButton, TokenUiInfoSheet } from './ui/token-ui-info'
@@ -236,6 +236,8 @@ function TokenBody({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyPr
 }
 
 function TokenRest({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyProps) {
+  // A token sold since its alarm was armed still shows the editor, so the alarm can be switched off or removed.
+  const hasRule = useAlarmRules().some((rule) => rule.mint === mint)
   return (
     <>
       <Animated.View entering={enterUp(0)}>
@@ -269,10 +271,14 @@ function TokenRest({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyPr
         </Animated.View>
       ) : null}
 
-      {token.position ? (
+      {token.position || hasRule ? (
         <Animated.View className="gap-1" entering={enterUp(3)}>
           <SectionLabel title={tokenCopy.alarm} />
-          {isReadOnly(mode) ? <Note>{tokenCopy.alarmReadOnly}</Note> : <TokenUiAlarmEditor mint={mint} />}
+          {isReadOnly(mode) ? (
+            <Note>{tokenCopy.alarmReadOnly}</Note>
+          ) : (
+            <AlarmsFeatureRuleEditor isHeld={token.position !== null} mint={mint} symbol={token.symbol} />
+          )}
         </Animated.View>
       ) : null}
 

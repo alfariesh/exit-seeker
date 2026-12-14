@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { alarmEventSchema, alarmRuleSchema, portfolioSchema } from '@/lib/api/contract'
+import { portfolioSchema } from '@/lib/api/contract'
 
-import { fixtureAlarmEvents, fixtureAlarmRules } from './alarms'
 import { fixtureEmptyPortfolio, fixturePortfolio, FIXTURE_WALLET_ADDRESS } from './portfolio'
 import { looksLikeSolanaAddress } from '../solana-address'
 
@@ -33,13 +32,5 @@ describe('fixtures follow the API contract', () => {
   it('uses addresses that pass the address check', () => {
     expect(looksLikeSolanaAddress(FIXTURE_WALLET_ADDRESS)).toBe(true)
     for (const holding of portfolio.holdings) expect(looksLikeSolanaAddress(holding.mint)).toBe(true)
-  })
-
-  it('alarm rules and events parse with the contract schemas', () => {
-    for (const rule of fixtureAlarmRules) expect(alarmRuleSchema.strict().parse(rule)).toEqual(rule)
-    for (const event of fixtureAlarmEvents) {
-      expect(alarmEventSchema.strict().parse(event)).toEqual(event)
-      expect(event.simulated).toBe(true)
-    }
   })
 })

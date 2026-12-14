@@ -13,4 +13,10 @@ export const queryKeys = {
   exitQuote: (wallet: string, mint: string, percent: number, output: 'USDC' | 'SOL') =>
     ['exit-quote', wallet, mint, { percent, output }] as const,
   exitStatus: (signature: string) => ['exit-status', signature] as const,
+  /** Alarm rules and slots of the signed-in wallet. */
+  alarmRules: (address: string) => ['alarm-rules', address] as const,
+  /** The rules of every wallet signed in on this phone, for a change that does not know whose screen is open. */
+  allAlarmRules: () => ['alarm-rules'] as const,
+  alarmHistory: (address: string) => ['alarm-history', address] as const,
+  allAlarmHistory: () => ['alarm-history'] as const,
 }

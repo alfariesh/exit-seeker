@@ -1,33 +1,68 @@
+import { router } from 'expo-router'
+import { useThemeColor } from 'heroui-native/hooks'
 import { Tabs } from 'heroui-native/tabs'
 import { Typography } from 'heroui-native/text'
+import { useToast } from 'heroui-native/toast'
 import { Fragment, useState } from 'react'
-import { View } from 'react-native'
+import { RefreshControl, View } from 'react-native'
 import Animated from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
+import { ErrorState } from '@/components/error-state'
+import { HoldingRowSkeleton } from '@/components/holding-row'
 import { ListDivider } from '@/components/list-divider'
+import { OfflineBanner } from '@/components/offline-banner'
 import { ScreenTitle, TabScreen } from '@/components/screen-header'
 import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
+import type { AlarmEvent, AlarmRulesResponse } from '@/lib/api/contract'
+import type { DataView } from '@/lib/data-view'
 import { enterFade, enterUp } from '@/lib/motion'
+import { useIsOnline } from '@/lib/query-network'
 import { useScrollY } from '@/lib/use-scroll-y'
 import { isReadOnly, setViewMode, useViewMode } from '@/lib/view-mode'
 import { alarmsCopy } from './alarms-copy'
-import { useAlarms } from './data-access/use-alarms'
+import {
+  alarmRuleErrorMessage,
+  useAlarmHistoryView,
+  useAlarmRuleActions,
+  useAlarmRulesView,
+} from './data-access/use-alarms'
 import { AlarmsUiDeliveryCard } from './ui/alarms-ui-delivery-card'
 import { AlarmsUiEventRow } from './ui/alarms-ui-event-row'
 import { AlarmsUiRuleRow } from './ui/alarms-ui-rule-row'
 
 type Section = 'armed' | 'history'
 
+// Verified Seeker owners get 10 slots (PRODUCT.md §6.5); the upgrade line is for everyone below that.
+const SEEKER_SLOT_LIMIT = 10
+const SKELETON_ROWS = [0, 1, 2]
+
 export function AlarmsFeatureScreen() {
+  const insets = useSafeAreaInsets()
   const tabBarSpace = useTabBarSpace()
   const statusBarSpace = useStatusBarSpace()
   const { scrollY, onScroll } = useScrollY()
   const mode = useViewMode()
-  const { rules, events, slots } = useAlarms()
+  const rulesView = useAlarmRulesView()
+  const historyView = useAlarmHistoryView()
   const [section, setSection] = useState<Section>('armed')
+  const [isPulling, setIsPulling] = useState(false)
+  const [accentColor, surfaceColor] = useThemeColor(['accent', 'surface'])
   const readOnly = isReadOnly(mode)
+
+  async function pullToRefresh() {
+    setIsPulling(true)
+    try {
+      await Promise.all([
+        rulesView?.status === 'ready' ? rulesView.refresh?.() : undefined,
+        historyView?.status === 'ready' ? historyView.refresh?.() : undefined,
+      ])
+    } finally {
+      setIsPulling(false)
+    }
+  }
 
   return (
     <TabScreen scrollY={scrollY} title={alarmsCopy.title}>
@@ -35,6 +70,17 @@ export function AlarmsFeatureScreen() {
         contentContainerClassName="gap-6 px-4"
         contentContainerStyle={{ paddingBottom: tabBarSpace + 16, paddingTop: statusBarSpace }}
         onScroll={onScroll}
+        refreshControl={
+          readOnly ? undefined : (
+            <RefreshControl
+              colors={[accentColor]}
+              onRefresh={pullToRefresh}
+              progressBackgroundColor={surfaceColor}
+              progressViewOffset={insets.top}
+              refreshing={isPulling}
+            />
+          )
+        }
         showsVerticalScrollIndicator={false}
       >
         <ScreenTitle title={alarmsCopy.title} />
@@ -43,7 +89,7 @@ export function AlarmsFeatureScreen() {
             <AlarmsUiDeliveryCard mode={mode} />
           </Animated.View>
         ) : null}
-        {readOnly ? (
+        {readOnly || !rulesView || !historyView ? (
           <Animated.View entering={enterUp(1)}>
             <EmptyState
               action={{ label: alarmsCopy.readOnlyAction, onPress: () => setViewMode(null) }}
@@ -67,49 +113,11 @@ export function AlarmsFeatureScreen() {
             </Tabs>
             {section === 'armed' ? (
               <Animated.View className="gap-3" entering={enterFade()} key="armed">
-                {rules.length === 0 ? (
-                  <EmptyState
-                    description={alarmsCopy.emptyArmedDescription}
-                    icon="bell"
-                    title={alarmsCopy.emptyArmedTitle}
-                  />
-                ) : (
-                  <View className="overflow-hidden rounded-3xl bg-surface">
-                    {rules.map((rule, index) => (
-                      <Fragment key={rule.id}>
-                        {index > 0 ? <ListDivider inset="token" /> : null}
-                        <AlarmsUiRuleRow rule={rule} />
-                      </Fragment>
-                    ))}
-                  </View>
-                )}
-                <View className="gap-0.5 px-1">
-                  <Typography type="body-sm" weight="medium">
-                    {alarmsCopy.slots(slots.used, slots.limit)}
-                  </Typography>
-                  <Typography color="muted" type="body-xs">
-                    {alarmsCopy.slotsSeeker}
-                  </Typography>
-                </View>
+                <ArmedList view={rulesView} />
               </Animated.View>
             ) : (
-              <Animated.View entering={enterFade()} key="history">
-                {events.length === 0 ? (
-                  <EmptyState
-                    description={alarmsCopy.emptyHistoryDescription}
-                    icon="clock"
-                    title={alarmsCopy.emptyHistoryTitle}
-                  />
-                ) : (
-                  <View className="overflow-hidden rounded-3xl bg-surface">
-                    {events.map((event, index) => (
-                      <Fragment key={event.id}>
-                        {index > 0 ? <ListDivider inset="token" /> : null}
-                        <AlarmsUiEventRow event={event} />
-                      </Fragment>
-                    ))}
-                  </View>
-                )}
+              <Animated.View className="gap-3" entering={enterFade()} key="history">
+                <HistoryList view={historyView} />
               </Animated.View>
             )}
           </Animated.View>
@@ -120,5 +128,103 @@ export function AlarmsFeatureScreen() {
         </Animated.View>
       </Animated.ScrollView>
     </TabScreen>
+  )
+}
+
+function RowsSkeleton() {
+  return (
+    <View className="overflow-hidden rounded-3xl bg-surface">
+      {SKELETON_ROWS.map((row) => (
+        <HoldingRowSkeleton key={row} />
+      ))}
+    </View>
+  )
+}
+
+function ArmedList({ view }: { view: DataView<AlarmRulesResponse> }) {
+  const { toast } = useToast()
+  const isOnline = useIsOnline()
+  const { update } = useAlarmRuleActions()
+
+  if (view.status === 'loading') return <RowsSkeleton />
+  if (view.status === 'error') return <ErrorState message={view.message} onRetry={view.retry} />
+  const { rules, slotLimit, slotsUsed } = view.data
+
+  return (
+    <>
+      {view.isOffline ? <OfflineBanner updatedAt={view.updatedAt} /> : null}
+      {rules.length === 0 ? (
+        <EmptyState
+          action={{ label: alarmsCopy.emptyArmedAction, onPress: () => router.navigate('/') }}
+          description={alarmsCopy.emptyArmedDescription}
+          icon="bell"
+          title={alarmsCopy.emptyArmedTitle}
+        />
+      ) : (
+        <View className="overflow-hidden rounded-3xl bg-surface">
+          {rules.map((rule, index) => {
+            const isChanging = update.isPending && update.variables.id === rule.id
+            return (
+              <Fragment key={rule.id}>
+                {index > 0 ? <ListDivider inset="token" /> : null}
+                <AlarmsUiRuleRow
+                  isDisabled={isChanging || !isOnline}
+                  isEnabled={isChanging ? (update.variables.change.enabled ?? rule.enabled) : rule.enabled}
+                  onToggle={(enabled) =>
+                    update.mutate(
+                      { id: rule.id, change: { enabled } },
+                      {
+                        onError: (error) =>
+                          toast.show({
+                            label: alarmsCopy.ruleSwitchFailed,
+                            description: alarmRuleErrorMessage(error),
+                            variant: 'danger',
+                          }),
+                      },
+                    )
+                  }
+                  rule={rule}
+                />
+              </Fragment>
+            )
+          })}
+        </View>
+      )}
+      <View className="gap-0.5 px-1">
+        <Typography type="body-sm" weight="medium">
+          {alarmsCopy.slots(slotsUsed, slotLimit)}
+        </Typography>
+        <Typography color="muted" type="body-xs">
+          {alarmsCopy.slotsExplain}
+          {slotLimit < SEEKER_SLOT_LIMIT ? ` ${alarmsCopy.slotsSeeker}` : ''}
+        </Typography>
+      </View>
+    </>
+  )
+}
+
+function HistoryList({ view }: { view: DataView<AlarmEvent[]> }) {
+  if (view.status === 'loading') return <RowsSkeleton />
+  if (view.status === 'error') return <ErrorState message={view.message} onRetry={view.retry} />
+  return (
+    <>
+      {view.isOffline ? <OfflineBanner updatedAt={view.updatedAt} /> : null}
+      {view.data.length === 0 ? (
+        <EmptyState
+          description={alarmsCopy.emptyHistoryDescription}
+          icon="clock"
+          title={alarmsCopy.emptyHistoryTitle}
+        />
+      ) : (
+        <View className="overflow-hidden rounded-3xl bg-surface">
+          {view.data.map((event, index) => (
+            <Fragment key={event.id}>
+              {index > 0 ? <ListDivider inset="token" /> : null}
+              <AlarmsUiEventRow event={event} />
+            </Fragment>
+          ))}
+        </View>
+      )}
+    </>
   )
 }

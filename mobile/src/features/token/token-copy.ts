@@ -1,7 +1,5 @@
 import type { Confidence, ExitMethod, Grade } from '@/lib/api/contract'
 
-const NBSP = ' '
-
 // One line under the position card. States what the grade means; never advice (DESIGN.md §8).
 export const gradeSummaryCopy: Record<Grade, string> = {
   liquid: 'Selling now would get close to the paper value.',
@@ -119,13 +117,6 @@ export const tokenCopy = {
   positionUnavailable: 'Your position could not be valued right now. Try again in a moment.',
 
   alarm: 'Alarm',
-  alarmArmed: 'Armed',
-  alarmLevel: 'Level',
-  alarmThreshold: 'Threshold',
-  alarmThresholdValue: (percent: number) => `${percent}${NBSP}%`,
-  alarmSave: 'Save alarm',
-  alarmNotSavedTitle: 'Not saved yet',
-  alarmNotSavedDescription: 'Alarms start working in a later build. Nothing was armed.',
   alarmReadOnly: 'Connect your wallet and sign in to arm an alarm for this token.',
 
   exit: 'Exit position',

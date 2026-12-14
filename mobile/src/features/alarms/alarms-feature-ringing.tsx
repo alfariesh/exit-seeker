@@ -13,10 +13,14 @@ import { EmptyState } from '@/components/empty-state'
 import { Icon } from '@/components/icon/icon'
 import { TokenIcon } from '@/components/token-icon'
 import { TwoNumberCard } from '@/components/two-number-card'
+import { apiErrorMessage } from '@/lib/copy'
 import { enterUp } from '@/lib/motion'
+import { queryClient } from '@/lib/query-client'
+import { queryKeys } from '@/lib/query-keys'
 import { isReadOnly, useViewMode } from '@/lib/view-mode'
 import { alarmsCopy } from './alarms-copy'
 import { silenceAlarm, useRingingAlarm } from './data-access/alarm-notifications'
+import { snoozeOnServer } from './data-access/snooze-on-server'
 
 // The one attention-seeking animation in the app (DESIGN.md §7): a ring that swells out from the bell and fades.
 const pulse = {
@@ -31,7 +35,7 @@ function leave() {
 
 /**
  * The full-screen alarm (DESIGN.md §6.7) for an alarm that reached this phone. Every button takes the notification
- * away, which stops its sound; speech joins in Phase 4.5.
+ * away, which stops its sound; speech joins in Phase 4.5. Snooze also pauses the rule on the server for 15 minutes.
  */
 export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
   const insets = useSafeAreaInsets()
@@ -145,12 +149,32 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
           <Button
             onPress={() => {
               void silenceAlarm(alarm)
-              toast.show({
-                description: alarmsCopy.ringingSnoozedDescription,
-                label: alarmsCopy.ringingSnoozed,
-                variant: 'default',
-              })
               leave()
+              // Only the owner's session may pause a rule; a read-only wallet and a test only silence the phone.
+              snoozeOnServer(canExit ? alarm.ruleId : null)
+                .then(async (result) => {
+                  if (result === 'snoozed') {
+                    toast.show({
+                      description: alarmsCopy.ringingSnoozedDescription,
+                      label: alarmsCopy.ringingSnoozed,
+                      variant: 'default',
+                    })
+                    await queryClient.invalidateQueries({ queryKey: queryKeys.allAlarmRules() })
+                  } else {
+                    toast.show({
+                      description: alarm.type === 'test' ? alarmsCopy.ringingSilencedTest : undefined,
+                      label: alarmsCopy.ringingSilenced,
+                      variant: 'default',
+                    })
+                  }
+                })
+                .catch((error: unknown) => {
+                  toast.show({
+                    description: alarmsCopy.ringingSnoozeFailed(apiErrorMessage(error)),
+                    label: alarmsCopy.ringingSilenced,
+                    variant: 'warning',
+                  })
+                })
             }}
             size="lg"
             variant="secondary"

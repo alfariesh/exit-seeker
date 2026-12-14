@@ -145,8 +145,8 @@ export async function requestNotificationPermission(): Promise<boolean> {
 
 // --- Alarms that reached this phone -------------------------------------------------------------------------------
 
-// The alarm screen reads an alarm from here: the history API arrives in Phase 4.3, and a test alarm is never
-// stored on the server. Kept in MMKV, so an alarm opened from a notification after a cold start is still found.
+// The alarm screen reads an alarm from here: a test alarm is never stored on the server, and the alarm must open
+// even offline. Kept in MMKV, so an alarm opened from a notification after a cold start is still found.
 const KEEP_ALARMS = 20
 const $ringingAlarms = persistentAtom('ringing-alarms', z.array(ringingAlarmSchema), [])
 
@@ -183,6 +183,7 @@ export async function ringLocalTestAlarm(token: { mint: string; symbol: string }
   const body: PushBody = {
     type: 'test',
     eventId: `local-${Date.now()}`,
+    ruleId: null,
     level: 'alarm',
     mint: token?.mint ?? null,
     symbol: token?.symbol ?? null,
