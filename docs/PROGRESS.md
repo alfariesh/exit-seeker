@@ -27,8 +27,8 @@
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
 - **App on the phone:** Galaxy S23+ — the **signed release APK** 1.0.0 (1) with the new icons (6.2, SHA-256
-  `12cc8988…0311`, installed over the 6.1 build at 22:41 WIB, data kept), now signed in with **Solflare**
-  (`DVLt…WVuy`, Bonk + SOL, the Bonk liquidity rule armed); a wide Exit widget sits on the owner's home page 4.
+  `12cc8988…0311`, installed over the 6.1 build at 22:41 WIB, data kept), now **signed out**, showing Sample
+  wallet B (Solflare `DVLt…WVuy` holds Bonk + SOL with the Bonk liquidity rule armed on the server); a wide Exit widget sits on the owner's home page 4.
   Before that: `release/exit-1.0.0.apk` (SHA-256 `bd6b4100…6e0e`, signer `CN=Exit, O=Exit`), first installed 2026-12-14 22:03 WIB after the debug-signed
   Exit was uninstalled (owner's yes: its Solflare sign-in and both home-screen widgets went with it), the final
   build installed over it at 22:27. Signed in with **Phantom** (`DFTG…cdV1`, now SOL only after the 6.1 sale); notifications allowed, battery unrestricted, full-screen alarm OK,
@@ -578,8 +578,11 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   `docs/screenshots/store/`, banner 1200 × 600 and feature graphic 1024 × 500 in `docs/brand/`.
 - Release APK rebuilt and copied to `release/exit-1.0.0.apk` (`12cc8988…0311`): `CN=Exit`, release check ✓,
   secrets scan ✓. 321 mobile tests (`npm run check` green), api check green.
-- Phone state changed this session: Exit signed out of Phantom and signed in with Solflare (owner approved in the
-  wallet); a wide Exit widget added on home page 4.
+- Phone state changed this session: Exit signed out of Phantom, signed in with Solflare (owner approved in the
+  wallet), then signed out again for the sample-wallet shots: Exit now shows Sample wallet B, **not signed in**.
+  A wide Exit widget added on home page 4.
+- Screenshots 01–05 retaken after the owner cleared their notifications, so the status bars show no other apps'
+  icons (only Exit's own on the alarm shot).
 
 ### 2026-12-14 — Phase 6.1 finished: real wallet and real sale, "Nothing to swap" fixed (D-055)
 
