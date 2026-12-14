@@ -7,8 +7,8 @@
 
 - **Next phase:** finish 6.1 (Signed release APK) — 🟨. The APK is signed with Exit's own key (D-055), passes the
   dApp Store release check and the secrets scan, and steps 1, 2, 4, 5 of the test script (plus the Fake Wallet half
-  of step 3) pass on the S23+. Still open: deploy the backend with the release key's fingerprint (needs the owner's
-  yes), then step 3 with a real wallet and step 6 (a small real exit) — the owner taps in the wallet.
+  of step 3) pass on the S23+. Backend with the release key's fingerprint deployed (`afcac614`, 22:24 WIB). Still
+  open: step 3 with a real wallet and step 6 (a small real exit) — the owner taps in the wallet.
   Before 6.1: the review before release is done (D-050, 2026-12-14): no critical
   defect, the important findings fixed with tests, the rest under "Known limits". The backend fixes are deployed
   (version `880af641`, 2026-12-14 13:45 WIB) and the app fixes are on the S23+.
@@ -72,7 +72,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 5.1 | Home-screen widget | ✅ | 2026-12-14 | D-046; `features/widget` with `react-native-android-widget` 0.26.1: 2×2 and 4×2 entries with picker previews, summary in MMKV `exit-widget`, redraw after refresh / wallet change / push / 30 min, taps open the app or the weakest token; all four checks on the S23+ release variant; 244 mobile tests; `docs/evidence/phase-5.1-*` |
 | 5.2 | Seeker features | ✅ | 2026-12-14 | D-047; Genesis Token + primary `.skr` name at sign-in with Solana Mobile's packages over our RPC (one token, one wallet), `GET /v1/names/:name`, SKR first, chip badge, Settings → Seeker; `alice.skr` watched and non-Seeker explanation on the S23+ release variant; positive Genesis check untested (no Seeker); 358 api tests, 278 mobile tests; `docs/evidence/phase-5.2-*` |
 | 5.3 | Settings and quality pass | ✅ | 2026-12-14 | D-048; licences (generated, checked) and privacy pages, dev area out of release, audit checklist ticked at font scale 1.0 and 1.5 on the S23+ release variant, haptics, token-text cleaning (deployed), alarm icons; 362 api tests, 281 mobile tests; `docs/evidence/phase-5.3-*` |
-| 6.1 | Signed release APK | 🟨 | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1, 2, 4, 5 + Fake Wallet sign-in ✓ on the S23+; real wallet (3) and real exit (6) and the backend deploy open; `docs/evidence/phase-6.1-*` |
+| 6.1 | Signed release APK | 🟨 | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1, 2, 4, 5 + Fake Wallet sign-in ✓ on the S23+; real wallet (3) and real exit (6) open; backend deployed `afcac614`; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ⬜ | | |
 | 6.3 | README and public repository | ⬜ | | |
 | 6.4 | Demo video | ⬜ | | |
@@ -499,7 +499,7 @@ Alarm on the phone
   Exit's notifications switched off (the new rule: it stays silent).
 
 For 6.1 (from the review) — done in D-055: `findProperty`, only the `signingConfig` line replaced, loud failure;
-uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed (deploy pending). Still for 6.3: `mobile/README.md` and `mobile/package.json`
+uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and deployed. Still for 6.3: `mobile/README.md` and `mobile/package.json`
 (`displayName`, `description`) are still the template's and describe things Exit does not do (6.3).
 
 ## Ideas parked for later (not in any phase)
@@ -534,7 +534,7 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed (dep
 - The poller does not know when a token migrates to a new pool between hourly list refreshes; a drained old pool
   then reads as a drop until the list refreshes. Acceptable for v1 (it is a real exit-liquidity loss for sellers).
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
-- 6.1: the release key's SHA-256 replaced the debug key's in `ANDROID_CERT_FINGERPRINTS` (D-055; deploy pending);
+- 6.1: the release key's SHA-256 replaced the debug key's in `ANDROID_CERT_FINGERPRINTS` (D-055; deployed `afcac614`);
   asset links were served since 3.5 with the debug key's (D-040). Before that they were missing. Today the Fake Wallet shows "Verification failed" and Phantom a red
   "This app's identity could not be verified. It may be impersonating another app." on Connect (D-031, D-035).
 - Report upstream once the repository is public: wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug, and
@@ -553,8 +553,10 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed (dep
   Evidence: `docs/evidence/phase-6.1-release-check.txt`. Tested file kept at `release/exit-1.0.0.apk` (git-ignored)
   for the GitHub Release in 6.3.
 - Backend: `ANDROID_CERT_FINGERPRINTS` now holds only the release fingerprint; test updated; `npm run check` green
-  (375 tests). **Not deployed yet** — the deploy waits for the owner's yes. Until then wallets show
-  "Verification failed" / Phantom's red identity warning for the release APK.
+  (375 tests). Deployed with the owner's yes: version `afcac614` (2026-12-14 22:24 WIB); the live
+  `/.well-known/assetlinks.json` names only the release fingerprint. Google's Digital Asset Links checker answered
+  without `"linked": true` right after (it caches statements for up to an hour, `maxAge 3600s`) — re-check, and
+  check what the Fake Wallet / Phantom show, during the real-wallet step.
 - On the Galaxy S23+ (release APK, no Metro):
   1. ✅ opens without a dev server (intro screen) — `phase-6.1-first-launch.png`.
   2. ✅ with Phantom and Solflare disabled: "No wallet app found" + "Explore a sample wallet" — `phase-6.1-no-wallet.png`.
