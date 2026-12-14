@@ -1406,3 +1406,25 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   the accent, one line of plain text, the real phone screenshot in a frame) in `docs/screenshots/store/`, the raw
   phone screenshots beside them in `docs/screenshots/`, the dApp Store banner (1200 × 600) and a Play-size feature
   graphic (1024 × 500) in `docs/brand/`. Headings follow the copy rules: "estimated", no advice, no hype.
+
+## D-057 — README, licence and the public repository (Phase 6.3)
+
+- **Date:** 2026-12-15 · **Status:** accepted
+- **Licence: Apache 2.0** for the whole repository (`LICENSE` at the root), the same licence as the Solana Mobile
+  template the app was scaffolded from, so one licence covers the template code and ours. Copyright line: "the Exit
+  contributors". The Hugeicons Pro icons and the Inter font keep their own licences (README → Attribution).
+- **Template leftovers replaced (amends D-020's "kept as generated"):** `mobile/README.md` described the template's
+  example wallet actions, which Exit does not have; it is now a short pointer to the root README. `mobile/package.json`
+  `displayName` / `description` now describe Exit. The template's `mobile/LICENSE` stays.
+- **README sections** follow `SUBMISSION.md`: download link and the APK's SHA-256, screenshots (4 of the 6.2 phone
+  shots, the alarm one labelled simulated), a two-minute judge path, how the CoinGecko API is used (only the endpoints
+  the code calls — E1–E8 and `/key`; E9–E11 from DATA.md are not used), how Solana Mobile is used, architecture,
+  setup, known limits (the D-050 list, shortened, with a link to the full one), attribution.
+- **Setup from a fresh clone** is documented for what a stranger has: the deployed backend URL in `.env.example`
+  (the app works against it with no account), `google-services.example.json` copied as a placeholder (builds; no
+  server pushes), placeholder icons without the licensed set, and the steps for an own backend and an own release
+  key. Checked by following the README in a fresh clone in the scratchpad with the licensed icons hidden.
+- **`check-secrets.sh --history`** scans every version of every file in every commit (`git grep` over
+  `git rev-list --all`) and fails on any committed `.env`, `.dev.vars`, `google-services.json`, keystore, APK/AAB or
+  the generated Hugeicons file. A secret removed later is still public in history, so this runs before going public.
+  Proven on a scratch clone with a fake key added and removed in two commits.

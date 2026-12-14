@@ -5,22 +5,15 @@
 
 ## Current state
 
-- **Next phase:** 6.3 (README and public repository). 6.2 is done (D-056, 2026-12-14): the owner's mark (lime on
-  midnight) is in every icon, the splash, the notification icon, the widget and the wallet favicon (backend
-  `f0dedf1e`); six real S23+ screenshots and their captioned Play-style versions are in `docs/screenshots/`, the
-  banner and feature graphic in `docs/brand/`. The release APK was rebuilt for the new icons:
-  `release/exit-1.0.0.apk` (git-ignored) is now SHA-256 `12cc8988…0311`, still 1.0.0 (1), signed `CN=Exit`,
-  release check ✓, secrets scan ✓ — that is the file for the GitHub Release in 6.3.
+- **Next phase:** 6.4 (demo video). 6.3 is done (D-057, 2026-12-15): the repository is **public** at
+  https://github.com/alfariesh/exit-seeker (Apache 2.0, owner approved), with the full README; Release v1.0.0
+  carries `exit-1.0.0.apk`, and the README's download link gives the tested file byte for byte (SHA-256
+  `12cc8988…0311`). A fresh clone set up by the README alone passed every check and built an APK;
+  `check-secrets.sh --history` is clean on all commits.
+  6.2 (D-056): the owner's mark in every icon; six real S23+ screenshots and captioned versions in
+  `docs/screenshots/`, banner and feature graphic in `docs/brand/`.
   6.1 (D-055): signed with Exit's own key; steps 1–6 of the test script passed on the S23+ (a real sale with
   Phantom included).
-  Before 6.1: the review before release is done (D-050, 2026-12-14): no critical
-  defect, the important findings fixed with tests, the rest under "Known limits". The backend fixes are deployed
-  (version `880af641`, 2026-12-14 13:45 WIB) and the app fixes are on the S23+.
-  5.3 is done (D-048): Settings is complete (open-source licences
-  generated from the installed packages, a privacy note checked against the code), the developer area is gone from
-  release builds, every screen passed the audit (checklist below) at normal and 150 % font size on the S23+, haptics
-  are in, token names are cleaned of hidden characters on the server. The S23+ Solflare wallet is signed in again
-  (12:08 WIB) with the Bonk liquidity rule still armed.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
@@ -80,7 +73,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 5.3 | Settings and quality pass | ✅ | 2026-12-14 | D-048; licences (generated, checked) and privacy pages, dev area out of release, audit checklist ticked at font scale 1.0 and 1.5 on the S23+ release variant, haptics, token-text cleaning (deployed), alarm icons; 362 api tests, 281 mobile tests; `docs/evidence/phase-5.3-*` |
 | 6.1 | Signed release APK | ✅ | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1–6 ✓ on the S23+ (Fake Wallet + Phantom, real sale finalized); "Nothing to swap" dead end fixed; backend `afcac614`; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
-| 6.3 | README and public repository | ⬜ | | |
+| 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
 | 6.4 | Demo video | ⬜ | | |
 | 6.5 | Final check and submission | ⬜ | | |
 
@@ -126,13 +119,21 @@ screen; token symbols, names and pool labels cleaned of bidi controls and HTML e
 | 9 | Firebase project, `google-services.json`, service-account secrets | 4.1 | done 2026-12-13 — project, app and key file by Claude; the owner piped the key into `FCM_CLIENT_EMAIL` / `FCM_PRIVATE_KEY` |
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | done 2026-12-13 (secret listed on the Worker; key file `~/keys/exit-admin-token`, mode 600) |
 | 11 | Release keystore password and backup | 6.1 | done 2026-12-14 — key made by the owner (`scripts/create-release-key.sh`); backing up `~/keys/exit-release.jks` + password is the owner's (permanent: every update needs it) |
-| 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | open |
+| 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | done 2026-12-15 — public with docs and history |
 | 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
 | 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | done 2026-12-13 |
 | 16 | On the Redmi: turn **off** Developer options → "Verify apps over USB" again — MIUI switched it back on (Play Protect rejects our install again) | 1.1 | done 2026-12-13 — the owner let Claude run `settings put global verifier_verify_adb_installs 0` |
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (6.3) `build-icons.mjs` finds the owner's Hugeicons folder at its default path even in a fresh clone on this Mac;
+  a true stranger's setup is only reproduced with `HUGEICONS_SVG_DIR` pointing at a missing folder.
+- (6.3) npm 11 skips the install scripts of `esbuild`, `workerd` and `fsevents` unless allowed ("install-scripts"
+  warning); the owner's install is in the same state and every check, `wrangler dev` and the Android build pass.
+- (6.3) The prebuild and debug build work with the placeholder `google-services.example.json` copied in.
+- (6.3) The listing, re-read on 2026-12-15, still matches `SUBMISSION.md`; it showed 1 d 0 h 27 m left at about
+  06:32 WIB (closes 16 Dec 06:59 WIB) and 242 submissions.
 
 - (6.2) Until 6.2 the build still carried the Expo template's icons (the blue "A") in the launcher, splash,
   notification and the wallet favicon; only the in-app mark was our own.
@@ -518,8 +519,8 @@ Alarm on the phone
   Exit's notifications switched off (the new rule: it stays silent).
 
 For 6.1 (from the review) — done in D-055: `findProperty`, only the `signingConfig` line replaced, loud failure;
-uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and deployed. Still for 6.3: `mobile/README.md` and `mobile/package.json`
-(`displayName`, `description`) are still the template's and describe things Exit does not do (6.3).
+uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and deployed. `mobile/README.md` and `mobile/package.json`
+(`displayName`, `description`) were replaced in 6.3 (D-057).
 
 ## Ideas parked for later (not in any phase)
 
@@ -560,6 +561,24 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-15 — Phase 6.3 done: README and public repository (D-057)
+
+- README rewritten for the submission: download link + SHA-256, 4 phone screenshots (alarm labelled simulated), a
+  two-minute judge path, what it does, "How the CoinGecko API is used" (only the endpoints the code calls),
+  "How Solana Mobile is used" (with the untested positive Genesis check stated), architecture sketch, setup from a
+  fresh clone (deployed backend in `.env.example`, placeholder Firebase file and icons, own backend, own release
+  key), known limits (shortened D-050 list), attribution. Every UI label and claim checked against the code.
+- `LICENSE` Apache 2.0 at the root; `mobile/README.md` now points to the root README; `mobile/package.json`
+  describes Exit. `scripts/check-secrets.sh --history` added and proven on a scratch clone.
+- Fresh clone in the scratchpad, licensed icons hidden: api check (375 tests) + local health, mobile check
+  (321 tests) + prebuild + arm64 debug APK built. Not installed on a phone (S23+ holds the release-signed APK,
+  PIN-locked; the Redmi was not connected).
+- Owner approved going public with docs and history (their name and email are in the commits): repo
+  `alfariesh/exit-seeker` created public and pushed; Release v1.0.0 with `release/exit-1.0.0.apk`; the README link
+  downloads a byte-identical file (`12cc8988…0311`). A clone of the public repo has no env, secret or key file and
+  its history scan is clean. Evidence: `docs/evidence/phase-6.3-checks.txt`.
+- Owner asked whether `.env` or secrets went public: checked on the public clone — none.
 
 ### 2026-12-14 — Phase 6.2 done: brand assets and screenshots (D-056)
 
