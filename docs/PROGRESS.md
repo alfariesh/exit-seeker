@@ -6,8 +6,8 @@
 ## Current state
 
 - **Next phase:** 6.1 (Signed release APK). The review before release is done (D-050, 2026-12-14): no critical
-  defect, the important findings fixed with tests, the rest under "Known limits". **The backend fixes are committed
-  but not deployed yet** (the deploy waits for the owner's go-ahead); the app fixes are on the S23+.
+  defect, the important findings fixed with tests, the rest under "Known limits". The backend fixes are deployed
+  (version `880af641`, 2026-12-14 13:45 WIB) and the app fixes are on the S23+.
   5.3 is done (D-048): Settings is complete (open-source licences
   generated from the installed packages, a privacy note checked against the code), the developer area is gone from
   release builds, every screen passed the audit (checklist below) at normal and 150 % font size on the S23+, haptics
@@ -535,7 +535,13 @@ the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGE
 - Result: no critical defect. About forty findings; the ones that could mislead a user or lose an alarm are fixed
   (list in D-050), the rest are under "Known limits". One finding did not hold: 100 % of native SOL does get a
   quote (2.19 USDC for 0.0384 SOL on the S23+; not signed).
-- Backend: 13 fixes, 375 tests (was 362). **Not deployed yet.** App: 298 tests (was 281). `npm run check` green in
+- Backend: 13 fixes, 375 tests (was 362), deployed after the owner's go-ahead (version `880af641`). Live checks
+  after the deploy: health with a poller run in the following minute, 401 on `/v1/me`, `/v1/alarms` and the admin
+  route, 413 `request_too_large` for a 70 KB body, 403 for an RPC method outside the allowlist, a normal RPC read,
+  Bonk's token page and Sample wallet A's portfolio; a test alarm sent from the S23+ through the new server showed
+  the alarm screen in about a second, Dismiss stopped the ring service, crash log empty. `not_alarmable` and the
+  batch charge are covered by tests only (they need a session or would spend the rate limit).
+  App: 298 tests (was 281). `npm run check` green in
   both, `check-secrets.sh` clean on the repository and on the APK.
 - Seen on the Galaxy S23+ (release variant, R8 on, arm64, storage permissions gone from the APK):
   the gap percent rounds half up (0.2 %, was 0.1 %, also on the widget); SOL's token screen says why it has no
