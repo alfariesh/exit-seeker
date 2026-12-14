@@ -4,6 +4,7 @@ import { Typography } from 'heroui-native/text'
 import { Fragment } from 'react'
 import { Linking, View } from 'react-native'
 
+import { firstLineOffset } from '@/components/first-line'
 import { Icon } from '@/components/icon/icon'
 import { ListDivider } from '@/components/list-divider'
 import { SectionLabel } from '@/components/screen-header'
@@ -46,7 +47,7 @@ export function SettingsFeatureLicences() {
                     </ListGroup.ItemDescription>
                   </ListGroup.ItemContent>
                   {url ? (
-                    <ListGroup.ItemSuffix>
+                    <ListGroup.ItemSuffix className="self-start" style={firstLineOffset(16)}>
                       <Icon color={muted} name="externalLink" size={16} />
                     </ListGroup.ItemSuffix>
                   ) : null}

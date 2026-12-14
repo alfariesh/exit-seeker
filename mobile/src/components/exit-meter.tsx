@@ -6,9 +6,9 @@ import { tv } from 'tailwind-variants'
 import type { Grade } from '@/lib/api/contract'
 
 // The gap as a picture: the green part is what would come out through the exit, the coloured end is what would
-// be left behind. A gap under one percent shows no second part at all.
+// be left behind. A gap under one percent shows no second part at all. 24 dp tall with 4 dp corners (D-049).
 const lost = tv({
-  base: 'min-w-4 rounded-full',
+  base: 'min-w-4 rounded-[4px]',
   variants: {
     grade: {
       liquid: 'bg-info',
@@ -44,7 +44,7 @@ export function ExitMeter({ gapPct, grade, className }: ExitMeterProps) {
   return (
     <View
       accessibilityElementsHidden
-      className={cn('h-4 overflow-hidden rounded-full bg-surface-tertiary', className)}
+      className={cn('h-6 overflow-hidden rounded-[4px] bg-surface-tertiary', className)}
       importantForAccessibility="no-hide-descendants"
     >
       {isKnown ? (
@@ -61,7 +61,7 @@ export function ExitMeter({ gapPct, grade, className }: ExitMeterProps) {
                 }
           }
         >
-          {kept > 0 ? <View className="rounded-full bg-accent" style={{ flex: kept }} /> : null}
+          {kept > 0 ? <View className="rounded-[4px] bg-accent" style={{ flex: kept }} /> : null}
           {gap >= 1 ? <View className={lost({ grade: grade ?? 'trapped' })} style={{ flex: gap }} /> : null}
         </Animated.View>
       ) : null}

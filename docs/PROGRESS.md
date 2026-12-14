@@ -476,6 +476,15 @@ Record here anything a later session must know and that is not obvious from the 
 
 ## Session log
 
+### 2026-12-14 — Row alignment, taller meter, lighter dividers (owner's request, not a phase; D-049)
+- Exit meter 24 dp with 4 dp corners (skeletons match). Row icons/logos at the top, level with the title's first
+  line, with chevrons, trailing values/chips and the history's time (`components/first-line.ts`): Settings rows,
+  delivery card, armed rules, alarm history, token "Why" rows, licences. Delivery check shows OK / Fix / Check as
+  chips (`SettingRow` `trailing: { kind: 'chip' }`). `--separator` 0.29 → 0.33. Holding rows: paper value in Inter
+  like the balance (`<Money face="text">`).
+- Checked on the Galaxy S23+ with a new arm64 release APK installed over the old one (`adb install -r`, data kept):
+  Portfolio, Settings (Seeker, Alarm delivery), Alarms (Armed, History), Token "Why". `npm run check` green.
+
 ### 2026-12-14 — Phase 5.3 done: Settings and quality pass (D-048)
 - Built (mobile): Settings → About → Open-source licences (`scripts/build-licences.mjs` → `licences.generated.ts`,
   `npm run licences`, checked by `npm run check`, unit test) and Privacy (`privacyCopy`, every line checked against the

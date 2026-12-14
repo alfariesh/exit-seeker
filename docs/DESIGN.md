@@ -31,7 +31,7 @@ repeats the same values so a wrong first frame is still dark. Do not hard-code c
       --surface-tertiary: oklch(0.295 0.052 264);
       --muted: oklch(0.74 0.035 262);              /* secondary text and the PAPER number (7.6:1 on surface) */
       --border: oklch(0.34 0.048 264);
-      --separator: oklch(0.29 0.045 264);
+      --separator: oklch(0.33 0.045 264);         /* list dividers, lighter than D-038's 0.29 (D-049) */
       --accent: oklch(0.89 0.20 128);              /* lime green: primary actions, Liquid, the chart line */
       --accent-foreground: oklch(0.24 0.06 130);   /* dark text on lime: 12:1 */
       --success: oklch(0.89 0.20 128);
@@ -73,7 +73,8 @@ Colour is never the only signal: every chip has its label, and gaps always carry
 - Font: **Inter** (Regular 400, Medium 500, SemiBold 600, Bold 700) loaded with `expo-font`, mapped to
   `--font-normal/-medium/-semibold/-bold`. If the font fails to load, the system font is acceptable.
 - Amounts of money (exit value, paper value, prices, the quote's "You receive") are set in **Zen Dots** (one
-  weight, `amountFont` in `number-style.ts`, D-038) through `<Money>`; other numbers stay in Inter.
+  weight, `amountFont` in `number-style.ts`, D-038) through `<Money>`; other numbers stay in Inter. Exception: a
+  holding row's paper value (its second line, right) is Inter like the balance beside it (`face="text"`, D-049).
 - All numbers use tabular figures: `style={{ fontVariant: ['tabular-nums'] }}` through the shared `<Money>` and
   `<Percent>` components — never format money inline.
 - Section labels above a card (`SectionLabel`) are displayed in capitals (`text-xs`, semibold, muted, wide
@@ -104,7 +105,7 @@ a no-break space before `%`; compact units K/M/B/T; `just now` under a minute.
 - 4-pt spacing grid. Screen padding `px-4`. Card padding `p-4`. Vertical rhythm between sections `gap-6` (24 dp);
   a section label sits 4 dp above its card (`gap-1`, D-038).
 - The price chart's card has no padding around the chart: its text keeps `px-4`, the line runs edge to edge.
-- The exit meter (the paper vs exit bar) is 16 dp tall.
+- The exit meter (the paper vs exit bar) is 24 dp tall with 4 dp corners (D-049).
 - One column. Minimum touch target 48 × 48 dp. Primary action sits at the bottom, within thumb reach.
 - Respect safe areas (provider already includes the listener). Edge-to-edge with a dark system bar.
 - No nested cards. Use `Surface` once, then `Separator` or spacing inside it.
@@ -152,6 +153,10 @@ Conventions:
   List cards have no side padding; each row pads itself (D-038).
 - Token logos: the squircle behind a logo is filled with the logo itself, drawn 1.6 × larger and blurred, so a
   round logo's corners take its own edge colour instead of an unrelated tint (D-038).
+- In list rows the leading icon or logo sits at the top, level with the title's first line, and so do the chevron,
+  a trailing value or chip and the time in the alarm history (`firstLineOffset` in `first-line.ts`); switches stay
+  centred on the row. Status words in a row's trailing slot (the delivery check's OK / Fix / Check) are chips
+  (D-049).
 - Text centred next to a chip uses `tightLineBox` (Inter's natural line height, no Android font padding);
   otherwise Android sits the text 3 dp low and the chip looks raised.
 

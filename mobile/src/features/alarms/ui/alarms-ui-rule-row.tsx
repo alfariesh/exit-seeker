@@ -21,7 +21,10 @@ type AlarmsUiRuleRowProps = {
   onToggle: (enabled: boolean) => void
 }
 
-/** One armed rule: the token, what it watches for, how loud it is, whether it is paused, and its switch. */
+/**
+ * One armed rule: the token, what it watches for, how loud it is, whether it is paused, and its switch. The logo sits
+ * at the top of the text (D-049); the switch stays centred on the row.
+ */
 export function AlarmsUiRuleRow({ rule, isEnabled, isDisabled, onToggle }: AlarmsUiRuleRowProps) {
   const ripple = useThemeColor('surface-tertiary')
   const iconUrl = useHoldingIcon(rule.mint)
@@ -33,7 +36,7 @@ export function AlarmsUiRuleRow({ rule, isEnabled, isDisabled, onToggle }: Alarm
       <Pressable
         accessibilityRole="button"
         android_ripple={{ color: ripple }}
-        className="min-h-18 flex-1 flex-row items-center gap-3 py-3 pl-4"
+        className="min-h-18 flex-1 flex-row items-start gap-3 py-3 pl-4"
         onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: rule.mint } })}
       >
         <TokenIcon iconUrl={iconUrl} symbol={rule.symbol} />

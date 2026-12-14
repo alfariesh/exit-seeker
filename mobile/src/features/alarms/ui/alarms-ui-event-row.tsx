@@ -4,13 +4,14 @@ import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
 import { Pressable, View } from 'react-native'
 
+import { firstLineTextOffset } from '@/components/first-line'
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
 import { useHoldingIcon } from '@/lib/holding-preview'
 import type { AlarmEvent } from '@/lib/api/contract'
 import { alarmsCopy } from '../alarms-copy'
 
-/** One fired alarm in the history. Opens the token it was about. */
+/** One fired alarm in the history. Opens the token it was about. Logo and time sit at the top (D-049). */
 export function AlarmsUiEventRow({ event }: { event: AlarmEvent }) {
   const ripple = useThemeColor('surface-tertiary')
   const iconUrl = useHoldingIcon(event.mint)
@@ -19,7 +20,7 @@ export function AlarmsUiEventRow({ event }: { event: AlarmEvent }) {
     <Pressable
       accessibilityRole="button"
       android_ripple={{ color: ripple }}
-      className="min-h-18 flex-row items-center gap-3 px-4 py-3"
+      className="min-h-18 flex-row items-start gap-3 px-4 py-3"
       onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: event.mint } })}
     >
       <TokenIcon iconUrl={iconUrl} symbol={event.symbol} />
@@ -36,7 +37,7 @@ export function AlarmsUiEventRow({ event }: { event: AlarmEvent }) {
         </View>
         <Typography type="body-sm">{event.headline}</Typography>
       </View>
-      <TimeAgo color="muted" type="body-xs" value={event.firedAt} />
+      <TimeAgo color="muted" style={firstLineTextOffset('bodyXs')} type="body-xs" value={event.firedAt} />
     </Pressable>
   )
 }

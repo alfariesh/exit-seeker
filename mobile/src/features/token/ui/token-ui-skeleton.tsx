@@ -14,7 +14,7 @@ export function TokenUiSkeleton() {
       <View className="gap-3 rounded-3xl bg-surface p-4">
         <Skeleton className="h-4 w-20 rounded-md" />
         <Skeleton className="h-9 w-40 rounded-xl" />
-        <Skeleton className="h-4 w-full rounded-full" />
+        <Skeleton className="h-6 w-full rounded-[4px]" />
         <Skeleton className="h-4 w-full rounded-md" />
         <Skeleton className="h-4 w-52 rounded-md" />
       </View>

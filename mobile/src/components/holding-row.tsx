@@ -79,7 +79,8 @@ export function HoldingRow({
       <View className="items-end gap-1">
         {/* Same line box as the symbol, so both columns keep their two lines level. */}
         <Money numberOfLines={1} style={tightLineBox.body} value={exitValueUsd} weight="semibold" />
-        <Money color="muted" numberOfLines={1} type="body-sm" value={paperValueUsd} />
+        {/* The paper value is set like the balance beside it, so the second line reads as one style (D-049). */}
+        <Money color="muted" face="text" numberOfLines={1} type="body-sm" value={paperValueUsd} />
       </View>
     </Pressable>
   )

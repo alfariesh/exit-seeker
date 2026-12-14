@@ -11,7 +11,7 @@ export function PortfolioUiHeroSkeleton() {
     <View className="gap-3">
       <Skeleton className="h-4 w-20 rounded-md" />
       <Skeleton className="h-12 w-48 rounded-xl" />
-      <Skeleton className="h-4 w-full rounded-full" />
+      <Skeleton className="h-6 w-full rounded-[4px]" />
       <Skeleton className="h-4 w-full rounded-md" />
       <Skeleton className="h-4 w-56 rounded-md" />
     </View>

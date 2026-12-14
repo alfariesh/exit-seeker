@@ -43,7 +43,7 @@ export function AlarmsUiDeliveryRows() {
               onPress={row.fix ? () => void fixDeliveryRow(row) : undefined}
               title={text.title}
               tone={tones[row.status]}
-              trailing={{ kind: 'value', text: labels[row.status] }}
+              trailing={{ kind: 'chip', text: labels[row.status], tone: tones[row.status] }}
             />
           </Fragment>
         )

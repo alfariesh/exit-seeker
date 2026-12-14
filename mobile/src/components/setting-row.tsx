@@ -1,17 +1,30 @@
+import { Chip } from 'heroui-native/chip'
+import type { ChipColor } from 'heroui-native/chip'
 import { useThemeColor } from 'heroui-native/hooks'
 import { ListGroup } from 'heroui-native/list-group'
 import { Switch } from 'heroui-native/switch'
 import { Typography } from 'heroui-native/text'
 import { Icon } from './icon/icon'
 import type { IconName } from './icon/icon'
+import { CHIP_SM_HEIGHT, firstLineOffset, firstLineTextOffset } from './first-line'
+import { tightLineBox } from './number-style'
 
 export type SettingRowTrailing =
   | { kind: 'chevron' }
   | { kind: 'switch'; isSelected: boolean; onSelectedChange: (isSelected: boolean) => void }
   | { kind: 'value'; text: string }
+  /** A short status word in a chip, e.g. a delivery check's "OK". */
+  | { kind: 'chip'; text: string; tone: SettingRowTone }
   | { kind: 'none' }
 
 export type SettingRowTone = 'default' | 'success' | 'warning' | 'danger'
+
+const chipColor: Record<SettingRowTone, ChipColor> = {
+  default: 'default',
+  success: 'success',
+  warning: 'warning',
+  danger: 'danger',
+}
 
 export type SettingRowProps = {
   icon: IconName
@@ -24,7 +37,11 @@ export type SettingRowProps = {
   isDisabled?: boolean
 }
 
-/** A Settings row. A switch row toggles when any part of the row is pressed. */
+/**
+ * A Settings row. A switch row toggles when any part of the row is pressed. The icon, chevron, value and chip sit
+ * level with the title's first line, so a row with a long description keeps them at its top (D-049); a switch
+ * stays centred on the row.
+ */
 export function SettingRow({
   icon,
   title,
@@ -47,7 +64,7 @@ export function SettingRow({
       disabled={isDisabled || !press}
       onPress={press}
     >
-      <ListGroup.ItemPrefix>
+      <ListGroup.ItemPrefix className="self-start" style={firstLineOffset(22)}>
         <Icon color={iconColor[tone]} name={icon} size={22} />
       </ListGroup.ItemPrefix>
       <ListGroup.ItemContent>
@@ -55,15 +72,23 @@ export function SettingRow({
         {description ? <ListGroup.ItemDescription>{description}</ListGroup.ItemDescription> : null}
       </ListGroup.ItemContent>
       {trailing.kind === 'chevron' ? (
-        <ListGroup.ItemSuffix>
+        <ListGroup.ItemSuffix className="self-start" style={firstLineOffset(16)}>
           <Icon color={muted} name="chevronRight" size={16} />
         </ListGroup.ItemSuffix>
       ) : null}
       {trailing.kind === 'value' ? (
-        <ListGroup.ItemSuffix>
+        <ListGroup.ItemSuffix className="self-start" style={firstLineTextOffset('bodySm')}>
           <Typography color="muted" type="body-sm">
             {trailing.text}
           </Typography>
+        </ListGroup.ItemSuffix>
+      ) : null}
+      {trailing.kind === 'chip' ? (
+        <ListGroup.ItemSuffix className="self-start" style={firstLineOffset(CHIP_SM_HEIGHT)}>
+          {/* Pill-shaped like the grade chip (D-026). */}
+          <Chip className="rounded-full" color={chipColor[trailing.tone]} size="sm" variant="soft">
+            <Chip.Label style={tightLineBox.xs}>{trailing.text}</Chip.Label>
+          </Chip>
         </ListGroup.ItemSuffix>
       ) : null}
       {trailing.kind === 'switch' ? (

@@ -1177,3 +1177,22 @@
   activity's `configChanges`). The session and data are kept, but a screen held only in memory — Sign in after
   Connect — is lost and Connect must be repeated. Left as is: rare, and changing `configChanges` would need a config
   plugin and a check that every text re-measures.
+
+## D-049 — Row alignment, taller meter, lighter dividers (owner's request, not a phase)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Exit meter** 24 dp tall (was 16) with 4 dp corners on the bar and both of its parts (was pill-shaped); its
+  skeletons on Portfolio and Token match. Supersedes D-038's 16 dp.
+- **Row icons at the top.** In `SettingRow`, the token "Why" rows, the alarm history, armed rules, the delivery card
+  and the licence list, the leading icon or logo sits at the top of the row instead of its middle; the chevron, a
+  trailing value or chip and the history's time sit level with the title's first line. `first-line.ts` gives the
+  margins from where Android draws a line's glyphs (all extra line height above them, D-026): middle at 14 dp for a
+  16/24 line, 11.5 for 14/20, 9 for 12/16. Switches stay centred on their row: a control, not a label. Holding rows
+  keep their centred layout: their 40 dp logo already spans both lines.
+- **Status words as chips.** `SettingRow` gained `trailing: { kind: 'chip', text, tone }`; the delivery-check rows
+  show OK / Fix / Check in a soft pill chip coloured like the row's icon (success / warning / default).
+- **Dividers** `--separator` oklch(0.29 → 0.33 0.045 264): more visible on `--surface`, still below `--border`
+  (0.34). Hairline thickness unchanged.
+- **Paper value in holding rows in Inter.** The second line of a holding row reads as one style: balance (left) and
+  paper value (right) both Inter `body-sm` muted. `<Money face="text">` does this; every other amount stays in
+  Zen Dots (D-038).

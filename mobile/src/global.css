@@ -25,7 +25,7 @@
       --surface-tertiary: oklch(0.295 0.052 264);
       --muted: oklch(0.74 0.035 262);
       --border: oklch(0.34 0.048 264);
-      --separator: oklch(0.29 0.045 264);
+      --separator: oklch(0.33 0.045 264);
       --accent: oklch(0.89 0.2 128);
       --accent-foreground: oklch(0.24 0.06 130);
       --success: oklch(0.89 0.2 128);
@@ -67,7 +67,7 @@
       --surface-tertiary: oklch(0.295 0.052 264);
       --muted: oklch(0.74 0.035 262);
       --border: oklch(0.34 0.048 264);
-      --separator: oklch(0.29 0.045 264);
+      --separator: oklch(0.33 0.045 264);
       --accent: oklch(0.89 0.2 128);
       --accent-foreground: oklch(0.24 0.06 130);
       --success: oklch(0.89 0.2 128);

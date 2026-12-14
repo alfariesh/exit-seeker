@@ -5,6 +5,7 @@ import { Spinner } from 'heroui-native/spinner'
 import { Typography } from 'heroui-native/text'
 import { View } from 'react-native'
 
+import { firstLineOffset } from '@/components/first-line'
 import { Icon } from '@/components/icon/icon'
 import { isReadOnly } from '@/lib/view-mode'
 import type { ViewMode } from '@/lib/view-mode'
@@ -39,8 +40,10 @@ export function AlarmsUiDeliveryCard({ mode }: { mode: ViewMode }) {
 
   return (
     <View className="gap-4 rounded-3xl bg-surface p-4">
-      <View className="flex-row items-center gap-3">
-        <Icon color={ready ? success : warning} name={ready ? 'checkCircle' : 'warning'} size={22} />
+      <View className="flex-row items-start gap-3">
+        <View style={firstLineOffset(22)}>
+          <Icon color={ready ? success : warning} name={ready ? 'checkCircle' : 'warning'} size={22} />
+        </View>
         <View className="flex-1 gap-0.5">
           <Typography weight="semibold">{alarmsCopy.testTitle}</Typography>
           <Typography accessibilityLiveRegion="polite" color="muted" type="body-sm">
