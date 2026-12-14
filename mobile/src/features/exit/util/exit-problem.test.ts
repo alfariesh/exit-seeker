@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { ApiError } from '@/lib/api/api-error'
-import { apiProblem, failureProblem, isFinalQuoteProblem, submitOutcomeUnknown, walletProblem } from './exit-problem'
+import {
+  apiProblem,
+  canRetryQuote,
+  failureProblem,
+  isFinalQuoteProblem,
+  submitOutcomeUnknown,
+  walletProblem,
+} from './exit-problem'
 
 const api = (kind: ConstructorParameters<typeof ApiError>[0], message: string, status?: number, code?: string) =>
   new ApiError(kind, message, { status, code })
@@ -24,6 +31,12 @@ describe('apiProblem', () => {
     expect(apiProblem(tooMuch)).toBe('too_much')
     expect(isFinalQuoteProblem('nothing_held')).toBe(true)
     expect(isFinalQuoteProblem('too_much')).toBe(false)
+  })
+
+  it('keeps "nothing to swap" in the form, where the other output can be chosen, without a pointless retry', () => {
+    expect(isFinalQuoteProblem('same_asset')).toBe(false)
+    expect(canRetryQuote('same_asset')).toBe(false)
+    expect(canRetryQuote('no_route')).toBe(true)
   })
 
   it('maps the other quote and submit codes', () => {

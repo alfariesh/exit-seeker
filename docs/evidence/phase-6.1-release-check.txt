@@ -1,8 +1,8 @@
-Phase 6.1 — release APK checks (2026-12-14 22:20 WIB)
+Phase 6.1 — release APK checks (2026-12-14 22:29 WIB), final build with the Exit-screen fix
 
 ## File
-52572290 bytes
-a4915ced238e503caa83d6f4f85236c12c5e1bd22f1d6b1ec4e8bd61f60aa9c0  app-release.apk
+52572250 bytes
+bd6b410000c64265fd0152cb7984896f5c43f42eaf0971b8ad2eb16e5def6e0e  app-release.apk
 
 ## apksigner verify --print-certs
 V2 Signer: certificate DN: CN=Exit, O=Exit
@@ -38,3 +38,8 @@ dApp Store
 
 ## scripts/check-secrets.sh <apk>
 check-secrets: nothing found.
+
+## Digital Asset Links check (Google), release fingerprint
+{
+  "maxAge": "3600s"
+}

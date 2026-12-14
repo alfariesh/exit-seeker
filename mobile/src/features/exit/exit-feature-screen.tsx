@@ -32,7 +32,7 @@ import { useViewMode } from '@/lib/view-mode'
 import { haptics } from '@/lib/haptics'
 import { type ExitFlowState, useExitFlow } from './data-access/use-exit-flow'
 import { exitCopy, exitProblemCopy } from './exit-copy'
-import { isFinalQuoteProblem } from './util/exit-problem'
+import { canRetryQuote, isFinalQuoteProblem } from './util/exit-problem'
 import { isHighImpact, isQuoteFresh, quoteSecondsLeft } from './util/exit-quote'
 import { isRehearsalQuote } from './util/rehearsal-quote'
 import { ExitUiQuoteCard, ExitUiQuoteSkeleton } from './ui/exit-ui-quote-card'
@@ -276,9 +276,11 @@ function ExitQuoteSection({
               status="danger"
               title={exitProblemCopy[state.problem].title}
             />
-            <Button onPress={onRefresh} variant="secondary">
-              {exitCopy.tryAgain}
-            </Button>
+            {canRetryQuote(state.problem) ? (
+              <Button onPress={onRefresh} variant="secondary">
+                {exitCopy.tryAgain}
+              </Button>
+            ) : null}
           </View>
         ) : null}
       </View>

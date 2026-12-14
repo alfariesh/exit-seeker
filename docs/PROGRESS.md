@@ -5,10 +5,11 @@
 
 ## Current state
 
-- **Next phase:** finish 6.1 (Signed release APK) — 🟨. The APK is signed with Exit's own key (D-055), passes the
-  dApp Store release check and the secrets scan, and steps 1, 2, 4, 5 of the test script (plus the Fake Wallet half
-  of step 3) pass on the S23+. Backend with the release key's fingerprint deployed (`afcac614`, 22:24 WIB). Still
-  open: step 3 with a real wallet and step 6 (a small real exit) — the owner taps in the wallet.
+- **Next phase:** 6.2 (Brand assets and screenshots). 6.1 is done (D-055, 2026-12-14): the APK
+  `release/exit-1.0.0.apk` (git-ignored, SHA-256 `bd6b4100…6e0e`) is signed with Exit's own key, passes the dApp
+  Store release check and the secrets scan, and steps 1–6 of the test script pass on the S23+ (a real sale with
+  Phantom included). Backend with the release key's fingerprint deployed (`afcac614`). That file is the one to put
+  on the GitHub Release in 6.3.
   Before 6.1: the review before release is done (D-050, 2026-12-14): no critical
   defect, the important findings fixed with tests, the rest under "Known limits". The backend fixes are deployed
   (version `880af641`, 2026-12-14 13:45 WIB) and the app fixes are on the S23+.
@@ -23,9 +24,9 @@
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
 - **App on the phone:** Galaxy S23+ — the **signed release APK** 1.0.0 (1), `release/exit-1.0.0.apk`
-  (SHA-256 `a4915ced…aa9c0`, signer `CN=Exit, O=Exit`), installed 2026-12-14 22:03 WIB after the debug-signed
-  Exit was uninstalled (owner's yes: its Solflare sign-in and both home-screen widgets went with it). Signed in
-  with the Fake Wallet (`E9uk…cnhK`, empty); notifications allowed, battery unrestricted, full-screen alarm OK,
+  (SHA-256 `bd6b4100…6e0e`, signer `CN=Exit, O=Exit`), first installed 2026-12-14 22:03 WIB after the debug-signed
+  Exit was uninstalled (owner's yes: its Solflare sign-in and both home-screen widgets went with it), the final
+  build installed over it at 22:27. Signed in with **Phantom** (`DFTG…cdV1`, now SOL only after the 6.1 sale); notifications allowed, battery unrestricted, full-screen alarm OK,
   "Alarm sound" on (owner approved). The phone now has a **PIN lock** (new since 5.3): Claude cannot unlock it.
   The Fake Wallet is installed there too (owner approved); Phantom and Solflare were disabled for the no-wallet
   check and enabled again.
@@ -72,7 +73,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 5.1 | Home-screen widget | ✅ | 2026-12-14 | D-046; `features/widget` with `react-native-android-widget` 0.26.1: 2×2 and 4×2 entries with picker previews, summary in MMKV `exit-widget`, redraw after refresh / wallet change / push / 30 min, taps open the app or the weakest token; all four checks on the S23+ release variant; 244 mobile tests; `docs/evidence/phase-5.1-*` |
 | 5.2 | Seeker features | ✅ | 2026-12-14 | D-047; Genesis Token + primary `.skr` name at sign-in with Solana Mobile's packages over our RPC (one token, one wallet), `GET /v1/names/:name`, SKR first, chip badge, Settings → Seeker; `alice.skr` watched and non-Seeker explanation on the S23+ release variant; positive Genesis check untested (no Seeker); 358 api tests, 278 mobile tests; `docs/evidence/phase-5.2-*` |
 | 5.3 | Settings and quality pass | ✅ | 2026-12-14 | D-048; licences (generated, checked) and privacy pages, dev area out of release, audit checklist ticked at font scale 1.0 and 1.5 on the S23+ release variant, haptics, token-text cleaning (deployed), alarm icons; 362 api tests, 281 mobile tests; `docs/evidence/phase-5.3-*` |
-| 6.1 | Signed release APK | 🟨 | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1, 2, 4, 5 + Fake Wallet sign-in ✓ on the S23+; real wallet (3) and real exit (6) open; backend deployed `afcac614`; `docs/evidence/phase-6.1-*` |
+| 6.1 | Signed release APK | ✅ | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1–6 ✓ on the S23+ (Fake Wallet + Phantom, real sale finalized); "Nothing to swap" dead end fixed; backend `afcac614`; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ⬜ | | |
 | 6.3 | README and public repository | ⬜ | | |
 | 6.4 | Demo video | ⬜ | | |
@@ -139,7 +140,10 @@ screen; token symbols, names and pool labels cleaned of bidi controls and HTML e
   refused, so a quick retry looks like "the alarm never came".
 - (6.1) macOS `strings` skips files it takes for Mach-O, and unzipping an APK on the Mac merges 63 entries whose
   names differ only in case — both hid files from the old APK secrets scan (fixed, D-055).
-- (6.1) Every `assembleRelease` of the same source and key gave the same APK bytes (SHA-256 `a4915ced…`).
+- (6.1) Every `assembleRelease` of the same source and key gave the same APK bytes (SHA-256 `a4915ced…` before the
+  Exit-screen fix).
+- (6.1) A Jupiter sale through Exit with Phantom has Jupiter's own fee payer (`Grr9…44mZP`), not the user's
+  wallet; the fee shown on the explorer was ◎0.0000102.
 
 - (5.3) Changing the phone's font size restarts Exit (activity recreated); a screen held only in memory is lost.
 - (5.3) `cmd connectivity airplane-mode enable|disable` toggles airplane mode over adb (owner approved, ~45 s); adb over
@@ -541,6 +545,24 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 6.1 finished: real wallet and real sale, "Nothing to swap" fixed (D-055)
+
+- Step 3 with a real wallet: signed out of the Fake Wallet, Connect → Phantom. Its connect sheet showed **no** red
+  identity warning any more (`phase-6.1-phantom-connect-verified.png`); the owner approved connect and the sign-in
+  message → Portfolio with SOL and USDC (`phase-6.1-signed-in-phantom.png`).
+- Step 6: USDC → "Exit position" showed "Nothing to swap" with only Back — the output could not be switched (bug,
+  fixed in D-055: the note stays in the form, `phase-6.1-exit-same-asset-in-form.png`). Rebuilt (same key,
+  installed over, sign-in kept). SOL output → exact quote. The owner's first confirm ended in "The sale did not go
+  through — the network refused the sale", nothing sold; the cause was **not captured** (the log stream was not
+  running yet; the server logged no `exit_execute_failed` line on the retry). The owner's second try sold 1.14 USDC
+  for ~0.0197 SOL: "Sold" screen, "View on explorer" opened Solana Explorer — Success, Finalized, signature
+  `4g4ZYjUr…Rqkfm5` (`phase-6.1-real-exit-success.png`, `phase-6.1-real-exit-explorer.png`).
+- Final APK: SHA-256 `bd6b4100…6e0e`, re-checked: `CN=Exit`, release check ✓, secrets scan ✓
+  (`phase-6.1-release-check.txt`). Steps 2, 4 and 5 ran on the first signed build; the only difference is the Exit
+  screen. Google's asset-links checker still returned its cached answer (no `"linked"`) an hour-long cache after
+  the deploy; Phantom's own check passed.
+- Checks: `npm run check` green in `mobile/` (320 tests); `scripts/check-secrets.sh` clean.
 
 ### 2026-12-14 — Phase 6.1 (Signed release APK): signed, checked, mostly tested; real-wallet steps open (D-055)
 

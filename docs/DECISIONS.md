@@ -1370,5 +1370,14 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   identifier, not a secret) and FCM needs it on the phone, so that exact value — read from
   `mobile/google-services.json` — is allowed; any other match still fails (checked with a planted fake APK).
   No CoinGecko, RPC, Jupiter or service-account value is in the APK.
-- **Phone test** on the Galaxy S23+ (the old debug-signed Exit uninstalled first, owner's yes): steps 1, 2, 4 and 5
-  of `SUBMISSION.md` and the Fake Wallet half of step 3 pass; see PROGRESS for the rest.
+- **"Nothing to swap" no longer ends the Exit screen (bug found in the step-6 test).** Exiting USDC with USDC as
+  the output (the default), or SOL with SOL, replaced the whole form with "Nothing to swap — choose the other
+  output" and only a Back button, so the output could not be changed: a dead end for anyone holding only USDC.
+  `same_asset` is now an inline note in the form (output tabs visible, "Confirm in wallet" disabled), without the
+  "Try again" button, which cannot help there (`canRetryQuote`, unit-tested). Only `nothing_held` still ends the
+  flow on its own screen.
+- **Phone test** on the Galaxy S23+ (the old debug-signed Exit uninstalled first, owner's yes): all of steps 1–6 of
+  `SUBMISSION.md` pass — the Fake Wallet and Phantom for step 3, and a real sale for step 6 (1.14 USDC → 0.0197 SOL
+  with Phantom, finalized). After the asset-links deploy, Phantom's connect sheet no longer shows its red
+  "identity could not be verified" warning. Steps 2, 4 and 5 ran on the first signed build; the final APK differs
+  only by the Exit-screen fix above (SHA-256 `bd6b4100…6e0e`, `release/exit-1.0.0.apk`).

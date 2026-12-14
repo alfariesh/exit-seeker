@@ -92,5 +92,13 @@ export function failureProblem(failure: ExitFailure | null): ExitProblem {
 
 /** A problem that ends the flow on its own result screen rather than as a note above the quote. */
 export function isFinalQuoteProblem(problem: ExitProblem): boolean {
-  return problem === 'nothing_held' || problem === 'same_asset'
+  return problem === 'nothing_held'
+}
+
+/**
+ * Whether asking for the same quote again can help. Not for `same_asset`: the token already is the chosen output,
+ * so the note stays in the form, where the output tabs fix it (D-055).
+ */
+export function canRetryQuote(problem: ExitProblem): boolean {
+  return problem !== 'same_asset'
 }
