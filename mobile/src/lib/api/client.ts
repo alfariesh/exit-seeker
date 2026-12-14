@@ -24,6 +24,7 @@ import {
   exitSubmitResponseSchema,
   healthResponseSchema,
   meSchema,
+  skrNameResponseSchema,
   portfolioSchema,
   sampleWalletsResponseSchema,
   sessionResponseSchema,
@@ -148,6 +149,8 @@ export function createApiClient({
     verifySiws: (body: SiwsVerifyRequest) =>
       request('/v1/auth/siws/verify', sessionResponseSchema, { method: 'POST', body }),
     getMe: (signal?: AbortSignal) => request('/v1/me', meSchema, { signal }),
+    getSkrName: (name: string, signal?: AbortSignal) =>
+      request(`/v1/names/${encodeURIComponent(name)}`, skrNameResponseSchema, { signal }),
     quoteExit: (body: ExitQuoteRequest, signal?: AbortSignal) =>
       request('/v1/exits/quote', exitQuoteSchema, { method: 'POST', body, signal }),
     submitExit: (body: ExitSubmitRequest) =>

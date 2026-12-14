@@ -1,0 +1,26 @@
+# Phase 5.2 — mainnet checks, 2026-12-14 (public data only)
+
+## Solana Mobile packages against api.mainnet-beta.solana.com (scratch script, same calls as api/src/services/sgt.ts and skr.ts)
+64wgtMNQ4fiMCuLRbqa6WY9tP6NHxMDEzVmEhXMhNCA9 primary: null sgt: [ 'H5C7wUa3F7vMuRD5AqapRug4Sry51YJ6XpWVLTecHzXW#122053' ]
+HiKXCW7QcJrsEis4eQPeS1aNkqi2NbPAywHMoFoXf8CJ primary: null sgt: [ '98qXQTbS5PFBw685nHVvMfVE9qAAbWQZnpbfajta8ixA#122052' ]
+DKL92bc1PSzTTpaTX3qpN8zMRQZrwdtUFfjomXCDKimr primary: null sgt: [ '8WHESLMUruUjVRDPerU9D47hCnE2wm6kKPx78fXCUA5E#5271' ]
+alice.skr {
+  expiresAt: null,
+  nameAccount: '82VxVcUmTZJF7WdwfJtrGToaek6jiyD6jA4MP9JCTvTv',
+  owner: 'DKL92bc1PSzTTpaTX3qpN8zMRQZrwdtUFfjomXCDKimr'
+}
+
+## Deployed Worker (version 6c7505a8), GET /v1/names/:name
+$ curl /v1/names/alice.skr
+{"name":"alice.skr","address":"DKL92bc1PSzTTpaTX3qpN8zMRQZrwdtUFfjomXCDKimr"} [200]
+$ curl /v1/names/Alice
+{"name":"alice.skr","address":"DKL92bc1PSzTTpaTX3qpN8zMRQZrwdtUFfjomXCDKimr"} [200]
+$ curl /v1/names/nobody-has-this-name-zz.skr
+{"error":{"code":"name_not_found","message":"nobody-has-this-name-zz.skr is not registered, or it has expired."}} [404]
+$ curl /v1/names/alice.sol
+{"error":{"code":"invalid_name","message":"That is not a .skr name. Enter one like alice.skr."}} [400]
+
+## Live sign-in with the Seeker checks (throwaway Ed25519 keys made on the Mac, never funded)
+POST /v1/auth/siws/verify → 200 in 210 ms, 230 ms, 208 ms; profile { skrName: null, isSeeker: false, slotLimit: 3 }.
+`wrangler tail` during one of them: nonce and verify "Ok", no `seeker_check_failed` warning (both checks completed).
+The four throwaway wallet rows were deleted from D1 afterwards (4 changes).

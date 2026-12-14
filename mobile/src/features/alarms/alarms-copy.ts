@@ -60,7 +60,9 @@ export const alarmsCopy = {
   tabHistory: 'History',
   slots: (used: number, limit: number) => `${used} of ${limit} slots used`,
   slotsExplain: 'A slot is one token, however many alarms it has.',
-  slotsSeeker: 'Verified Seeker owners get 10 slots.',
+  slotsSeeker:
+    'Verified Seeker owners get 10 slots: sign in with the wallet that holds your Seeker Genesis Token. See Settings → Seeker.',
+  slotsSeekerVerified: 'Seeker verified: this wallet holds a Seeker Genesis Token.',
   ruleErrors,
   ruleSaveFailed: 'The alarm was not saved',
   ruleDeleteFailed: 'The alarm was not removed',

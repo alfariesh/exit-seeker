@@ -25,6 +25,7 @@ import { $alarmSound, $alarmVoice, $hideDust } from './data-access/preferences'
 import { settingsCopy } from './settings-copy'
 import { SettingsUiDataState, SettingsUiExitRehearsal } from './ui/settings-ui-data-state'
 import { SettingsUiSection } from './ui/settings-ui-section'
+import { SettingsUiSeeker } from './ui/settings-ui-seeker'
 
 const modeLabel: Record<ViewMode['kind'], string> = {
   owner: settingsCopy.walletOwner,
@@ -86,11 +87,7 @@ export function SettingsFeatureScreen() {
         ) : null}
 
         <Animated.View entering={enterUp(1)}>
-          <SettingsUiSection note={settingsCopy.seekerNote} title={settingsCopy.seeker}>
-            <SettingRow icon="phone" title={settingsCopy.seekerToken} trailing={{ kind: 'value', text: UNKNOWN }} />
-            <ListDivider inset="icon" />
-            <SettingRow icon="link" title={settingsCopy.seekerName} trailing={{ kind: 'value', text: UNKNOWN }} />
-          </SettingsUiSection>
+          <SettingsUiSeeker />
         </Animated.View>
 
         <Animated.View entering={enterUp(2)}>

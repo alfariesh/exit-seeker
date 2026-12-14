@@ -22,6 +22,7 @@ import { enterFade, enterUp } from '@/lib/motion'
 import { useIsOnline } from '@/lib/query-network'
 import { useScrollY } from '@/lib/use-scroll-y'
 import { isReadOnly, setViewMode, useViewMode } from '@/lib/view-mode'
+import { SEEKER_SLOT_LIMIT } from '@/lib/slots'
 import { alarmsCopy } from './alarms-copy'
 import {
   alarmRuleErrorMessage,
@@ -35,8 +36,6 @@ import { AlarmsUiRuleRow } from './ui/alarms-ui-rule-row'
 
 type Section = 'armed' | 'history'
 
-// Verified Seeker owners get 10 slots (PRODUCT.md §6.5); the upgrade line is for everyone below that.
-const SEEKER_SLOT_LIMIT = 10
 const SKELETON_ROWS = [0, 1, 2]
 
 export function AlarmsFeatureScreen() {
@@ -195,8 +194,9 @@ function ArmedList({ view }: { view: DataView<AlarmRulesResponse> }) {
           {alarmsCopy.slots(slotsUsed, slotLimit)}
         </Typography>
         <Typography color="muted" type="body-xs">
-          {alarmsCopy.slotsExplain}
-          {slotLimit < SEEKER_SLOT_LIMIT ? ` ${alarmsCopy.slotsSeeker}` : ''}
+          {alarmsCopy.slotsExplain}{' '}
+          {/* The upgrade line is for every wallet below the Seeker limit (PRODUCT.md §6.5, §6.9). */}
+          {slotLimit < SEEKER_SLOT_LIMIT ? alarmsCopy.slotsSeeker : alarmsCopy.slotsSeekerVerified}
         </Typography>
       </View>
     </>

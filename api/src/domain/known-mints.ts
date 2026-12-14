@@ -7,6 +7,8 @@ export const WRAPPED_SOL_MINT = 'So11111111111111111111111111111111111111112'
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 export const USDT_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB'
 export const PYUSD_MINT = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo'
+/** Solana Mobile's SKR token (6 decimals): pinned first in the portfolio when held (ARCHITECTURE.md §9). */
+export const SKR_MINT = 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3'
 
 // Wrapped SOL is SOL in a token account (one unwrap away), so it is treated like native SOL (D-028).
 const ALWAYS_LIQUID: ReadonlySet<string> = new Set([

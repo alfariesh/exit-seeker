@@ -67,7 +67,7 @@ One git repository, two independent npm projects (no workspaces — see D-002):
         ├── contract.ts           zod schemas = the API contract (source of truth)
         ├── routes/               one file per resource (auth, wallets, tokens, exits, alarms, devices, rpc)
         ├── domain/               PURE logic, no I/O: exit-value, grades, signals, rules, dex-models, known-mints
-        ├── services/             I/O: coingecko, jupiter, fcm, solana-rpc, sgt, skr
+        ├── services/             I/O: coingecko, jupiter, fcm, solana-rpc, sgt, skr, seeker-profile
         ├── poller/               cron: select pools → fetch → sample → evaluate → fan out
         ├── db/                   D1 queries (one file per table group), no SQL elsewhere
         ├── lib/                  errors, auth (JWT), cache, rate-limit, limiter, logger
@@ -447,8 +447,8 @@ Code in `features/widget` (D-046):
 
 | Feature | Implementation |
 |---|---|
-| Seeker Genesis Token | Server-side at sign-in: Token-2022 accounts of the wallet → mint qualifies only if its `TokenGroupMember.group` and `MetadataPointer` both equal `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`. Store the mint with a UNIQUE constraint (one device, one bonus). Sets `slot_limit = 10`. A positive result can only be tested on a real Seeker. |
-| `.skr` names | `@solana-mobile/skr-domain`: reverse lookup at sign-in (`getPrimarySkrDomain`), forward lookup for watch-mode input (`resolveSkrDomain`, validate with `normalizeSkrName`). |
+| Seeker Genesis Token | Server-side at sign-in with `@solana-mobile/skr-genesis-token` over our RPC: Token-2022 accounts of the wallet → mint qualifies only if its `TokenGroupMember.group` and `MetadataPointer` both equal `GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te`. Store the mint with a UNIQUE constraint (one device, one bonus); the wallet that holds it at sign-in takes it from an out-of-date row, and a wallet that no longer holds it goes back to 3 (D-047). Sets `slot_limit = 10`. A positive result can only be tested on a real Seeker. |
+| `.skr` names | `@solana-mobile/skr-domain` on the backend: reverse lookup at sign-in (`getPrimarySkrDomain` only — a received name the wallet did not pick never labels it), forward lookup for watch-mode input through `GET /v1/names/:name` (`resolveSkrDomain`, validate with `normalizeSkrName`, never cached) (D-047). |
 | SKR token | Mint `SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3` (6 decimals) in `known-mints.ts`; pinned first in the portfolio when held. No staking integration in v1. |
 | dApp Store readiness | Release APK signed with our own key, `npx solana-mobile@latest release check` passes, listing assets prepared (`DESIGN.md` §11). Publishing itself is not part of v1. |
 | Seeker Connect | Not used in v1 — plain MWA is the single wallet layer (D-004). |

@@ -1,0 +1,46 @@
+{
+  "_source": "Solana mainnet getTokenAccountsByOwner (Token-2022, jsonParsed) of a wallet that holds one Seeker Genesis Token (sgtA), fetched 2026-12-14.",
+  "owner": "64wgtMNQ4fiMCuLRbqa6WY9tP6NHxMDEzVmEhXMhNCA9",
+  "result": {
+    "context": {
+      "slot": 481268062,
+      "apiVersion": "4.5.0-rc.1+cloudbreak0.3.0-dev.gitb16e70f.grpc18.0.0-rc6"
+    },
+    "value": [
+      {
+        "pubkey": "5FjgNntcJQALMH9xZPBb78nefEGUZdxUsWhSrFpjNniR",
+        "account": {
+          "lamports": 767350,
+          "data": {
+            "program": "spl-token-2022",
+            "parsed": {
+              "info": {
+                "extensions": [
+                  {
+                    "extension": "immutableOwner"
+                  }
+                ],
+                "isNative": false,
+                "mint": "H5C7wUa3F7vMuRD5AqapRug4Sry51YJ6XpWVLTecHzXW",
+                "owner": "64wgtMNQ4fiMCuLRbqa6WY9tP6NHxMDEzVmEhXMhNCA9",
+                "state": "frozen",
+                "tokenAmount": {
+                  "amount": "1",
+                  "decimals": 0,
+                  "uiAmount": 1.0,
+                  "uiAmountString": "1"
+                }
+              },
+              "type": "account"
+            },
+            "space": 170
+          },
+          "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "executable": false,
+          "rentEpoch": 18446744073709551615,
+          "space": 170
+        }
+      }
+    ]
+  }
+}

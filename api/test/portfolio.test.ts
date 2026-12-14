@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { portfolioSchema } from '../src/contract'
+import { SKR_MINT } from '../src/domain/known-mints'
 import { buildPortfolio, iconMintsFor, shortMint, type WalletBalanceRow } from '../src/domain/portfolio'
 import { toWalletBalanceRows, walletBalancesSchema } from '../src/services/coingecko'
 import mixed from './fixtures/e1-wallet-mixed.json'
@@ -149,5 +150,25 @@ describe('edge cases', () => {
     const icons = new Map([['AejoXuZM4ATs1bv2wk8iKiBUKNoBnxnnS4bzUDPxpump', 'https://example.test/x.png']])
     const p = buildPortfolio({ ...base, icons, address: 'w', rows: [row({})] })
     expect(p.holdings[0]?.iconUrl).toBe('https://example.test/x.png')
+  })
+
+  it('pins SKR first when held, even when other holdings are worth more', () => {
+    const rows = [
+      row({ mint: 'BIG1111111111111111111111111111111111111111', symbol: 'BIG', valueUsd: 500, priceUsd: 500 }),
+      row({ mint: SKR_MINT, symbol: 'SKR', valueUsd: 20, priceUsd: 0.02 }),
+      row({ mint: 'MID1111111111111111111111111111111111111111', symbol: 'MID', valueUsd: 100, priceUsd: 100 }),
+    ]
+    const p = buildPortfolio({ ...base, address: 'w', rows })
+    expect(p.holdings.map((h) => h.symbol)).toEqual(['SKR', 'BIG', 'MID'])
+  })
+
+  it('leaves the order alone without SKR, and keeps SKR dust hidden like any dust', () => {
+    const rows = [
+      row({ mint: 'BIG1111111111111111111111111111111111111111', symbol: 'BIG', valueUsd: 500, priceUsd: 500 }),
+      row({ mint: SKR_MINT, symbol: 'SKR', valueUsd: 0.4, priceUsd: 0.02 }),
+    ]
+    const p = buildPortfolio({ ...base, address: 'w', rows })
+    expect(p.holdings.map((h) => h.symbol)).toEqual(['BIG'])
+    expect(p.dustHiddenCount).toBe(1)
   })
 })

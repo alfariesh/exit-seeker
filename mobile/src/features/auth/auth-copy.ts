@@ -21,12 +21,19 @@ export const authCopy = {
   noWalletClose: 'Close',
 
   watchTitle: 'Watch an address',
-  watchDescription: 'Paste any Solana wallet address to see what it could exit with. Read only.',
-  watchLabel: 'Wallet address',
-  watchPlaceholder: 'Solana address',
-  watchInvalid: 'That does not look like a Solana wallet address.',
+  watchDescription: 'Paste any Solana wallet address, or type a .skr name, to see what it could exit with. Read only.',
+  watchLabel: 'Address or .skr name',
+  watchPlaceholder: 'Solana address or name.skr',
+  watchInvalid: 'Enter a Solana wallet address or a .skr name, like alice.skr.',
   watchConfirm: 'Watch this address',
+  watchLooking: 'Looking up the name',
   watchPaste: 'Paste',
+  watchNameProblem: {
+    not_found: (name: string) => `No wallet owns ${name}, or the name has expired.`,
+    unsupported: (name: string) => `${name} cannot be looked up here. Paste its wallet address instead.`,
+    offline: () => 'Could not reach the Exit server. Check your connection and try again.',
+    unavailable: () => 'Names cannot be looked up right now. Try again in a minute.',
+  },
 
   signInTitle: 'Sign in',
   signInBody: 'Proves this wallet is yours so alarms can reach this phone. It costs nothing and moves nothing.',

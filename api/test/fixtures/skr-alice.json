@@ -1,0 +1,13 @@
+{
+  "_source": "Solana mainnet getAccountInfo (base64) of the alice.skr name account, fetched 2026-12-14.",
+  "name": "alice.skr",
+  "nameAccount": "82VxVcUmTZJF7WdwfJtrGToaek6jiyD6jA4MP9JCTvTv",
+  "ownerWallet": "DKL92bc1PSzTTpaTX3qpN8zMRQZrwdtUFfjomXCDKimr",
+  "account": {
+    "owner": "ALTNSZ46uaAUU7XUV6awvdorLGqAsPwa9shm7h4uP2FK",
+    "data": "REhYLA+nZ/PQkRssJac6RUW3MEbYZkOSyaLiM38ITowKt0gsuxZTurb+VmlF5SZPZPrX+lKc8UCIiVO180uF8+BCwZ6onvndAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKHSn2gAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "lamports": 2282880,
+    "space": 200,
+    "executable": false
+  }
+}

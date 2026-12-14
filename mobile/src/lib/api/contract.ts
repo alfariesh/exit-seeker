@@ -57,6 +57,13 @@ export const meSchema = z.object({
 })
 export type Me = z.infer<typeof meSchema>
 
+// GET /names/:name — a `.skr` name and the wallet that owns it now (watch mode, D-047).
+export const skrNameResponseSchema = z.object({
+  name: z.string(),
+  address: z.string(),
+})
+export type SkrNameResponse = z.infer<typeof skrNameResponseSchema>
+
 export const sessionResponseSchema = z.object({
   token: z.string(),
   expiresAt: z.string(),

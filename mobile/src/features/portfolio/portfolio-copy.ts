@@ -13,4 +13,6 @@ export const portfolioCopy = {
   emptyDescription: 'Exit shows tokens with a market price. Try a sample wallet to see how it works.',
   emptyAction: 'Explore a sample wallet',
   a11yWallet: (name: string) => `Wallet ${name}`,
+  a11yWalletSeeker: (name: string) => `Wallet ${name}, Seeker verified`,
+  seekerBadge: 'Seeker',
 }

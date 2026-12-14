@@ -1,5 +1,6 @@
 // The upstream Solana RPC (SOLANA_RPC_URL, a Worker secret). Its URL carries the provider key, so it is never
 // logged or echoed: errors name only what happened.
+import { createSolanaRpcFromTransport, type RpcResponse, type RpcTransport } from '@solana/kit'
 import { z } from 'zod'
 
 import { RPC_TIMEOUT_MS } from '../config/constants'
@@ -15,17 +16,18 @@ export class SolanaRpcError extends Error {
 }
 
 /** Forwards a JSON-RPC body unchanged and returns the upstream JSON text. */
-export async function forwardRpc(env: Env, body: string): Promise<string> {
+export async function forwardRpc(env: Env, body: string, signal?: AbortSignal): Promise<string> {
   const url = env.SOLANA_RPC_URL
   if (typeof url !== 'string' || !url.startsWith('https://')) throw new SolanaRpcError('unconfigured')
 
+  const timeout = AbortSignal.timeout(RPC_TIMEOUT_MS)
   let response: Response
   try {
     response = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body,
-      signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
   } catch {
     throw new SolanaRpcError('unavailable')
@@ -141,4 +143,27 @@ export async function getSignatureStatus(
   const entry = res.result.value[0]
   if (!entry) return null
   return { confirmationStatus: entry.confirmationStatus ?? null, err: entry.err ?? null }
+}
+
+/**
+ * A `@solana/kit` RPC whose every request goes through `forwardRpc`, so the Seeker packages (ARCHITECTURE.md §9)
+ * read the chain with our secret URL, timeout and error mapping. A JSON-RPC error comes back as a Kit
+ * `SolanaError`; a transport failure as `SolanaRpcError`.
+ */
+export function createKitRpc(env: Env) {
+  const transport: RpcTransport = async <TResponse>({
+    payload,
+    signal,
+  }: {
+    payload: unknown
+    signal?: AbortSignal
+  }) => {
+    const text = await forwardRpc(env, JSON.stringify(payload), signal)
+    try {
+      return JSON.parse(text) as RpcResponse<TResponse>
+    } catch {
+      throw new SolanaRpcError('unavailable')
+    }
+  }
+  return createSolanaRpcFromTransport(transport)
 }

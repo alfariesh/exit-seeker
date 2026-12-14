@@ -44,3 +44,58 @@ function toMe(row: ProfileRow | undefined, slots: { used: number } | undefined):
     slotsUsed: slots?.used ?? 0,
   }
 }
+
+/** The Genesis Token mint this wallet claimed, and which of `mints` other wallets' rows name. */
+export async function readSeekerClaims(
+  db: D1Database,
+  address: string,
+  mints: readonly string[],
+): Promise<{ storedMint: string | null; claimedElsewhere: Set<string> }> {
+  const own = db.prepare('SELECT sgt_mint FROM wallets WHERE address = ?1').bind(address)
+  if (mints.length === 0) {
+    const row = await own.first<{ sgt_mint: string | null }>()
+    return { storedMint: row?.sgt_mint ?? null, claimedElsewhere: new Set() }
+  }
+  const placeholders = mints.map((_, i) => `?${i + 2}`).join(', ')
+  const others = db
+    .prepare(`SELECT sgt_mint FROM wallets WHERE address <> ?1 AND sgt_mint IN (${placeholders})`)
+    .bind(address, ...mints)
+  const [ownResult, othersResult] = await db.batch<{ sgt_mint: string | null }>([own, others])
+  return {
+    storedMint: ownResult?.results[0]?.sgt_mint ?? null,
+    claimedElsewhere: new Set(
+      (othersResult?.results ?? []).map((row) => row.sgt_mint).filter((mint): mint is string => mint !== null),
+    ),
+  }
+}
+
+/**
+ * Gives `mint` and the larger slot limit to `address`, in one transaction: any other row that still names the mint
+ * gives it up first, so the UNIQUE constraint on `sgt_mint` holds and one phone backs one wallet (D-047).
+ */
+export async function claimSeekerMint(
+  db: D1Database,
+  address: string,
+  mint: string,
+  seekerLimit: number,
+  defaultLimit: number,
+): Promise<void> {
+  await db.batch([
+    db
+      .prepare('UPDATE wallets SET sgt_mint = NULL, slot_limit = ?3 WHERE sgt_mint = ?1 AND address <> ?2')
+      .bind(mint, address, defaultLimit),
+    db.prepare('UPDATE wallets SET sgt_mint = ?1, slot_limit = ?3 WHERE address = ?2').bind(mint, address, seekerLimit),
+  ])
+}
+
+/** Back to the normal limit, if the row still names `mint` (another sign-in may have changed it meanwhile). */
+export async function releaseSeekerMint(db: D1Database, address: string, mint: string, defaultLimit: number) {
+  await db
+    .prepare('UPDATE wallets SET sgt_mint = NULL, slot_limit = ?3 WHERE address = ?1 AND sgt_mint = ?2')
+    .bind(address, mint, defaultLimit)
+    .run()
+}
+
+export async function writeSkrName(db: D1Database, address: string, name: string | null): Promise<void> {
+  await db.prepare('UPDATE wallets SET skr_name = ?2 WHERE address = ?1').bind(address, name).run()
+}

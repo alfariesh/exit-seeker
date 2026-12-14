@@ -5,18 +5,19 @@
 
 ## Current state
 
-- **Next phase:** 5.2 (Seeker features). 5.1 is done (D-046): two home-screen widgets, "Exit value" (2×2) and
-  "Exit value, wide" (4×2), show the last exit value, paper value, gap, weakest holding and the time they were
-  current; they redraw after every app refresh and with the app closed; a tap opens the app, the weakest-holding
-  row opens that token. 4.5 (D-045): alarm over the lock screen with tone and speech. The S23+ Solflare wallet
-  has one rule armed: Bonk liquidity drop 25 % / 15 min / Alarm.
+- **Next phase:** 5.3 (Settings and quality pass). 5.2 is done (D-047): the server checks the Seeker Genesis Token
+  and the primary `.skr` name at every sign-in (10 alarm slots while the wallet holds the token, 3 otherwise; one
+  token backs one wallet), watch mode accepts `name.skr` (`GET /v1/names/:name`), SKR is listed first, the wallet
+  chip shows the name and a Seeker badge, and Settings → Seeker explains the result. A positive Genesis check through
+  a real sign-in is untested (no Seeker phone; README says so). The S23+ Solflare wallet has one rule armed: Bonk
+  liquidity drop 25 % / 15 min / Alarm.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 5.1 (2026-12-14 10:49 WIB), signed in with
-  Solflare (`DVLt…WVuy`), notifications allowed, registered for pushes; Exit's full-screen alerts allowed, battery
+- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 5.2 (2026-12-14 11:16 WIB), signed in again with
+  Solflare (`DVLt…WVuy`) by the owner at 11:21 WIB (after the watch-mode test), notifications allowed, registered for pushes; Exit's full-screen alerts allowed, battery
   unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
   5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
   widget.
@@ -61,7 +62,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 4.4 | Alarms tab and rule editor | ✅ | 2026-12-14 | D-044; create/edit/disable/delete, slot limit, simulated alarm in History and server snooze on the S23+ (release variant); 218 mobile tests; `docs/evidence/phase-4.4-*` |
 | 4.5 | Alarm-grade delivery | ✅ | 2026-12-14 | D-045; `modules/exit-alarm`: full-screen alarm over the lock screen in ~1.5 s with tone + speech, stops on any button, baseline when full-screen is denied, five live health rows (S23+, Android 17); 224 mobile tests; `docs/evidence/phase-4.5-*` |
 | 5.1 | Home-screen widget | ✅ | 2026-12-14 | D-046; `features/widget` with `react-native-android-widget` 0.26.1: 2×2 and 4×2 entries with picker previews, summary in MMKV `exit-widget`, redraw after refresh / wallet change / push / 30 min, taps open the app or the weakest token; all four checks on the S23+ release variant; 244 mobile tests; `docs/evidence/phase-5.1-*` |
-| 5.2 | Seeker features | ⬜ | | |
+| 5.2 | Seeker features | ✅ | 2026-12-14 | D-047; Genesis Token + primary `.skr` name at sign-in with Solana Mobile's packages over our RPC (one token, one wallet), `GET /v1/names/:name`, SKR first, chip badge, Settings → Seeker; `alice.skr` watched and non-Seeker explanation on the S23+ release variant; positive Genesis check untested (no Seeker); 358 api tests, 278 mobile tests; `docs/evidence/phase-5.2-*` |
 | 5.3 | Settings and quality pass | ⬜ | | |
 | 6.1 | Signed release APK | ⬜ | | |
 | 6.2 | Brand assets and screenshots | ⬜ | | |
@@ -91,6 +92,17 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (5.2) The vitest pool for Workers maps `@solana/*` through their package.json `browser` field, and Kit's browser
+  build refuses WebCrypto (`crypto.subtle.digest`, used to derive `.skr` name addresses) unless `isSecureContext` is
+  true. `wrangler deploy` bundles the `workerd` build, which has no such check — `test/worker-setup.ts` sets it.
+- (5.2) workerd logs a failed DNS lookup as "uncaught exception" even when the code catches it; sign-in now reads
+  the chain, so tests answer the placeholder `https://rpc.test/` with a 503 (`test/worker-setup.ts`).
+- (5.2) A real Seeker Genesis Token account is **frozen**, 0 decimals, amount 1; a watched Seeker wallet shows its
+  SGT as an unpriced holding ("8WHE…UA5E" for `alice.skr`). Of four public Seeker wallets probed, none had picked a
+  primary `.skr` name; `alice.skr` (owner `DKL9…Kimr`) is a registered name usable for demos.
+- (5.2) Live sign-in with both Seeker checks takes ~210 ms for a new empty wallet (Helius). `wrangler tail --format
+  json` wrote nothing to a file; `--format pretty` worked.
 
 - (5.1) `react-native-android-widget` 0.26.1: the config plugin resolves font and preview paths from the working
   directory — run `npx expo prebuild` inside `mobile/`. Fonts load by file name from the APK's `assets/fonts`
@@ -433,6 +445,27 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 5.2 done: Seeker features (D-047)
+- Built (api): `services/sgt.ts`, `services/skr.ts` (Solana Mobile's `skr-genesis-token` 1.0.1 and `skr-domain` 1.1.1
+  over a Kit RPC that uses our `forwardRpc`), `domain/seeker.ts` (claim plan: keep / claim / release; one token backs
+  one wallet), `services/seeker-profile.ts` run inside `POST /auth/siws/verify` (4 s budget, never blocks),
+  `GET /v1/names/:name` (400/404/422/503, no cache), SKR pinned first in the portfolio. Deployed (version
+  `6c7505a8`).
+- Built (mobile): watch sheet takes an address or `name.skr` (lookup with spinner and plain errors), watched wallets
+  keep their name, `useOwnerProfile` shared by the session guard, wallet chip with `.skr` name and Seeker badge,
+  Settings → Seeker (token, name, slots, explanation), clearer slot line on the Alarms tab.
+- Verified: unit tests on real mainnet Genesis Token and `alice.skr` account bytes (`api/test/fixtures/sgt-*.json`,
+  `skr-alice.json`); the packages against public Seeker wallets on mainnet; live name lookups and live sign-ins with
+  throwaway keys (rows deleted) — `docs/evidence/phase-5.2-live-check.txt`. On the Galaxy S23+ release variant:
+  Settings → Seeker for the non-Seeker Solflare wallet (3 slots, explanation), the Alarms slot line, an unknown name
+  error, and `Alice.skr` opening that wallet read-only with "alice.skr" in the chip (`docs/evidence/phase-5.2-*.png`).
+  The owner approved signing out for this and signed in again; the fresh sign-in ran the new check (not a Seeker,
+  3 slots), the push device is registered again and the Bonk rule is still armed.
+- Not verified: a positive Genesis Token check through a real sign-in (needs a Seeker); a wallet with a primary
+  `.skr` name (none found); the Seeker badge on a phone (only shown for a verified owner); the Redmi 10C.
+- Checks: `api` `npm run check` green (358 tests, 29 new) and `mobile` `npm run check` green (278 tests, 34 new);
+  `check-secrets.sh` clean.
 
 ### 2026-12-14 — Phase 5.1 done: home-screen widget (D-046)
 - Built: `features/widget` — two widget entries (`ExitWidgetSmall` 2×2, `ExitWidgetWide` 4×2) with picker preview

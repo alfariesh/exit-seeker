@@ -1093,3 +1093,38 @@
   0.833 of that; the picker shows the preview images of `assets/widget-preview/`, cut from the real widget with
   made-up sample values ("Sample wallet A").
 
+
+## D-047 — Seeker features: Genesis Token at sign-in, primary `.skr` names, `GET /names/:name` (Phase 5.2)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Solana Mobile's packages on the backend.** `@solana-mobile/skr-genesis-token` 1.0.1 and `@solana-mobile/skr-domain`
+  1.1.1 with `@solana/kit` 8.6 run in the Worker (the app keeps no Seeker code). Their RPC is a Kit RPC whose
+  transport is our `forwardRpc` (`createKitRpc` in `services/solana-rpc.ts`), so the secret RPC URL, the timeout and
+  the error mapping stay in one place. The package decides from the mint's own Token-2022 extensions (group member
+  and metadata pointer both `GT22s89n…`), skips emptied accounts and accepts frozen ones (a real SGT account is
+  frozen). It was checked against mainnet on 2026-12-14: three public Seeker wallets were found as holders.
+- **One Genesis Token backs one wallet at a time.** ARCHITECTURE §9 said "store the mint with a UNIQUE constraint (one
+  device, one bonus)". The slot bonus is an ongoing entitlement, not a one-off reward, so the wallet that holds the
+  token on chain at sign-in owns it: another row that still names the mint is out of date and is cleared in the same
+  D1 batch (`claimSeekerMint`). A wallet that no longer holds its token goes back to 3 slots at its next sign-in.
+  The UNIQUE constraint still guarantees at most one wallet with the bonus per phone. Known limit: rules a wallet
+  armed while it had 10 slots stay armed after it falls back to 3; it just cannot add more (the global cap of 75
+  watched tokens bounds the cost).
+- **Best effort, inside sign-in.** The checks run after the signature is verified, against that address only, with a
+  4-second budget for both. A failure or a slow RPC keeps the stored values and never fails the sign-in; an RPC
+  outage is never read as "not a Seeker". They run inline (not after the response) so the session's profile already
+  shows the result. A wallet that signed in before 5.2 sees its Seeker status at its next sign-in.
+- **Primary names only.** Reverse lookup uses `getPrimarySkrDomain`, not `getSkrDomains`: anyone can send a `.skr` name
+  to any wallet, so a name the wallet did not pick must not label it. No `getProgramAccounts` either.
+- **`GET /v1/names/:name` (new endpoint).** Watch mode accepts `alice.skr`; the app asks our backend, never an RPC.
+  400 `invalid_name` before any RPC read, 404 `name_not_found`, 422 `name_unsupported` (NFT-wrapped names, which the
+  package does not read), 503 `rpc_unavailable`; per-IP limit 30 a minute; `Cache-Control: no-store` and no server
+  cache — names change hands. The watched wallet keeps the name it was opened by and shows it in the chip.
+- **SKR pinned first** in `buildPortfolio` when shown; SKR dust stays hidden like any dust (totals are unchanged).
+- **Seeker badge** only for the signed-in wallet (the server checked it); watch and sample wallets never show it.
+- **Tests run Kit's browser build.** The vitest pool maps `@solana/*` through their package.json `browser` field;
+  that build refuses WebCrypto unless `isSecureContext` is true, which the `workerd` build used by `wrangler deploy`
+  never checks (confirmed in the dry-run bundle). `test/worker-setup.ts` declares the test context secure, and answers
+  the placeholder RPC host with a 503 so no test touches the network.
+- **Untested:** a positive Genesis Token check through a real sign-in needs a real Seeker. Covered instead by unit
+  tests on real mainnet mint bytes (`test/fixtures/sgt-*.json`) and the mainnet probe above; the README says so.

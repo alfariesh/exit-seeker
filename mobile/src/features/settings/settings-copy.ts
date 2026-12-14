@@ -16,7 +16,19 @@ export const settingsCopy = {
   seeker: 'Seeker',
   seekerToken: 'Seeker Genesis Token',
   seekerName: '.skr name',
-  seekerNote: 'Checked when you sign in, from a later build.',
+  seekerSlots: 'Alarm slots',
+  seekerVerified: 'Verified',
+  seekerNotFound: 'Not in this wallet',
+  seekerChecking: 'Checking',
+  seekerSignIn: 'Sign in to check',
+  seekerNoName: 'None',
+  seekerNoteVerified: (slots: number) =>
+    `This wallet holds a Seeker Genesis Token, so it gets ${slots} alarm slots. Checked each time you sign in.`,
+  seekerNoteNotFound: (slots: number, seekerSlots: number) =>
+    `No Seeker Genesis Token was found in this wallet, so it has the normal ${slots} alarm slots. Verified Seeker owners get ${seekerSlots}: sign in with the wallet that holds your Seeker's Genesis Token. Checked each time you sign in.`,
+  seekerNoteUnknown: 'The Seeker check shows here once Exit reaches its server.',
+  seekerNoteSignedOut: (slots: number, seekerSlots: number) =>
+    `Sign in with your wallet to check for a Seeker Genesis Token. Verified Seeker owners get ${seekerSlots} alarm slots instead of ${slots}.`,
 
   delivery: 'Alarm delivery',
   deliveryNote: 'Read from the phone settings each time you come back to Exit. Tap a row to fix it.',

@@ -10,6 +10,7 @@ import { exitRoutes } from './routes/exits'
 import { faviconRoutes } from './routes/favicon'
 import { healthRoutes } from './routes/health'
 import { meRoutes } from './routes/me'
+import { nameRoutes } from './routes/names'
 import { rpcRoutes } from './routes/rpc'
 import { sampleWalletRoutes } from './routes/sample-wallets'
 import { tokenRoutes } from './routes/tokens'
@@ -23,6 +24,7 @@ app.route('/.well-known', wellKnownRoutes)
 app.route('/v1/health', healthRoutes)
 app.route('/v1/auth', authRoutes)
 app.route('/v1/me', meRoutes)
+app.route('/v1/names', nameRoutes)
 app.route('/v1/rpc', rpcRoutes)
 app.route('/v1/wallets', walletRoutes)
 app.route('/v1/sample-wallets', sampleWalletRoutes)

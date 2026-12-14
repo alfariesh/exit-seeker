@@ -70,6 +70,14 @@ export const AUTH_REQUESTS_PER_MINUTE = 20
 /** Best-effort per-wallet limit for authenticated reads. */
 export const AUTHED_READS_PER_MINUTE = 60
 
+/** Alarm slots (PRODUCT.md §6.5): 3 for every wallet, 10 while it holds a Seeker Genesis Token (ARCHITECTURE.md §9). */
+export const DEFAULT_SLOT_LIMIT = 3
+export const SEEKER_SLOT_LIMIT = 10
+/** The Seeker checks at sign-in are best effort: past this budget the sign-in goes on with the stored profile. */
+export const SEEKER_CHECK_BUDGET_MS = 4_000
+/** Best-effort per-IP limit for `.skr` name lookups; each one is an RPC read. */
+export const NAME_LOOKUPS_PER_MINUTE = 30
+
 /** RPC proxy (ARCHITECTURE.md §5): read methods the app needs, nothing else. */
 export const RPC_ALLOWED_METHODS: ReadonlySet<string> = new Set([
   'getLatestBlockhash',

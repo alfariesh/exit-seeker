@@ -218,6 +218,7 @@ Auth: `Authorization: Bearer <session token>` where marked 🔒.
 | `POST /alarms/test` 🔒 | send a real push through the full path | rate limit 1 / minute |
 | `POST /devices` 🔒 · `DELETE /devices/:id` 🔒 | register / remove a push token | — |
 | `GET /me` 🔒 | wallet profile | `{ address, skrName, isSeeker, slotLimit, slotsUsed }` |
+| `GET /names/:name` | `.skr` name → owner wallet, for watch mode | `{ name, address }`; 400 `invalid_name`, 404 `name_not_found`, 422 `name_unsupported`, 503 `rpc_unavailable`; never cached (D-047) |
 | `POST /rpc` | allowlisted Solana JSON-RPC proxy | read methods only; see `ARCHITECTURE.md` §5 |
 | `POST /admin/simulate` | inject a synthetic pool sample to demonstrate the alarm pipeline | `Authorization: Bearer ADMIN_TOKEN`; the event is labelled "simulated" |
 

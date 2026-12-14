@@ -3,7 +3,7 @@ import { Hono } from 'hono'
 import { AUTH_REQUESTS_PER_MINUTE, SIWS_NONCE_TTL_SECONDS } from '../config/constants'
 import { type SessionResponse, type SiwsNonceResponse, siwsVerifyRequestSchema } from '../contract'
 import { insertNonce, consumeNonce, readNonce } from '../db/nonces'
-import { upsertWalletAndReadProfile } from '../db/wallets'
+import { readProfile, upsertWalletAndReadProfile } from '../db/wallets'
 import { decodeBase64 } from '../domain/base64'
 import { buildSiwsPayload, checkSiwsMessage, parseSiwsMessage } from '../domain/siws'
 import { decodeBase58, isSolanaAddress } from '../domain/solana-address'
@@ -11,6 +11,7 @@ import { verifyEd25519 } from '../lib/ed25519'
 import { AppError } from '../lib/errors'
 import { FixedWindowLimiter } from '../lib/rate-limit'
 import { issueSession } from '../lib/session'
+import { refreshSeekerProfile } from '../services/seeker-profile'
 
 export const authRoutes = new Hono<{ Bindings: Env }>()
 
@@ -36,8 +37,8 @@ authRoutes.post('/siws/nonce', async (c) => {
 
 // POST /v1/auth/siws/verify — checks, in order: request shape → the signed text names our nonce → the nonce is
 // known, unused and unexpired → every field is what we issued → the Ed25519 signature → consume the nonce
-// atomically. Consuming last means a forged request cannot burn a real user's nonce; the atomic UPDATE still
-// makes the nonce single-use (D-030).
+// atomically → the Seeker checks (best effort, D-047). Consuming last means a forged request cannot burn a real
+// user's nonce; the atomic UPDATE still makes the nonce single-use (D-030).
 authRoutes.post('/siws/verify', async (c) => {
   const parsed = siwsVerifyRequestSchema.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) throw badRequest()
@@ -71,7 +72,10 @@ authRoutes.post('/siws/verify', async (c) => {
   }
   if (!(await consumeNonce(c.env.DB, nonce, now))) throw nonceUsed()
 
-  const wallet = await upsertWalletAndReadProfile(c.env.DB, address, now)
+  const created = await upsertWalletAndReadProfile(c.env.DB, address, now)
+  // The Seeker checks use the address the signature was just verified against (ARCHITECTURE.md §9).
+  await refreshSeekerProfile(c.env, address)
+  const wallet = (await readProfile(c.env.DB, address)) ?? created
   const session = await issueSession(c.env, address, now)
   const body: SessionResponse = { ...session, wallet }
   return c.json(body)

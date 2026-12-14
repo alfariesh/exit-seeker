@@ -1,5 +1,6 @@
 import type { Holding, Portfolio } from '../contract'
 import { computeLevel0 } from './exit-value'
+import { SKR_MINT } from './known-mints'
 import { roundPctOrNull, roundUsd, roundUsdOrNull } from './money'
 import { rawToDecimalString } from './token-amount'
 
@@ -97,9 +98,15 @@ export function buildPortfolio(input: PortfolioInput): Portfolio {
     exitTotalUsd: roundUsd(exitTotal),
     gapPct: roundPctOrNull(gapPct),
     gapUsd: gapPct === null ? null : roundUsd(paperTotal - exitTotal),
-    holdings: [...visiblePriced, ...unpriced].map((c) => c.holding),
+    holdings: pinSkrFirst([...visiblePriced, ...unpriced].map((c) => c.holding)),
     dustHiddenCount: priced.length - visiblePriced.length,
     updatedAt: input.updatedAt,
     source: input.source,
   }
+}
+
+/** SKR, the Seeker's own token, leads the list when it is shown at all; the rest keep their order. */
+function pinSkrFirst(holdings: Holding[]): Holding[] {
+  const skr = holdings.find((h) => h.mint === SKR_MINT)
+  return skr ? [skr, ...holdings.filter((h) => h !== skr)] : holdings
 }
