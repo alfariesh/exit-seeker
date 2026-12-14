@@ -4,7 +4,10 @@ import type { Holding, Portfolio } from '@/lib/api/contract'
 import { queryKeys } from '@/lib/query-keys'
 import { useViewMode } from '@/lib/view-mode'
 
-export type HoldingPreview = Pick<Holding, 'symbol' | 'name' | 'iconUrl' | 'grade'>
+export type HoldingPreview = Pick<
+  Holding,
+  'symbol' | 'name' | 'iconUrl' | 'grade' | 'exitValueUsd' | 'paperValueUsd' | 'gapPct' | 'gapUsd'
+>
 
 /** What the wallet's portfolio already on the phone says about a token, or undefined. Never fetches. */
 export function useHoldingPreview(mint: string, wallet: string | null): HoldingPreview | undefined {

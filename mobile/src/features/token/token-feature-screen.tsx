@@ -3,8 +3,13 @@ import { Alert } from 'heroui-native/alert'
 import type { BottomSheetRef } from 'heroui-native/bottom-sheet'
 import { Typography } from 'heroui-native/text'
 import { Fragment, useRef, useState } from 'react'
-import { View } from 'react-native'
-import Animated, { SharedTransitionBoundary } from 'react-native-reanimated'
+import { useWindowDimensions, View } from 'react-native'
+import Animated, {
+  Extrapolation,
+  interpolate,
+  SharedTransitionBoundary,
+  useAnimatedStyle,
+} from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AlertIcon } from '@/components/alert-icon'
@@ -14,17 +19,26 @@ import { ErrorState } from '@/components/error-state'
 import { GLASS_FADE, GlassTarget, useGlassTarget } from '@/components/glass-bar'
 import { GradeChip } from '@/components/grade-chip'
 import { ListDivider } from '@/components/list-divider'
+import { Money } from '@/components/money'
 import { OfflineBanner } from '@/components/offline-banner'
 import { BACK_HEADER_HEIGHT, BackHeader, FloatingHeader, SectionLabel } from '@/components/screen-header'
 import { SignalRow } from '@/components/signal-row'
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
-import { TwoNumberCard } from '@/components/two-number-card'
 import { AlarmsFeatureRuleEditor, isPayoutMint, useAlarmRules } from '@/features/alarms'
 import type { TokenBlock, TokenDetail } from '@/lib/api/contract'
-import { commonCopy, stateCopy } from '@/lib/copy'
+import { commonCopy, stateCopy, valueCopy } from '@/lib/copy'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
-import { enterFade, enterUp, sharedMove, tokenGradeTag, tokenIconTag } from '@/lib/motion'
+import {
+  enterFade,
+  enterUp,
+  sharedMove,
+  tokenExitTag,
+  tokenGradeTag,
+  tokenIconTag,
+  tokenPaperTag,
+  tokenSymbolTag,
+} from '@/lib/motion'
 import { useScrollY } from '@/lib/use-scroll-y'
 import { useDeferredMount } from '@/lib/use-deferred-mount'
 import { useNow } from '@/lib/use-now'
@@ -33,9 +47,16 @@ import { isReadOnly, useViewMode } from '@/lib/view-mode'
 import { useToken, useTokenPreview } from './data-access/use-token'
 import { signalLines } from './signal-copy'
 import type { InfoTopic } from './token-copy'
-import { gradeSummaryCopy, tokenCopy } from './token-copy'
+import { tokenCopy } from './token-copy'
 import { TokenUiChart } from './ui/token-ui-chart'
 import { TokenUiFooter } from './ui/token-ui-footer'
+import {
+  HERO_ICON_CENTER_Y,
+  HERO_ICON_SIZE,
+  TokenUiHero,
+  TokenUiHeroNumbers,
+  TokenUiHeroSkeleton,
+} from './ui/token-ui-hero'
 import { TokenUiInfoButton, TokenUiInfoSheet } from './ui/token-ui-info'
 import { TokenUiPnl } from './ui/token-ui-pnl'
 import { TokenUiPools } from './ui/token-ui-pools'
@@ -46,6 +67,13 @@ const DIM_AFTER_MINUTES = 15
 
 // Blocks whose loss thins out the "Why" list; the others have a block of their own that says so.
 const SIGNAL_BLOCKS: TokenBlock[] = ['security', 'holders']
+
+// The arc starts under the back button's row, with a little air above it.
+const HERO_TOP = 52
+// The title bar's place for the icon: a `TokenIcon` of size `md`, after the 4 dp inset, the 48 dp back button
+// and the 4 dp gap of `BackHeader`.
+const SLOT_SIZE = 40
+const SLOT_CENTER_X = 4 + 48 + 4 + SLOT_SIZE / 2
 
 export function TokenFeatureScreen({ mint }: { mint: string }) {
   const insets = useSafeAreaInsets()
@@ -64,10 +92,45 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
   const token = view.status === 'ready' ? view.data : null
   const symbol = token?.symbol ?? preview?.symbol
   const name = token?.name ?? preview?.name ?? tokenCopy.unknownName
+  const grade = view.status === 'ready' ? (token?.grade ?? null) : preview?.grade
+  const position = token && !token.unavailable.includes('position') ? token.position : null
+  // While the detail loads, the row that was tapped already has the two numbers: they are shown at once, and
+  // the row's amounts land on them.
+  const values = view.status === 'loading' ? preview : position
+  const exitValueUsd = values?.exitValueUsd
+  const heroTags = { symbol: tokenSymbolTag(mint), exit: tokenExitTag(mint), paper: tokenPaperTag(mint) }
+  const estimate = token ? tokenCopy.estimateLine(token.method, token.confidence) : null
+  const hasExitValue = exitValueUsd !== null && exitValueUsd !== undefined && grade !== 'unpriced'
+  const now = useNow()
+  const ageMinutes = view.status === 'ready' ? minutesSince(view.updatedAt, now) : undefined
+
   const showInfo = (topic: InfoTopic) => {
     setInfoTopic(topic)
     infoSheet.current?.present()
   }
+
+  // The icon is drawn once, above the scrolling content. It rests inside the arc and, as the content scrolls,
+  // shrinks into the title bar, where the name and the exit value then appear beside it (D-051).
+  const { width } = useWindowDimensions()
+  const contentTop = insets.top + HERO_TOP
+  const iconRestY = contentTop + HERO_ICON_CENTER_Y
+  const slotCenterY = insets.top + (headerHeight - insets.top) / 2
+  // The icon rises with the content until it reaches its place in the title bar.
+  const collapse = iconRestY - slotCenterY
+  const iconStyle = useAnimatedStyle(() => {
+    const moved = interpolate(scrollY.value, [0, collapse], [0, 1], Extrapolation.CLAMP)
+    return {
+      transform: [
+        { translateX: (SLOT_CENTER_X - width / 2) * moved },
+        { translateY: (slotCenterY - iconRestY) * moved },
+        { scale: 1 - (1 - SLOT_SIZE / HERO_ICON_SIZE) * moved },
+      ],
+    }
+  })
+  const titleStyle = useAnimatedStyle(() => {
+    const shown = interpolate(scrollY.value, [collapse * 0.7, collapse], [0, 1], Extrapolation.CLAMP)
+    return { opacity: shown, transform: [{ translateY: (1 - shown) * 6 }] }
+  })
 
   return (
     <View className="flex-1 bg-background">
@@ -77,11 +140,34 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
             contentContainerClassName="gap-6 px-4"
             contentContainerStyle={{
               paddingBottom: footerHeight + GLASS_FADE + 8,
-              paddingTop: headerHeight + 8,
+              paddingTop: contentTop,
             }}
             onScroll={onScroll}
             showsVerticalScrollIndicator={false}
           >
+            {/* The hero is the first thing in every state: the row's icon lands inside its arc, so it is in
+                place from the first frame and is never faded. */}
+            <TokenUiHero
+              bleedTop={contentTop}
+              gapPct={hasExitValue ? values?.gapPct : null}
+              grade={grade}
+              name={name}
+              scrollY={scrollY}
+              symbol={symbol}
+              tags={heroTags}
+            >
+              {view.status === 'loading' && !values ? <TokenUiHeroSkeleton /> : null}
+              {values ? (
+                <TokenUiHeroNumbers
+                  dimmed={ageMinutes !== undefined && ageMinutes >= DIM_AFTER_MINUTES}
+                  estimate={estimate}
+                  info={hasExitValue ? <TokenUiInfoButton onPress={showInfo} topic="exitValue" /> : null}
+                  grade={grade}
+                  tags={heroTags}
+                  values={values}
+                />
+              ) : null}
+            </TokenUiHero>
             {view.status === 'loading' ? (
               <View className="gap-6">
                 <TokenUiSkeleton />
@@ -116,19 +202,32 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
             ) : null}
           </Animated.ScrollView>
         </GlassTarget>
-        {/* The title bar and the position card are where the row's icon and grade chip land, so they are in
-            place from the first frame and are never faded: a shared element takes on the opacity of the views
-            around its target. Everything below rises in after them. */}
+        {/* The title bar is where the row's grade chip lands, so the chip is in place from the first frame and
+            is never faded: a shared element takes on the opacity of the views around its target. */}
         <FloatingHeader onHeight={setHeaderHeight} scrollY={scrollY} target={glassTarget}>
-          <BackHeader>
-            {symbol ? (
-              <TokenIcon iconUrl={token?.iconUrl ?? preview?.iconUrl} sharedTag={tokenIconTag(mint)} symbol={symbol} />
-            ) : null}
-            <Animated.View className="flex-1" entering={enterFade()}>
-              <Typography accessibilityRole="header" numberOfLines={1} weight="semibold">
+          <BackHeader
+            trailing={
+              grade ? (
+                <Animated.View sharedTransitionStyle={sharedMove} sharedTransitionTag={tokenGradeTag(mint)}>
+                  <GradeChip grade={grade} />
+                </Animated.View>
+              ) : null
+            }
+          >
+            <View style={{ width: SLOT_SIZE, height: SLOT_SIZE }} />
+            {/* The hero's name is the screen's heading for screen readers; this one only repeats it. */}
+            <Animated.View className="flex-1" importantForAccessibility="no-hide-descendants" style={titleStyle}>
+              <Typography numberOfLines={1} weight="semibold">
                 {name}
               </Typography>
-              {symbol ? (
+              {hasExitValue ? (
+                <View className="flex-row items-baseline gap-1">
+                  <Typography color="muted" numberOfLines={1} type="body-xs">
+                    {valueCopy.exitValue}
+                  </Typography>
+                  <Money face="text" numberOfLines={1} type="body-xs" value={exitValueUsd} weight="medium" />
+                </View>
+              ) : symbol ? (
                 <Typography color="muted" numberOfLines={1} type="body-xs">
                   {symbol}
                 </Typography>
@@ -136,6 +235,22 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
             </Animated.View>
           </BackHeader>
         </FloatingHeader>
+        {symbol ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              { position: 'absolute', left: (width - HERO_ICON_SIZE) / 2, top: iconRestY - HERO_ICON_SIZE / 2 },
+              iconStyle,
+            ]}
+          >
+            <TokenIcon
+              iconUrl={token?.iconUrl ?? preview?.iconUrl}
+              sharedTag={tokenIconTag(mint)}
+              size="xl"
+              symbol={symbol}
+            />
+          </Animated.View>
+        ) : null}
         <TokenUiFooter
           grade={view.status === 'ready' ? (token?.grade ?? null) : undefined}
           hasPosition={Boolean(token?.position)}
@@ -162,55 +277,17 @@ type TokenBodyProps = {
 function TokenBody({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyProps) {
   // Chart, pools, PnL and the alarm editor start below the fold; they mount once the screen is already opening.
   const showRest = useDeferredMount()
-  const now = useNow()
-  const ageMinutes = minutesSince(updatedAt, now)
   const lines = signalLines(token.signals)
-  const estimate = tokenCopy.estimateLine(token.method, token.confidence)
   const missingSignals = token.unavailable.filter((block) => SIGNAL_BLOCKS.includes(block))
-  const { position, grade } = token
 
   return (
     <>
-      <View className="gap-3">
-        {token.unavailable.includes('position') ? (
-          <Note>{tokenCopy.positionUnavailable}</Note>
-        ) : position ? (
-          <TwoNumberCard
-            dimmed={ageMinutes !== undefined && ageMinutes >= DIM_AFTER_MINUTES}
-            exitValueUsd={position.exitValueUsd}
-            gapPct={position.gapPct}
-            gapUsd={position.gapUsd}
-            grade={grade ?? undefined}
-            paperValueUsd={position.paperValueUsd}
-            size="section"
-            trailing={
-              grade ? (
-                <Animated.View sharedTransitionStyle={sharedMove} sharedTransitionTag={tokenGradeTag(mint)}>
-                  <GradeChip grade={grade} />
-                </Animated.View>
-              ) : null
-            }
-          />
-        ) : (
-          <Note>{wallet ? tokenCopy.notHeld(token.symbol) : tokenCopy.noWallet}</Note>
-        )}
-        {position && grade ? (
-          <Animated.View className="flex-row items-center gap-3 px-1" entering={enterUp(1)}>
-            <View className="flex-1 gap-1">
-              {/* The card already says "No pool can buy…" / "No price…" for these two grades. */}
-              {grade === 'no_exit' || grade === 'unpriced' ? null : (
-                <Typography type="body-sm">{gradeSummaryCopy[grade]}</Typography>
-              )}
-              {estimate ? (
-                <Typography color="muted" type="body-xs">
-                  {estimate}
-                </Typography>
-              ) : null}
-            </View>
-            <TokenUiInfoButton onPress={onInfo} topic="exitValue" />
-          </Animated.View>
-        ) : null}
-      </View>
+      {/* A held position's numbers are in the hero above. */}
+      {token.unavailable.includes('position') ? (
+        <Note>{tokenCopy.positionUnavailable}</Note>
+      ) : token.position ? null : (
+        <Note>{wallet ? tokenCopy.notHeld(token.symbol) : tokenCopy.noWallet}</Note>
+      )}
 
       <Animated.View className="gap-1" entering={enterUp(2)}>
         <SectionLabel title={tokenCopy.why} trailing={<TokenUiInfoButton onPress={onInfo} topic="why" />} />

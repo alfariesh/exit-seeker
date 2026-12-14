@@ -18,8 +18,8 @@
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with the review fixes of D-050 (debug-signed, installed
-  over the old one 2026-12-14 13:38 WIB, data kept), signed in with
+- **App on the phone:** Galaxy S23+ — release-variant APK with the token hero of D-051 (debug-signed, installed
+  over the old one 2026-12-14 20:58 WIB, data kept), signed in with
   Solflare (`DVLt…WVuy`) by the owner at 12:08 WIB (after the Welcome / Sign in screenshots), registered for pushes; Exit's full-screen alerts allowed, battery
   unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
   5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
@@ -526,6 +526,19 @@ the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGE
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Token screen hero: half circle, pattern, more shared elements (owner's request, not a phase; D-051)
+- Built: `ExitArc` (half-circle exit meter, 20 dp band, 4 dp corners, entrance by a rotating cover), the token
+  hero (`token-ui-hero.tsx`: arc, name, numbers, tinted dotted pattern), the icon that follows the scroll into the
+  title bar with "name + exit value", `sharedScaleMove`, and the row's symbol and amounts as shared elements. The
+  grade summary sentence and the duplicate estimate line are gone. The arc is in the developer gallery.
+- Checked on the S23+ (release variant, frames from a screen recording): row → token and back (also from a
+  scrolled screen), scroll collapse, a token that is not held, Trapped in the gallery. Three open/close rounds:
+  470 frames, 22 janky (4.7 %), 90th percentile 12 ms, 99th 53 ms (`dumpsys gfxinfo`; no figure for the old screen
+  was taken to compare). `npm run check` green (298 tests), `check-secrets` clean.
+- Evidence: `docs/evidence/design-051-*.png`.
+- Not verified: 150 % font size on the new hero; the Redmi 10C; a live held position that is not Liquid; the
+  loading, error and offline states of the new hero on the phone (they share the hero code path checked above).
 
 ### 2026-12-14 — Review of everything before release (owner's request, not a phase; D-050)
 - Read: four independent reviews (backend routes / services / poller, the money maths, the app's flows, alarms /

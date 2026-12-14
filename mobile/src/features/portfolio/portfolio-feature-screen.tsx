@@ -29,7 +29,15 @@ import type { Holding, Portfolio } from '@/lib/api/contract'
 import { commonCopy, stateCopy } from '@/lib/copy'
 import type { DataView } from '@/lib/data-view'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
-import { enterFade, enterUp, tokenGradeTag, tokenIconTag } from '@/lib/motion'
+import {
+  enterFade,
+  enterUp,
+  tokenExitTag,
+  tokenGradeTag,
+  tokenIconTag,
+  tokenPaperTag,
+  tokenSymbolTag,
+} from '@/lib/motion'
 import { useNow } from '@/lib/use-now'
 import { useScrollY } from '@/lib/use-scroll-y'
 import type { ViewMode } from '@/lib/view-mode'
@@ -136,7 +144,13 @@ function Row({ holding, isArmed }: { holding: Holding; isArmed: boolean }) {
       isArmed={isArmed}
       onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: holding.mint } })}
       paperValueUsd={holding.paperValueUsd}
-      sharedTags={{ icon: tokenIconTag(holding.mint), grade: tokenGradeTag(holding.mint) }}
+      sharedTags={{
+        icon: tokenIconTag(holding.mint),
+        grade: tokenGradeTag(holding.mint),
+        symbol: tokenSymbolTag(holding.mint),
+        exit: tokenExitTag(holding.mint),
+        paper: tokenPaperTag(holding.mint),
+      }}
       symbol={holding.symbol}
     />
   )

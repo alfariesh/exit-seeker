@@ -1250,3 +1250,33 @@
 - **Not changed on purpose:** `allowBackup` (the session is in SecureStore with its own backup exclusion; MMKV holds
   public data); the per-isolate rate limits (D-028, D-030); Workers traces (they stay in the owner's account).
 
+## D-051 — Token screen hero: the exit meter as a half circle, a tinted pattern, more shared elements
+
+Owner's request (2026-12-14), not a phase. The owner's concept was chosen over Claude's alternative (a ring around
+the icon that would have stayed visible in the title bar); the pattern's colour follows Claude's advice.
+
+- **Half circle instead of the card.** The token screen's `TwoNumberCard` is replaced by a hero on the page: the
+  exit meter bent into a half circle (`ExitArc`: 220 dp wide, 20 dp band, 4 dp corners — the owner's numbers) with
+  the icon inside, then name, exit value, paper value (Inter, D-049's rule for secondary amounts), the gap
+  sentence and one line on how the estimate was made. `TwoNumberCard` and the bar stay on Portfolio, the alarm
+  screen and the widget.
+- **Less text.** The grade summary sentence ("Selling now would …") is gone: it repeated the gap sentence, and
+  the card's "Estimated from pool liquidity" and the method line under it were two lines for one fact. The ⓘ for
+  "Exit value" moved next to its label. The estimate is still labelled as one on every exit value (hard rule 11).
+- **Pattern.** The owner's dotted wave (`Silk-Midnight.svg`, 4,182 circles) is rasterised once to a
+  white-on-transparent PNG (1200 × 780, 152 KB) and tinted at run time; drawing the SVG live would cost thousands
+  of nodes. Its own green-to-red gradient is not used, and neither is the token logo's colour: on this app orange
+  and red mean a closing exit (DESIGN.md §2), so the pattern takes the grade's colour and nothing else.
+- **Scroll.** The icon is drawn once above the scroll view and follows the scroll offset into the title bar
+  (transform only). The title bar then shows the name and the exit value, not the symbol: the large number has
+  scrolled away by then.
+- **Shared elements.** The row's symbol and two amounts now travel too (the owner asked). They need a target on
+  the first frame, so while the detail loads the hero shows the numbers the portfolio response already has for
+  the token (`useHoldingPreview`); the detail replaces them. Elements whose two ends differ in size are scaled by
+  a progress animation (`sharedScaleMove`) instead of Reanimated's default resize, which left the icon and text at
+  their old size until landing. Text is slightly soft while it is scaled up in flight.
+- **The arc's entrance** was first an animated SVG path (redrawn every frame); the owner saw it glitch. It is now
+  a static drawing under a cover that rotates away, so motion stays "transform and opacity only" (DESIGN.md §7).
+- **Not verified:** the hero at 150 % font size, and the Redmi 10C (not connected). Grades other than Liquid were
+  checked in the developer gallery and with a token that is not held, not with a live held position.
+

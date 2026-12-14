@@ -8,6 +8,7 @@ import { View } from 'react-native'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
+import { ExitArc } from '@/components/exit-arc'
 import { ErrorState } from '@/components/error-state'
 import { GradeChip } from '@/components/grade-chip'
 import { HoldingRow, HoldingRowSkeleton } from '@/components/holding-row'
@@ -70,6 +71,10 @@ export function DevFeatureGallery() {
         {sampleSectionCards.map(({ title, props }) => (
           <Labelled key={title} label={title}>
             <TwoNumberCard {...props} />
+            {/* The same gap as the token screen's half circle. */}
+            <View className="mt-3 items-center">
+              <ExitArc gapPct={props.gapPct} grade={props.grade} />
+            </View>
           </Labelled>
         ))}
       </Section>

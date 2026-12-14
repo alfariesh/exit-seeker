@@ -105,7 +105,8 @@ a no-break space before `%`; compact units K/M/B/T; `just now` under a minute.
 - 4-pt spacing grid. Screen padding `px-4`. Card padding `p-4`. Vertical rhythm between sections `gap-6` (24 dp);
   a section label sits 4 dp above its card (`gap-1`, D-038).
 - The price chart's card has no padding around the chart: its text keeps `px-4`, the line runs edge to edge.
-- The exit meter (the paper vs exit bar) is 24 dp tall with 4 dp corners (D-049).
+- The exit meter (the paper vs exit bar) is 24 dp tall with 4 dp corners (D-049). On the token screen the same
+  meter is a half circle, 220 dp wide: a 20 dp band with 4 dp corners, flat on its base line (`ExitArc`, D-051).
 - One column. Minimum touch target 48 × 48 dp. Primary action sits at the bottom, within thumb reach.
 - Respect safe areas (provider already includes the listener). Edge-to-edge with a dark system bar.
 - No nested cards. Use `Surface` once, then `Separator` or spacing inside it.
@@ -120,7 +121,7 @@ HeroUI primitives ad hoc.
 | Need | HeroUI Native | App wrapper (in `src/components/`) |
 |---|---|---|
 | Buttons | `Button` (`primary`, `secondary`, `ghost`, `danger`) | — |
-| Cards / blocks | `Card`, `Surface` | `TwoNumberCard` (paper vs exit, with `ExitMeter`: one bar, green = what comes out, coloured end = what is left behind) |
+| Cards / blocks | `Card`, `Surface` | `TwoNumberCard` (paper vs exit, with `ExitMeter`: one bar, green = what comes out, coloured end = what is left behind) · `ExitArc` (the same meter as a half circle, token screen only) |
 | Floating bars | — (local module `exit-glass`) | `GlassBar` + `GlassTarget` (progressive blur: tab bar, headers, sticky action bar) · `ScreenTitle`, `TabScreen`, `BackHeader`, `FloatingHeader`, `SectionLabel` (`screen-header.tsx`) |
 | Status | `Chip` | `GradeChip` |
 | Rows | `ListGroup` | `HoldingRow`, `SignalRow`, `SettingRow` |
@@ -190,10 +191,22 @@ connected address).
 - States: loading (6 skeleton rows), empty (explain + sample wallet button), error (retry), offline (cached data + banner).
 
 ### 6.4 Token detail
-Order, top to bottom: title bar (icon, name, symbol) → `TwoNumberCard` for the position → `GradeChip` with a
-one-line summary → **Why** list (`SignalRow` × up to 7: icon, plain sentence, value, tone) → chart with 24 h / 7 d
+Order, top to bottom: hero (D-051) → a one-line summary of the grade → **Why** list (`SignalRow` × up to 7: icon, plain sentence, value, tone) → chart with 24 h / 7 d
 tabs → pools list → your PnL → alarm rule editor (level `Select`, threshold `Slider`) → attribution.
 Sticky footer: **Exit position** (primary; replaced by an explanation in read-only modes).
+
+The hero (D-051) sits directly on the page, not in a card, and starts under the back button's row: the exit
+meter as a half circle (`ExitArc`) with the token icon (64 dp) standing inside it, then the name and symbol,
+"Exit value" with its ⓘ, the exit value (large, Zen Dots), the paper value (Inter, muted), the gap sentence and
+one muted line saying how the estimate was made (method · confidence; "Estimated from pool liquidity" until the
+detail has loaded), all centred. There is no separate grade summary sentence: the gap sentence says it. Behind
+the arc is a dotted wave pattern (`assets/images/silk-pattern.png`, one white image) tinted with the grade's
+colour at 45 % and faded out before the numbers; it is neutral while the grade is unknown. The title bar holds
+the back button and the `GradeChip` at rest. As the content scrolls the icon rises with it and shrinks into the
+title bar, where the name and "Exit value $…" (the symbol when there is no exit value) appear beside it; the arc
+fades as it leaves. A token that is not held shows the empty arc and a note instead of the numbers. The hero is
+drawn in every state (loading, error, empty) with what is already known, because the row's elements land in it;
+while the detail loads it shows the two numbers the portfolio already has for the token.
 
 `SignalRow` sentences (exact templates live in `src/features/token/signal-copy.ts`):
 - "Pools hold **$41,200** on the sell side, down **18 %** in the last hour."
@@ -242,12 +255,17 @@ as hex (`widget-palette.ts`), the only place besides `global.css` with colour li
   **offline/stale** (cached data + age). A screen is not done until all four exist.
 - Stale data: values older than 2 minutes show their age; older than 15 minutes are dimmed.
 - Motion (D-027; all of it in `src/lib/motion.ts`, transform and opacity only, on the UI thread):
-  - *Row → token screen:* the token icon and grade chip are shared elements (Reanimated shared element
-    transitions) and travel between the row and the token screen's title bar and card, 420 ms on a long-tailed
-    curve, while the screens cross-fade. Back plays it in reverse.
+  - *Row → token screen:* the token icon, the symbol, the grade chip and the two amounts are shared elements
+    (Reanimated shared element transitions) and travel between the row and the token screen — the icon into the
+    hero's arc, the symbol and amounts onto the hero's, the chip into the title bar — 420 ms on a long-tailed
+    curve, while the screens cross-fade. Back plays it in reverse. Elements that change size on the way (all but
+    the chip) are scaled, not resized (`sharedScaleMove`): a drawing or a line of text does not follow a resize.
   - *Sections rise in:* blocks of a screen fade up 14 dp, 360 ms, 45 ms apart (`enterUp(index)`); footers fade
     (`enterFade`). A container a shared element lands in is never faded — the element would fade with it.
-  - *Exit meter:* the bar grows from the left once, 700 ms.
+  - *Exit meter:* the bar grows from the left once, 700 ms. The token screen's arc appears from the left in the
+    same time: a cover in the track's colour turns away around the circle's centre (a transform; nothing is
+    redrawn).
+  - *Token hero:* the icon's move into the title bar and the title's fade follow the scroll offset.
   - *Screens:* tabs and token cross-fade; Exit, Sign in and developer screens slide from the right; the alarm
     rises from the bottom. Numbers never count up. The one attention-seeking animation is the alarm pulse.
   - Honour Reduce Motion (Reanimated skips the above; the pulse and meter check it themselves).

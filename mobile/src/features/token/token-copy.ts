@@ -1,14 +1,4 @@
-import type { Confidence, ExitMethod, Grade } from '@/lib/api/contract'
-
-// One line under the position card. States what the grade means; never advice (DESIGN.md §8).
-export const gradeSummaryCopy: Record<Grade, string> = {
-  liquid: 'Selling now would get close to the paper value.',
-  thin: 'Selling now would lose a little to thin pools.',
-  tight: 'Selling now would move the price against you.',
-  trapped: 'Selling now would leave a large part behind.',
-  no_exit: 'No pool can buy this token right now.',
-  unpriced: 'No price is available for this token.',
-}
+import type { Confidence, ExitMethod } from '@/lib/api/contract'
 
 const confidenceCopy: Record<Confidence, string> = {
   high: 'confidence high',

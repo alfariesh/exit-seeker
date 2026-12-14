@@ -104,7 +104,8 @@ export function TwoNumberCard({
   )
 }
 
-function gapSentence({
+/** The gap between the two numbers as a sentence, or what stands in for it when there is no exit value. */
+export function gapSentence({
   grade,
   gapPct,
   gapUsd,

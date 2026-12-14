@@ -8,7 +8,7 @@ import Animated from 'react-native-reanimated'
 import type { Grade } from '@/lib/api/contract'
 import { gradeCopy, holdingCopy } from '@/lib/copy'
 import { formatUsd } from '@/lib/format'
-import { sharedMove } from '@/lib/motion'
+import { sharedMove, sharedScaleMove } from '@/lib/motion'
 import { GradeChip } from './grade-chip'
 import { Icon } from './icon/icon'
 import { Money } from './money'
@@ -29,8 +29,9 @@ export type HoldingRowProps = {
   /** Owner mode only: an alarm rule is armed for this token. */
   isArmed?: boolean
   onPress?: () => void
-  /** Tags that let the icon and the grade chip travel to the token screen (see `lib/motion.ts`). */
-  sharedTags?: { icon: string; grade: string }
+  /** Tags that let the icon, the symbol, the grade chip and the two amounts travel to the token screen (see
+   * `lib/motion.ts`). */
+  sharedTags?: { icon: string; grade: string; symbol: string; exit: string; paper: string }
   className?: string
 }
 
@@ -63,9 +64,15 @@ export function HoldingRow({
       <TokenIcon iconUrl={iconUrl} sharedTag={sharedTags?.icon} symbol={symbol} />
       <View className="flex-1 gap-1">
         <View className="flex-row items-center gap-2">
-          <Typography className="shrink" numberOfLines={1} style={tightLineBox.body} weight="semibold">
-            {symbol}
-          </Typography>
+          <Animated.View
+            className="shrink"
+            sharedTransitionStyle={sharedTags ? sharedScaleMove : undefined}
+            sharedTransitionTag={sharedTags?.symbol}
+          >
+            <Typography numberOfLines={1} style={tightLineBox.body} weight="semibold">
+              {symbol}
+            </Typography>
+          </Animated.View>
           {isArmed ? <Icon color={mutedColor} name="bell" size={14} /> : null}
           <Animated.View
             sharedTransitionStyle={sharedTags ? sharedMove : undefined}
@@ -78,9 +85,19 @@ export function HoldingRow({
       </View>
       <View className="items-end gap-1">
         {/* Same line box as the symbol, so both columns keep their two lines level. */}
-        <Money numberOfLines={1} style={tightLineBox.body} value={exitValueUsd} weight="semibold" />
+        <Animated.View
+          sharedTransitionStyle={sharedTags ? sharedScaleMove : undefined}
+          sharedTransitionTag={sharedTags?.exit}
+        >
+          <Money numberOfLines={1} style={tightLineBox.body} value={exitValueUsd} weight="semibold" />
+        </Animated.View>
         {/* The paper value is set like the balance beside it, so the second line reads as one style (D-049). */}
-        <Money color="muted" face="text" numberOfLines={1} type="body-sm" value={paperValueUsd} />
+        <Animated.View
+          sharedTransitionStyle={sharedTags ? sharedScaleMove : undefined}
+          sharedTransitionTag={sharedTags?.paper}
+        >
+          <Money color="muted" face="text" numberOfLines={1} type="body-sm" value={paperValueUsd} />
+        </Animated.View>
       </View>
     </Pressable>
   )

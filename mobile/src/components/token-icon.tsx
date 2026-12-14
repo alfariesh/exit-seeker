@@ -4,16 +4,17 @@ import { StyleSheet } from 'react-native'
 import Animated from 'react-native-reanimated'
 import Svg, { ClipPath, Defs, FeGaussianBlur, Filter, G, Image as SvgImage, Path } from 'react-native-svg'
 
-import { sharedMove } from '@/lib/motion'
+import { sharedScaleMove } from '@/lib/motion'
 import { squirclePath } from '@/lib/squircle-path'
 import { tokenTint } from '@/lib/token-tint'
 
-export type TokenIconSize = 'sm' | 'md' | 'lg'
+export type TokenIconSize = 'sm' | 'md' | 'lg' | 'xl'
 
 const sizes: Record<TokenIconSize, { box: number; letters: 'body-xs' | 'body-sm' | 'body' }> = {
   sm: { box: 32, letters: 'body-xs' },
   md: { box: 40, letters: 'body-sm' },
   lg: { box: 56, letters: 'body' },
+  xl: { box: 64, letters: 'body' },
 }
 
 // A quarter of the side with full smoothing: the curve then runs from the middle of each side, the app-icon
@@ -48,16 +49,19 @@ export function TokenIcon({ symbol, iconUrl, size = 'md', sharedTag }: TokenIcon
   const backdropOffset = (box - backdrop) / 2
   const path = squirclePath({ size: box, radius: box * RADIUS_RATIO, smoothing: SMOOTHING })
   const isLoaded = Boolean(iconUrl) && loadedUrl === iconUrl
+  const viewBox = `0 0 ${box} ${box}`
 
   return (
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      sharedTransitionStyle={sharedTag ? sharedMove : undefined}
+      sharedTransitionStyle={sharedTag ? sharedScaleMove : undefined}
       sharedTransitionTag={sharedTag}
       style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Svg height={box} style={StyleSheet.absoluteFill} width={box}>
+      {/* Both drawings fill the view through a view box, so the icon grows with the view while it travels
+          between a 40 dp row and the 64 dp token screen (D-051). */}
+      <Svg style={StyleSheet.absoluteFill} viewBox={viewBox}>
         <Path d={path} fill={tint.fill} />
       </Svg>
       {/* Letters sit under the image: they show while it loads, and stay visible if it fails. Android does not
@@ -68,7 +72,7 @@ export function TokenIcon({ symbol, iconUrl, size = 'md', sharedTag }: TokenIcon
         </Typography>
       )}
       {iconUrl ? (
-        <Svg height={box} style={StyleSheet.absoluteFill} width={box}>
+        <Svg style={StyleSheet.absoluteFill} viewBox={viewBox}>
           <Defs>
             <ClipPath id={clipId}>
               <Path d={path} />
