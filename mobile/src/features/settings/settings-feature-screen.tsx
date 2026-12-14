@@ -22,6 +22,7 @@ import { shortAddress } from '@/lib/solana-address'
 import type { ViewMode } from '@/lib/view-mode'
 import { useViewMode } from '@/lib/view-mode'
 import { $alarmSound, $alarmVoice, $hideDust } from './data-access/preferences'
+import { licences } from './licences.generated'
 import { settingsCopy } from './settings-copy'
 import { SettingsUiDataState, SettingsUiExitRehearsal } from './ui/settings-ui-data-state'
 import { SettingsUiSection } from './ui/settings-ui-section'
@@ -71,7 +72,9 @@ export function SettingsFeatureScreen() {
                 description={modeLabel[mode.kind]}
                 icon={mode.kind === 'owner' ? 'wallet' : 'view'}
                 title={mode.kind === 'sample' ? mode.label : shortAddress(mode.address, 6)}
-                trailing={{ kind: 'value', text: mode.kind === 'sample' ? shortAddress(mode.address) : '' }}
+                trailing={
+                  mode.kind === 'sample' ? { kind: 'value', text: shortAddress(mode.address) } : { kind: 'none' }
+                }
               />
               <ListDivider inset="icon" />
               <SettingRow
@@ -158,17 +161,17 @@ export function SettingsFeatureScreen() {
             />
             <ListDivider inset="icon" />
             <SettingRow
+              description={settingsCopy.aboutLicencesDescription(licences.length)}
               icon="code"
-              isDisabled
+              onPress={() => router.push('/about/licences')}
               title={settingsCopy.aboutLicences}
-              trailing={{ kind: 'value', text: settingsCopy.aboutLater }}
             />
             <ListDivider inset="icon" />
             <SettingRow
+              description={settingsCopy.aboutPrivacyDescription}
               icon="shield"
-              isDisabled
+              onPress={() => router.push('/about/privacy')}
               title={settingsCopy.aboutPrivacy}
-              trailing={{ kind: 'value', text: settingsCopy.aboutLater }}
             />
           </SettingsUiSection>
         </Animated.View>

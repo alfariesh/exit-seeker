@@ -12,13 +12,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
 import { Icon } from '@/components/icon/icon'
+import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
+import { useHoldingIcon } from '@/lib/holding-preview'
 import { TwoNumberCard } from '@/components/two-number-card'
 import { apiErrorMessage } from '@/lib/copy'
 import { enterUp } from '@/lib/motion'
 import { queryClient } from '@/lib/query-client'
 import { queryKeys } from '@/lib/query-keys'
 import { isReadOnly, useViewMode } from '@/lib/view-mode'
+import { haptics } from '@/lib/haptics'
 import { alarmsCopy } from './alarms-copy'
 import { rememberRingingAlarm, silenceAlarm, useRingingAlarm } from './data-access/alarm-notifications'
 import { nativeRingingAlarm, releaseLockScreen, stopNativeAlarm, unlockPhone } from './data-access/native-alarm'
@@ -45,6 +48,7 @@ function useNativeAlarm(eventId: string) {
   useEffect(() => {
     const rung = nativeRingingAlarm()
     if (rung?.eventId === eventId) rememberRingingAlarm(rung)
+    haptics.warning()
     return () => {
       stopNativeAlarm()
       void releaseLockScreen()
@@ -109,10 +113,10 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
             </View>
           </Animated.View>
           <Animated.View className="items-center gap-3" entering={enterUp(1)}>
-            <View className="flex-row items-center gap-2">
+            <View className="flex-row flex-wrap items-center justify-center gap-2">
               {alarm.symbol ? (
                 <>
-                  <TokenIcon iconUrl={null} size="sm" symbol={alarm.symbol} />
+                  <RingingTokenIcon mint={mint} symbol={alarm.symbol} />
                   <Typography className="text-xl" weight="semibold">
                     {alarm.symbol}
                   </Typography>
@@ -143,6 +147,14 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
                 {alarm.message}
               </Typography>
             )}
+            {/* The numbers are those of the moment it fired; an alarm opened later says how old they are. */}
+            <TimeAgo
+              align="center"
+              color="muted"
+              template={alarmsCopy.ringingFired}
+              type="body-sm"
+              value={alarm.firedAt}
+            />
           </Animated.View>
           {hasNumbers ? (
             <Animated.View className="gap-2 self-stretch" entering={enterUp(2)}>
@@ -155,6 +167,7 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
           {mint ? (
             <Button
               onPress={async () => {
+                haptics.primary()
                 void silenceAlarm(alarm)
                 if (!(await unlockPhone())) {
                   toast.show({
@@ -225,4 +238,10 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
       </ScrollView>
     </View>
   )
+}
+
+/** The token's own icon when the wallet's portfolio is on the phone; an alarm carries none of its own. */
+function RingingTokenIcon({ mint, symbol }: { mint: string | null; symbol: string }) {
+  const iconUrl = useHoldingIcon(mint ?? '')
+  return <TokenIcon iconUrl={iconUrl} size="sm" symbol={symbol} />
 }

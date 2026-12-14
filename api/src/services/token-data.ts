@@ -21,6 +21,7 @@ import { mintFromTokenId, type RawPool } from '../domain/pools'
 import type { TokenSecurity } from '../domain/signals'
 import type { HolderRow, TokenFacts } from '../domain/token-detail'
 import { type CoinGeckoClient, CoinGeckoError, type Fetched } from './coingecko'
+import { cleanTokenText } from '../domain/token-text'
 
 // Token-detail calls to CoinGecko (DATA.md §2: E2–E8). The schemas keep only the fields we read and transform
 // nothing, so the cached copy parses with the same schema; numbers are parsed by the mappers below. A 404 means
@@ -171,9 +172,9 @@ function toRawPools(body: z.infer<typeof poolsMultiSchema>): RawPool[] {
   )
   return body.data.map(({ attributes: a, relationships: r }) => ({
     address: a.address,
-    name: a.name,
+    name: cleanTokenText(a.name) ?? a.address,
     dexId: r.dex.data.id,
-    dexName: dexNames.get(r.dex.data.id) ?? r.dex.data.id,
+    dexName: cleanTokenText(dexNames.get(r.dex.data.id)) ?? r.dex.data.id,
     baseTokenId: r.base_token.data.id,
     quoteTokenId: r.quote_token.data.id,
     baseBalance: toNumber(a.base_token_balance),
@@ -212,8 +213,8 @@ export function createTokenData(coingecko: CoinGeckoClient) {
     const a = res.value.data.find((d) => d.attributes.address === mint)?.attributes
     const facts: TokenFacts | null = a
       ? {
-          symbol: a.symbol ?? null,
-          name: a.name ?? null,
+          symbol: cleanTokenText(a.symbol),
+          name: cleanTokenText(a.name),
           iconUrl: a.image_url && a.image_url.startsWith('https://') ? a.image_url : null,
           priceUsd: toNumber(a.price_usd),
         }

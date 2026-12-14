@@ -9,6 +9,7 @@ export type SettingRowTrailing =
   | { kind: 'chevron' }
   | { kind: 'switch'; isSelected: boolean; onSelectedChange: (isSelected: boolean) => void }
   | { kind: 'value'; text: string }
+  | { kind: 'none' }
 
 export type SettingRowTone = 'default' | 'success' | 'warning' | 'danger'
 

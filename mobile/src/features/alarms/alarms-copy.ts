@@ -55,6 +55,8 @@ const testErrors: Record<string, string> = {
 }
 
 export const alarmsCopy = {
+  listAnd: (head: string, last: string) => `${head} and ${last}`,
+  ringingFired: (time: string) => `Fired ${time}`,
   title: 'Alarms',
   tabArmed: 'Armed',
   tabHistory: 'History',

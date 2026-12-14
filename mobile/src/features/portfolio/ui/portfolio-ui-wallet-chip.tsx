@@ -18,7 +18,7 @@ export function PortfolioUiWalletChip({ mode }: { mode: ViewMode }) {
     <View
       accessible
       accessibilityLabel={isSeeker ? portfolioCopy.a11yWalletSeeker(name) : portfolioCopy.a11yWallet(name)}
-      className="h-9 flex-row items-center gap-2 rounded-full bg-surface px-3"
+      className="min-h-9 shrink flex-row items-center gap-2 rounded-full bg-surface px-3 py-1"
     >
       <Icon color={muted} name={mode.kind === 'owner' ? 'wallet' : 'view'} size={16} />
       <Typography className="max-w-36" numberOfLines={1} type="body-sm" weight="medium">
@@ -27,7 +27,7 @@ export function PortfolioUiWalletChip({ mode }: { mode: ViewMode }) {
       {isSeeker ? (
         <View className="flex-row items-center gap-1 border-l border-separator pl-2">
           <Icon color={success} name="checkCircle" size={14} />
-          <Typography className="text-success" type="body-xs" weight="medium">
+          <Typography className="text-success" numberOfLines={1} type="body-xs" weight="medium">
             {portfolioCopy.seekerBadge}
           </Typography>
         </View>

@@ -40,12 +40,17 @@ function RootStack() {
           name="alarm/[eventId]"
           options={{ animation: 'slide_from_bottom', presentation: 'fullScreenModal' }}
         />
+        <Stack.Screen name="about/licences" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="about/privacy" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
       <Stack.Protected guard={!hasWallet} redirectTo="/">
         <Stack.Screen name="welcome" />
         <Stack.Screen name="sign-in" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
-      <Stack.Screen name="dev" options={{ animation: 'slide_from_right' }} />
+      {/* The developer area does not exist in a release build: a link to it lands on the first allowed screen. */}
+      <Stack.Protected guard={__DEV__} redirectTo="/">
+        <Stack.Screen name="dev" options={{ animation: 'slide_from_right' }} />
+      </Stack.Protected>
     </Stack>
   )
 }

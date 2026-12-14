@@ -27,7 +27,7 @@ export const exitCopy = {
   fees: 'Fees',
   feesDetail: (jupiter: string, network: string) => `Jupiter ${jupiter} (estimate) · network ${network}`,
   feesGasless: (jupiter: string) => `Jupiter ${jupiter} (estimate) · network fee paid by the market maker`,
-  noExitFee: 'Exit adds no fee.',
+  feesNote: (detail: string) => `${detail}. Exit adds no fee.`,
   route: 'Route',
   routeVia: (route: string) => `${route} via Jupiter`,
   routeUnknown: 'Jupiter',

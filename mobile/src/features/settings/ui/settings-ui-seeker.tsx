@@ -1,6 +1,7 @@
 import { ListDivider } from '@/components/list-divider'
 import { SettingRow } from '@/components/setting-row'
 import { useOwnerProfile } from '@/features/auth'
+import { apiErrorMessage, commonCopy } from '@/lib/copy'
 import { UNKNOWN } from '@/lib/format'
 import { DEFAULT_SLOT_LIMIT, SEEKER_SLOT_LIMIT } from '@/lib/slots'
 import { useViewMode } from '@/lib/view-mode'
@@ -13,9 +14,14 @@ export function SettingsUiSeeker() {
   const mode = useViewMode()
   const { query } = useOwnerProfile()
   const status = seekerStatus(mode, query.data, query.isLoading)
+  // The check is read from the server; when that failed and nothing is cached, say so and offer to ask again.
+  const failed = status.kind === 'unknown' && !status.isLoading && query.isError
 
   return (
-    <SettingsUiSection note={noteFor(status)} title={settingsCopy.seeker}>
+    <SettingsUiSection
+      note={failed ? settingsCopy.seekerNoteFailed(apiErrorMessage(query.error)) : noteFor(status)}
+      title={settingsCopy.seeker}
+    >
       <SettingRow
         icon="phone"
         title={settingsCopy.seekerToken}
@@ -30,6 +36,12 @@ export function SettingsUiSeeker() {
         title={settingsCopy.seekerSlots}
         trailing={{ kind: 'value', text: status.kind === 'checked' ? String(status.slotLimit) : UNKNOWN }}
       />
+      {failed ? (
+        <>
+          <ListDivider inset="icon" />
+          <SettingRow icon="refresh" onPress={() => void query.refetch()} title={commonCopy.retry} />
+        </>
+      ) : null}
     </SettingsUiSection>
   )
 }

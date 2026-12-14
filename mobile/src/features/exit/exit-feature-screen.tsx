@@ -1,6 +1,7 @@
 import { router } from 'expo-router'
 import { Alert } from 'heroui-native/alert'
 import { Button } from 'heroui-native/button'
+import { Skeleton } from 'heroui-native/skeleton'
 import { Tabs } from 'heroui-native/tabs'
 import { Typography } from 'heroui-native/text'
 import { useState } from 'react'
@@ -11,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AlertIcon } from '@/components/alert-icon'
 import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { EmptyState } from '@/components/empty-state'
+import { OfflineBanner } from '@/components/offline-banner'
 import { GlassTarget, useGlassTarget } from '@/components/glass-bar'
 import { Icon } from '@/components/icon/icon'
 import { tabularNums } from '@/components/number-style'
@@ -27,6 +29,7 @@ import { useScrollY } from '@/lib/use-scroll-y'
 import { useIsOnline } from '@/lib/query-network'
 import { useNow } from '@/lib/use-now'
 import { useViewMode } from '@/lib/view-mode'
+import { haptics } from '@/lib/haptics'
 import { type ExitFlowState, useExitFlow } from './data-access/use-exit-flow'
 import { exitCopy, exitProblemCopy } from './exit-copy'
 import { isFinalQuoteProblem } from './util/exit-problem'
@@ -103,6 +106,8 @@ function ExitFlow({ mint, wallet }: { mint: string; wallet: string }) {
             <ExitUiProgress isOffline={!isOnline} step={state.step} />
           ) : (
             <>
+              {/* A quote needs the network: offline, the form says so instead of only failing to quote. */}
+              {!isOnline ? <OfflineBanner updatedAt={token.status === 'ready' ? token.updatedAt : null} /> : null}
               <Animated.View className="gap-1" entering={enterUp(0)}>
                 <SectionLabel title={percentPickerCopy.label} />
                 <PercentPicker onChange={(next) => choose({ percent: next })} value={percent} />
@@ -121,6 +126,12 @@ function ExitFlow({ mint, wallet }: { mint: string; wallet: string }) {
                   </Tabs.List>
                 </Tabs>
               </Animated.View>
+              {token.status === 'loading' ? (
+                <View className="gap-1">
+                  <SectionLabel title={exitCopy.position} />
+                  <Skeleton className="h-36 rounded-3xl" />
+                </View>
+              ) : null}
               {detail?.position ? (
                 <Animated.View className="gap-1" entering={enterUp(2)}>
                   <SectionLabel title={exitCopy.position} />
@@ -305,7 +316,10 @@ function ConfirmButton({ state, onConfirm }: { state: FormState; onConfirm: () =
     <Button
       accessibilityHint={exitCopy.confirmA11yHint}
       isDisabled={state.step !== 'ready'}
-      onPress={onConfirm}
+      onPress={() => {
+        haptics.primary()
+        onConfirm()
+      }}
       size="lg"
     >
       {state.step === 'ready' && !fresh ? exitCopy.confirmExpired : exitCopy.confirm}

@@ -18,6 +18,7 @@ import { shellCopy, ShellUiExitMark } from '@/features/shell'
 import { hasWalletApp } from '@/features/wallet/util/has-wallet-app'
 import { walletConnectFailure } from '@/features/wallet/util/wallet-connect-failure'
 import { enterUp } from '@/lib/motion'
+import { haptics } from '@/lib/haptics'
 import { authCopy } from './auth-copy'
 import { AuthUiWatchSheet } from './ui/auth-ui-watch-sheet'
 
@@ -98,7 +99,14 @@ export function AuthFeatureWelcome() {
           </Animated.View>
         </View>
         <Animated.View className="gap-3" entering={enterUp(3)}>
-          <Button isDisabled={isConnecting} onPress={() => void connectWallet()} size="lg">
+          <Button
+            isDisabled={isConnecting}
+            onPress={() => {
+              haptics.primary()
+              void connectWallet()
+            }}
+            size="lg"
+          >
             {isConnecting ? <Spinner color="default" size="sm" /> : null}
             <Button.Label>{isConnecting ? authCopy.connecting : authCopy.connect}</Button.Label>
           </Button>

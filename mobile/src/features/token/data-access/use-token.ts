@@ -1,13 +1,14 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 
 import { apiClient } from '@/lib/api/client'
 import { isApiError } from '@/lib/api/api-error'
-import type { ChartRange, Holding, Portfolio, TokenChart, TokenDetail } from '@/lib/api/contract'
+import type { ChartRange, TokenChart, TokenDetail } from '@/lib/api/contract'
 import type { DataView } from '@/lib/data-view'
 import { toDataView, withDevDataState } from '@/lib/data-view'
 import { useDevDataState } from '@/lib/dev-data-state'
 import { useIsOnline } from '@/lib/query-network'
 import { queryKeys } from '@/lib/query-keys'
+import { type HoldingPreview, useHoldingPreview } from '@/lib/holding-preview'
 
 /**
  * Everything the token screen shows, from `GET /v1/tokens/:mint?wallet=` (Level-1 exit value, signals, pools, PnL).
@@ -63,15 +64,6 @@ export function useTokenChart(mint: string, range: ChartRange): DataView<TokenCh
  * What the portfolio already knows about the token (from the query cache), so the title bar and the shared icon can
  * draw before the detail has loaded.
  */
-export function useTokenPreview(
-  mint: string,
-  wallet: string | null,
-): Pick<Holding, 'symbol' | 'name' | 'iconUrl' | 'grade'> | undefined {
-  const queryClient = useQueryClient()
-  if (!wallet) return undefined
-  for (const [, portfolio] of queryClient.getQueriesData<Portfolio>({ queryKey: queryKeys.portfolios(wallet) })) {
-    const holding = portfolio?.holdings.find((item) => item.mint === mint)
-    if (holding) return holding
-  }
-  return undefined
+export function useTokenPreview(mint: string, wallet: string | null): HoldingPreview | undefined {
+  return useHoldingPreview(mint, wallet)
 }

@@ -21,6 +21,7 @@ import type { WalletBalanceRow } from '../domain/portfolio'
 import { cacheDelete, cacheGet, cachePut } from '../lib/cache'
 import { AppError } from '../lib/errors'
 import { TokenBucket } from '../lib/limiter'
+import { cleanTokenText } from '../domain/token-text'
 
 // The only door to CoinGecko (DATA.md §1, §5). Every call passes the shared token bucket, the daily credit guard,
 // a timeout and retries with jittered backoff; every successful call is counted. Responses are parsed with zod.
@@ -102,8 +103,8 @@ export const walletBalancesSchema = z.object({
 export function toWalletBalanceRows(body: z.infer<typeof walletBalancesSchema>): WalletBalanceRow[] {
   return body.data.attributes.balances.map((b) => ({
     mint: b.address,
-    symbol: b.symbol ?? null,
-    name: b.name ?? null,
+    symbol: cleanTokenText(b.symbol),
+    name: cleanTokenText(b.name),
     decimals: b.decimals,
     balance: b.balance ?? null,
     balanceRaw: b.balance_raw,
@@ -281,8 +282,8 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
       for (const { attributes: a } of body.data) {
         result.push({
           mint: a.address,
-          symbol: a.symbol ?? null,
-          name: a.name ?? null,
+          symbol: cleanTokenText(a.symbol),
+          name: cleanTokenText(a.name),
           decimals: a.decimals ?? null,
           iconUrl: a.image_url && a.image_url.startsWith('https://') ? a.image_url : null,
         })

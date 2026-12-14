@@ -3,10 +3,12 @@ import { useThemeColor } from 'heroui-native/hooks'
 import { Spinner } from 'heroui-native/spinner'
 import { Typography } from 'heroui-native/text'
 import type { ReactNode } from 'react'
+import { useEffect } from 'react'
 import { Linking, View } from 'react-native'
 
 import { Icon } from '@/components/icon/icon'
 import { formatTokenAmount } from '@/lib/format'
+import { haptics } from '@/lib/haptics'
 import { exitCopy, exitProblemCopy } from '../exit-copy'
 import type { ExitProblem } from '../util/exit-problem'
 import { explorerUrl } from '../util/exit-quote'
@@ -81,6 +83,9 @@ export function ExitUiSuccess({
   onDone: () => void
 }) {
   const successColor = useThemeColor('success')
+  useEffect(() => {
+    haptics.success()
+  }, [])
   return (
     <StatusFrame
       description={

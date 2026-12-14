@@ -14,6 +14,7 @@ import { BackHeader } from '@/components/screen-header'
 import { enterUp } from '@/lib/motion'
 import { shortAddress } from '@/lib/solana-address'
 import { setViewMode } from '@/lib/view-mode'
+import { haptics } from '@/lib/haptics'
 import { authCopy } from './auth-copy'
 import { useSignIn } from './data-access/use-sign-in'
 import type { SignInFailure } from './util/sign-in-request'
@@ -83,11 +84,16 @@ export function AuthFeatureSignIn() {
               <Typography color="muted" type="body-xs">
                 {authCopy.signInConnected}
               </Typography>
-              <Typography weight="semibold">{account.label ?? shortAddress(address)}</Typography>
+              <Typography numberOfLines={1} weight="semibold">
+                {account.label ?? shortAddress(address)}
+              </Typography>
             </View>
-            <Typography color="muted" type="body-sm">
-              {shortAddress(address)}
-            </Typography>
+            {/* Without a wallet name the address is already the title: it is not repeated. */}
+            {account.label ? (
+              <Typography className="shrink-0" color="muted" numberOfLines={1} type="body-sm">
+                {shortAddress(address)}
+              </Typography>
+            ) : null}
           </Animated.View>
           <Animated.View className="gap-3" entering={enterUp(2)}>
             {authCopy.signInPoints.map((point) => (
@@ -106,7 +112,14 @@ export function AuthFeatureSignIn() {
           <Typography align="center" color="muted" type="body-xs">
             {authCopy.signInWalletNote}
           </Typography>
-          <Button isDisabled={isSigning} onPress={startSignIn} size="lg">
+          <Button
+            isDisabled={isSigning}
+            onPress={() => {
+              haptics.primary()
+              startSignIn()
+            }}
+            size="lg"
+          >
             {isSigning ? <Spinner color="default" size="sm" /> : null}
             <Button.Label>{isSigning ? authCopy.signingIn : authCopy.signInButton}</Button.Label>
           </Button>

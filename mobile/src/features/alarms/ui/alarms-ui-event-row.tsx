@@ -6,12 +6,14 @@ import { Pressable, View } from 'react-native'
 
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
+import { useHoldingIcon } from '@/lib/holding-preview'
 import type { AlarmEvent } from '@/lib/api/contract'
 import { alarmsCopy } from '../alarms-copy'
 
 /** One fired alarm in the history. Opens the token it was about. */
 export function AlarmsUiEventRow({ event }: { event: AlarmEvent }) {
   const ripple = useThemeColor('surface-tertiary')
+  const iconUrl = useHoldingIcon(event.mint)
 
   return (
     <Pressable
@@ -20,10 +22,10 @@ export function AlarmsUiEventRow({ event }: { event: AlarmEvent }) {
       className="min-h-18 flex-row items-center gap-3 px-4 py-3"
       onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: event.mint } })}
     >
-      <TokenIcon iconUrl={null} symbol={event.symbol} />
+      <TokenIcon iconUrl={iconUrl} symbol={event.symbol} />
       <View className="flex-1 gap-1">
         <View className="flex-row items-center gap-2">
-          <Typography numberOfLines={1} weight="semibold">
+          <Typography className="shrink" numberOfLines={1} weight="semibold">
             {event.symbol}
           </Typography>
           {event.simulated ? (

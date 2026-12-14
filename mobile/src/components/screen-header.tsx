@@ -15,7 +15,7 @@ import { Icon } from './icon/icon'
 /** The large title at the top of a tab screen. */
 export function ScreenTitle({ title, trailing }: { title: string; trailing?: ReactNode }) {
   return (
-    <View className="min-h-12 flex-row items-center justify-between gap-3">
+    <View className="min-h-12 flex-row flex-wrap items-center justify-between gap-3">
       <Typography accessibilityRole="header" className="text-3xl" weight="bold">
         {title}
       </Typography>
@@ -28,7 +28,7 @@ export function ScreenTitle({ title, trailing }: { title: string; trailing?: Rea
 export function BackHeader({ children, trailing }: { children?: ReactNode; trailing?: ReactNode }) {
   const [foreground, ripple] = useThemeColor(['foreground', 'surface-tertiary'])
   return (
-    <View className="h-14 flex-row items-center gap-1 pr-4 pl-1">
+    <View className="min-h-14 flex-row items-center gap-1 pr-4 pl-1">
       <Pressable
         accessibilityLabel={commonCopy.back}
         accessibilityRole="button"

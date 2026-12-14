@@ -8,6 +8,7 @@ import type { GlassBarProps } from '@/components/glass-bar'
 import { GlassBar } from '@/components/glass-bar'
 import type { Grade } from '@/lib/api/contract'
 import type { ViewMode } from '@/lib/view-mode'
+import { haptics } from '@/lib/haptics'
 import { tokenCopy } from '../token-copy'
 
 type TokenUiFooterProps = {
@@ -44,7 +45,10 @@ export function TokenUiFooter({ target, mint, mode, grade, hasPosition, onHeight
             ) : null}
             <Button
               isDisabled={!canExit}
-              onPress={() => router.push({ pathname: '/exit/[mint]', params: { mint } })}
+              onPress={() => {
+                haptics.primary()
+                router.push({ pathname: '/exit/[mint]', params: { mint } })
+              }}
               size="lg"
             >
               {tokenCopy.exit}

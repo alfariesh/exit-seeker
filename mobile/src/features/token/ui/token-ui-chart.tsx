@@ -78,7 +78,7 @@ export function TokenUiChart({ mint, priceUsd, change24hPct, isPriceUnavailable 
         <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)} style={{ minHeight: CHART_HEIGHT }}>
           {view.status === 'loading' ? <Skeleton className="mx-4 rounded-xl" style={{ height: CHART_HEIGHT }} /> : null}
           {view.status === 'error' ? (
-            <View className="items-center justify-center gap-3 px-6" style={{ height: CHART_HEIGHT }}>
+            <View className="items-center justify-center gap-3 px-6 py-2" style={{ minHeight: CHART_HEIGHT }}>
               <Typography align="center" color="muted" type="body-sm">
                 {view.message}
               </Typography>

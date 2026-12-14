@@ -21,6 +21,7 @@ import { commonCopy } from '@/lib/copy'
 import { formatChartTime } from '@/lib/format'
 import { useIsOnline } from '@/lib/query-network'
 import { useNow } from '@/lib/use-now'
+import { haptics } from '@/lib/haptics'
 import { alarmLevelCopy, alarmRuleSentence, alarmRuleTypeCopy, alarmsCopy, alarmWindowLabel } from './alarms-copy'
 import { alarmRuleErrorMessage, useAlarmRuleActions, useAlarmRulesView } from './data-access/use-alarms'
 import type { RuleDraft } from './util/rule-settings'
@@ -99,8 +100,12 @@ export function AlarmsFeatureRuleEditor({ mint, symbol, isHeld }: RuleEditorProp
           {ruleTypes.map((ruleType) => {
             const armed = tokenRules.some((candidate) => candidate.type === ruleType && candidate.enabled)
             return (
-              <Tabs.Trigger className="min-h-11 flex-1 flex-row gap-1.5" key={ruleType} value={ruleType}>
-                <Tabs.Label>{alarmRuleTypeCopy[ruleType].label}</Tabs.Label>
+              <Tabs.Trigger className="min-h-11 flex-1 flex-row gap-1.5 px-2" key={ruleType} value={ruleType}>
+                {/* Three tabs share a card's width: with a large system font a label shrinks to fit on one line
+                    instead of breaking inside a word. */}
+                <Tabs.Label adjustsFontSizeToFit className="shrink" minimumFontScale={0.7} numberOfLines={1}>
+                  {alarmRuleTypeCopy[ruleType].label}
+                </Tabs.Label>
                 {/* A dot marks the types that are armed, so a second rule on the token is not hidden. */}
                 {armed ? (
                   <View accessibilityLabel={alarmsCopy.editorArmed} className="size-1.5 rounded-full bg-accent" />
@@ -324,6 +329,7 @@ function RuleForm({ mint, symbol, type, rule, isHeld, isSlotsFull, slotLimit }: 
       {rule ? (
         <View className="gap-2">
           <Button
+            accessibilityLabel={alarmsCopy.editorSave}
             isDisabled={busy || !isOnline || !draftChanged(type, rule, draft)}
             onPress={() => save(rule)}
             variant="secondary"
@@ -364,7 +370,15 @@ function RuleForm({ mint, symbol, type, rule, isHeld, isSlotsFull, slotLimit }: 
           </Button>
         </View>
       ) : (
-        <Button isDisabled={busy || !isOnline} onPress={arm} variant="primary">
+        <Button
+          accessibilityLabel={alarmsCopy.editorArm}
+          isDisabled={busy || !isOnline}
+          onPress={() => {
+            haptics.primary()
+            arm()
+          }}
+          variant="primary"
+        >
           {create.isPending ? <Spinner size="sm" /> : alarmsCopy.editorArm}
         </Button>
       )}

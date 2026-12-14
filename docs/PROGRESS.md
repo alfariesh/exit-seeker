@@ -5,19 +5,18 @@
 
 ## Current state
 
-- **Next phase:** 5.3 (Settings and quality pass). 5.2 is done (D-047): the server checks the Seeker Genesis Token
-  and the primary `.skr` name at every sign-in (10 alarm slots while the wallet holds the token, 3 otherwise; one
-  token backs one wallet), watch mode accepts `name.skr` (`GET /v1/names/:name`), SKR is listed first, the wallet
-  chip shows the name and a Seeker badge, and Settings → Seeker explains the result. A positive Genesis check through
-  a real sign-in is untested (no Seeker phone; README says so). The S23+ Solflare wallet has one rule armed: Bonk
-  liquidity drop 25 % / 15 min / Alarm.
+- **Next phase:** 6.1 (Signed release APK). 5.3 is done (D-048): Settings is complete (open-source licences
+  generated from the installed packages, a privacy note checked against the code), the developer area is gone from
+  release builds, every screen passed the audit (checklist below) at normal and 150 % font size on the S23+, haptics
+  are in, token names are cleaned of hidden characters on the server. The S23+ Solflare wallet is signed in again
+  (12:08 WIB) with the Bonk liquidity rule still armed.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 5.2 (2026-12-14 11:16 WIB), signed in again with
-  Solflare (`DVLt…WVuy`) by the owner at 11:21 WIB (after the watch-mode test), notifications allowed, registered for pushes; Exit's full-screen alerts allowed, battery
+- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 5.3 (2026-12-14 12:10 WIB), signed in again with
+  Solflare (`DVLt…WVuy`) by the owner at 12:08 WIB (after the Welcome / Sign in screenshots), registered for pushes; Exit's full-screen alerts allowed, battery
   unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
   5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
   widget.
@@ -63,12 +62,39 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 4.5 | Alarm-grade delivery | ✅ | 2026-12-14 | D-045; `modules/exit-alarm`: full-screen alarm over the lock screen in ~1.5 s with tone + speech, stops on any button, baseline when full-screen is denied, five live health rows (S23+, Android 17); 224 mobile tests; `docs/evidence/phase-4.5-*` |
 | 5.1 | Home-screen widget | ✅ | 2026-12-14 | D-046; `features/widget` with `react-native-android-widget` 0.26.1: 2×2 and 4×2 entries with picker previews, summary in MMKV `exit-widget`, redraw after refresh / wallet change / push / 30 min, taps open the app or the weakest token; all four checks on the S23+ release variant; 244 mobile tests; `docs/evidence/phase-5.1-*` |
 | 5.2 | Seeker features | ✅ | 2026-12-14 | D-047; Genesis Token + primary `.skr` name at sign-in with Solana Mobile's packages over our RPC (one token, one wallet), `GET /v1/names/:name`, SKR first, chip badge, Settings → Seeker; `alice.skr` watched and non-Seeker explanation on the S23+ release variant; positive Genesis check untested (no Seeker); 358 api tests, 278 mobile tests; `docs/evidence/phase-5.2-*` |
-| 5.3 | Settings and quality pass | ⬜ | | |
+| 5.3 | Settings and quality pass | ✅ | 2026-12-14 | D-048; licences (generated, checked) and privacy pages, dev area out of release, audit checklist ticked at font scale 1.0 and 1.5 on the S23+ release variant, haptics, token-text cleaning (deployed), alarm icons; 362 api tests, 281 mobile tests; `docs/evidence/phase-5.3-*` |
 | 6.1 | Signed release APK | ⬜ | | |
 | 6.2 | Brand assets and screenshots | ⬜ | | |
 | 6.3 | README and public repository | ⬜ | | |
 | 6.4 | Demo video | ⬜ | | |
 | 6.5 | Final check and submission | ⬜ | | |
+
+## Phase 5.3 audit checklist
+
+Checked on the Galaxy S23+ (One UI, Android 17) on 2026-12-14. Release variant for every screen at font scale 1.0
+and 1.5 (`settings put system font_scale`, restored to 1.0, owner approved); the debug build only for the forced
+data states (Settings → Developer → "Data screens show"). Evidence in `docs/evidence/phase-5.3-*`
+("large" = font scale 1.5). "n/a" = the screen has no such thing.
+
+| Screen | Four states (loading · empty · error + retry · offline/stale) | CoinGecko attribution | Accessibility labels | Large font (1.5) | Screenshots |
+|---|---|---|---|---|---|
+| Welcome | ✅ sample list: skeleton, empty, error + retry, offline banner with the list's age (same component as Settings, seen offline there) | ✅ | ✅ buttons have text; no icon-only control | ✅ | `welcome`, `large-welcome` |
+| Sign in | n/a (no data) | n/a | ✅ | ✅ wallet card no longer repeats the address | `sign-in`, `large-sign-in` |
+| Portfolio | ✅ all four seen (loading, empty, error, offline + refresh-failed age) | ✅ in every state (added to loading and error) | ✅ rows read as one sentence; wallet chip labelled | ✅ rows keep 72 dp; money stays on one line; title and chip may wrap | `portfolio`, `portfolio-loading`, `-empty`, `-error`, `-offline`, `large-portfolio` |
+| Token detail | ✅ all four seen; chart has its own loading / empty / error, offline covered by the screen banner | ✅ in every state (added to loading and error) | ✅ ⓘ buttons labelled; pool and PnL lines are one focus stop each | ✅ back bar grows with a two-line title; alarm type tabs stay on one line | `token`, `token-bottom`, `token-loading`, `-empty`, `-error`, `-offline`, `large-token`, `large-token-chart`, `large-token-alarm` |
+| Exit | ✅ quote skeleton, failure + "Try again", position skeleton (new), offline banner on the form (new, seen in airplane mode) | ✅ on the form (result screens show only Jupiter / chain amounts) | ✅ refresh labelled; quote lines one focus stop each | ✅ amounts stay on one line, the route wraps | `exit`, `exit-offline`, `large-exit`, `large-exit-quote` |
+| Alarms | ✅ armed and history: skeleton, empty, error + retry, offline (built and seen in 4.4) | ✅ | ✅ pending buttons keep their label; rows are one press target | ✅ | `alarms`, `alarms-history`, `large-alarms` |
+| Alarm (full screen) | ✅ "alarm gone" state; local data, now says when it fired | ✅ when it shows numbers | ✅ assertive headline | ✅ chips wrap | `alarm-screen`, `large-alarm-screen` |
+| Settings | ✅ Seeker: "Checking", failure note + "Try again" (new, code only — not forced on the phone); samples offline seen; delivery check is read from the phone (no network states) | ✅ | ✅ switch rows read as switches | ✅ | `settings-top`, `settings-about`, `samples-offline`, `large-settings`, `large-settings-delivery`, `large-settings-about` |
+| Settings → Open-source licences | n/a (generated list, static) | n/a | ✅ rows read name, version, licence; links say they open the browser | ✅ | `licences`, `large-licences-end` |
+| Settings → Privacy | n/a (static) | n/a | ✅ | ✅ | `privacy`, `large-privacy-end` |
+| Widget (home screen) | ✅ checked in 5.1 (values, none, empty, offline age) | ✅ | n/a (no controls besides tap) | ✅ small widget at 1.5 on the phone | `large-widget-small` (+ 5.1 evidence) |
+| Developer area | removed from release builds: `exit://dev/gallery` lands on Portfolio; no Developer section in Settings | — | — | — | `portfolio` (after the link), `settings-about` |
+
+Also in this pass: haptics (DESIGN §7) — light on primary actions, warning when the alarm opens, success on a
+completed exit (`phase-5.3-haptics.txt`, from the phone's vibrator log); real token icons on alarm rows and the alarm
+screen; token symbols, names and pool labels cleaned of bidi controls and HTML entities on the server (deployed,
+`phase-5.3-live-text-check.txt`); unused `@solana-mobile/skr-*` packages removed from the app.
 
 ## Waiting on the owner
 
@@ -92,6 +118,17 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (5.3) Changing the phone's font size restarts Exit (activity recreated); a screen held only in memory is lost.
+- (5.3) `cmd connectivity airplane-mode enable|disable` toggles airplane mode over adb (owner approved, ~45 s); adb over
+  USB and `adb reverse` keep working. argent's `network-conditions` does not work on a physical phone.
+- (5.3) `dumpsys vibrator_manager` shows each vibration with its app, usage (TOUCH, MEDIA, ALARM) and the haptic
+  constant — the way to prove haptics without feeling the phone.
+- (5.3) An incoming call can take the screen at any moment: a blind swipe may answer it (it happened once at 11:50).
+  Gestures now go through a check that Exit is the foreground app (`dumpsys activity activities` →
+  `topResumedActivity`) before each `input` command.
+- (5.3) The `no-control-regex` lint rule also fires on `\u0000` escapes, so the token-text pattern carries a
+  reasoned `eslint-disable-next-line`.
 
 - (5.2) The vitest pool for Workers maps `@solana/*` through their package.json `browser` field, and Kit's browser
   build refuses WebCrypto (`crypto.subtle.digest`, used to derive `.skr` name addresses) unless `isSecureContext` is
@@ -411,40 +448,57 @@ Record here anything a later session must know and that is not obvious from the 
 - 4.5 leftovers to check when possible: the alarm on the Redmi 10C (Android 13, MIUI Autostart) and, if the owner
   ever sets a PIN, that "Exit now" over the lock screen shows Android's unlock prompt.
 - On a cold start by the full-screen alarm the portfolio shows for a moment before the alarm screen; a blank
-  launch screen while an alarm is pending would hide it (5.3).
+  launch screen while an alarm is pending would hide it (looked at in 5.3, left: it touches the alarm's native
+  launch path, verified in 4.5, for a cosmetic gain).
 - The portfolio list (Level 0) and the detail (Level 1) still show different grades for some tokens (TAIL: tight vs
   no exit). 2.4 explains it on the detail (estimate line, D-034); the list itself could say "estimate" more
-  clearly — consider in 5.3.
+  clearly (looked at in 5.3, left: a copy change to the grade model is a product decision for the owner).
 - Negative cache for unknown mints (404s cost no credit but use the per-minute limit) if the poller or abuse makes
   it matter.
-- `@solana-mobile/skr-genesis-token` and `@solana-mobile/skr-domain` are still installed but unused after the
-  template hooks were removed (D-027); 5.2 decides whether the app needs them at all.
 
 - Portfolio header: the liquid card reads "You would leave 0.0 % behind"; consider a calmer line for a
   zero gap (still open after 2.2 — not seen with live wallets, which all had a gap).
 - Sample wallet C's no-exit tokens are worth $1–2; if they fall under $1 they hide as dust. Re-run the check in
   `docs/evidence/phase-2.5-sample-check.txt` before recording the demo (6.4) and swap a wallet if needed (D-032).
-- The sample picker's loading, error and empty states are built but were not seen on the phone (the list always
-  loaded); check them with the phone offline during 5.3.
-- 5.3: strip bidi control characters (U+202A–202E, U+2066–2069) and decode HTML entities in token symbols and
-  names in the backend, so spam tokens cannot spoof another name (seen while choosing samples, 2.5).
+- The sample picker's offline state was seen on the phone in 5.3 (cached list with its age); its loading, error and
+  empty states were not (they need a phone that never loaded the list, or a server without samples).
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
 - The alarm screen still reads the alarm from MMKV (the last 20 that reached the phone); it could fall back to
   `GET /v1/alarms/history` for an event that is not there (another phone, cleared storage).
-- Alarm rows and history rows show letter icons (`iconUrl={null}`): the alarm API has no icon URL. Could join the
-  portfolio's icons by mint in 5.3.
 - The poller does not know when a token migrates to a new pool between hourly list refreshes; a drained old pool
   then reads as a drop until the list refreshes. Acceptable for v1 (it is a real exit-liquidity loss for sellers).
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
 - 6.1: add the release keystore's SHA-256 to `ANDROID_CERT_FINGERPRINTS` (api/src/config/constants.ts); asset
   links are served since 3.5 with the debug key's (D-040). Before that they were missing. Today the Fake Wallet shows "Verification failed" and Phantom a red
   "This app's identity could not be verified. It may be impersonating another app." on Connect (D-031, D-035).
-- 5.3: haptics on a completed exit (DESIGN §7: "success on a completed exit") need `expo-haptics`, a new native
-  module; 3.4 did not add it (not in the phase's list). Also add light haptics on primary actions then.
 - Report upstream once the repository is public: wallet-ui 4.4.2 `convertSignInResult` base64-as-text bug, and
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 5.3 done: Settings and quality pass (D-048)
+- Built (mobile): Settings → About → Open-source licences (`scripts/build-licences.mjs` → `licences.generated.ts`,
+  `npm run licences`, checked by `npm run check`, unit test) and Privacy (`privacyCopy`, every line checked against the
+  code), pushed pages `about/licences`, `about/privacy`; developer routes behind `Stack.Protected guard={__DEV__}`;
+  audit fixes (attribution in every state, Seeker error + retry, sample list offline banner and empty state, Exit
+  offline banner and position skeleton, alarm "Fired …" time, grouped pool / PnL / quote lines, labelled pending
+  buttons, large-font layout fixes); haptics (`expo-haptics`); real icons on alarm rows and the alarm screen
+  (`lib/holding-preview.ts`); unused `@solana-mobile/skr-*` removed.
+- Built (api): `domain/token-text.ts` cleans symbols, names and pool labels from CoinGecko (bidi controls, zero-width,
+  controls, HTML entities). Deployed (version `bf085548`); live sample portfolios show no hidden characters.
+- Verified on the Galaxy S23+: every screen on the release variant at font scale 1.0 and 1.5 (owner approved, restored
+  to 1.0), data states on the debug build, Exit and the sample list offline in airplane mode (owner approved, ~45 s,
+  turned off), `exit://dev/gallery` lands on Portfolio in release, haptics in the vibrator log. The owner approved
+  signing out for the Welcome / Sign in screenshots and signed in again; the push device is registered again and
+  the Bonk rule is armed. Checklist: "Phase 5.3 audit checklist" above.
+- Incident: at 11:50 one of Claude's swipes probably answered an incoming WhatsApp call that had taken the screen;
+  Claude stopped, asked the owner, and found the call already ended. Gestures are now guarded (see facts).
+  Later a tap opened the attribution link, which started the CoinGecko app; the guard stopped the next gestures and
+  Exit was brought back. Nothing was done in either app.
+- Not verified on the phone: the Seeker block's error state (needs the profile request to fail with nothing cached),
+  the sample list's loading / error / empty states, the wide widget at font scale 1.5, the Redmi 10C.
+- Checks: `api` `npm run check` green (362 tests, 4 new), `mobile` `npm run check` green (281 tests, 3 new),
+  `check-secrets.sh` clean.
 
 ### 2026-12-14 — Phase 5.2 done: Seeker features (D-047)
 - Built (api): `services/sgt.ts`, `services/skr.ts` (Solana Mobile's `skr-genesis-token` 1.0.1 and `skr-domain` 1.1.1

@@ -59,12 +59,22 @@ export function AlarmsUiDeliveryCard({ mode }: { mode: ViewMode }) {
         </Button>
       ) : null}
       {readOnly ? (
-        <Button isDisabled={busy} onPress={() => local.mutate()} variant="secondary">
+        <Button
+          accessibilityLabel={alarmsCopy.testButton}
+          isDisabled={busy}
+          onPress={() => local.mutate()}
+          variant="secondary"
+        >
           {local.isPending ? <Spinner size="sm" /> : alarmsCopy.testButton}
         </Button>
       ) : (
         <View className="gap-2">
-          <Button isDisabled={busy} onPress={() => remote.mutate()} variant="secondary">
+          <Button
+            accessibilityLabel={alarmsCopy.testButton}
+            isDisabled={busy}
+            onPress={() => remote.mutate()}
+            variant="secondary"
+          >
             {remote.isPending ? <Spinner size="sm" /> : alarmsCopy.testButton}
           </Button>
           <Button isDisabled={busy} onPress={() => local.mutate()} size="sm" variant="ghost">

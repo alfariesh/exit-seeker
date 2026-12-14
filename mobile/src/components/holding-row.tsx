@@ -78,8 +78,8 @@ export function HoldingRow({
       </View>
       <View className="items-end gap-1">
         {/* Same line box as the symbol, so both columns keep their two lines level. */}
-        <Money style={tightLineBox.body} value={exitValueUsd} weight="semibold" />
-        <Money color="muted" type="body-sm" value={paperValueUsd} />
+        <Money numberOfLines={1} style={tightLineBox.body} value={exitValueUsd} weight="semibold" />
+        <Money color="muted" numberOfLines={1} type="body-sm" value={paperValueUsd} />
       </View>
     </Pressable>
   )

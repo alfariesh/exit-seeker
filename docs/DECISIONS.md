@@ -1128,3 +1128,52 @@
   the placeholder RPC host with a 503 so no test touches the network.
 - **Untested:** a positive Genesis Token check through a real sign-in needs a real Seeker. Covered instead by unit
   tests on real mainnet mint bytes (`test/fixtures/sgt-*.json`) and the mainnet probe above; the README says so.
+
+## D-048 — Settings complete, release builds without the developer area, quality pass (Phase 5.3)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Open-source licences are generated, not typed.** `scripts/build-licences.mjs` reads the direct runtime
+  dependencies of `mobile/package.json` from the installed packages (name, version, `license`, repository) and writes
+  `mobile/src/features/settings/licences.generated.ts`, formatted with the app's Prettier. A package without a
+  `license` field is read from its licence file's heading (`react-native-wagmi-charts`: MIT). `npm run check` runs it
+  with `--check`, so a dependency change without `npm run licences` fails the check; a unit test refuses an unknown
+  licence. Only direct dependencies are listed: each source link leads to the package's own notices. Fonts (OFL 1.1)
+  and the Hugeicons Pro icons (paid licence, not open source, not in the public repository, D-026) have their own
+  notes on the screen.
+- **Privacy note in the app** (Settings → About → Privacy, `privacyCopy`). Every sentence is checked against the
+  code: what D1 stores at sign-in (ARCHITECTURE §4.2), the 60-second portfolio cache, which providers receive a wallet
+  address (CoinGecko for holdings, the RPC provider for the Seeker check and sending, Jupiter for quotes), FCM payloads
+  without addresses, secure storage for the session. It says plainly what removal exists today (delete a rule, sign
+  out removes the push token, uninstall) — there is no "delete everything" endpoint.
+- **Developer routes leave release builds** through a third `Stack.Protected guard={__DEV__}` in the root layout
+  (the screens' own `Redirect` stays as a second fence). The code is still in the bundle; it cannot be reached.
+- **Audit fixes** (checklist in PROGRESS.md): attribution also in the loading and error states of Portfolio and Token;
+  Seeker block gets an error note with "Try again"; the sample-wallet list shows the offline banner with the list's
+  age and a proper empty state; Exit shows the offline banner on its form and a skeleton while the position loads;
+  the full-screen alarm says when it fired; pool, PnL and quote lines are one focus stop each; buttons that turn into
+  a spinner keep their label for screen readers; large fonts: the back bar and wallet chip grow instead of clipping,
+  a tab title and its trailing chip wrap, row money stays on one line, row symbols shrink before their chips.
+  `SettingRow` gained `trailing: { kind: 'none' }` in place of an empty value.
+- **Haptics with `expo-haptics` ~58.0.8** (DESIGN §7; new native module, no duplicate of a template library).
+  `src/lib/haptics.ts`: Android's own constants through `performAndroidHapticsAsync` as the Expo docs advise —
+  `Virtual_Key` on primary actions, `Confirm` on a completed exit — and `notificationAsync(Warning)` when the alarm
+  screen opens (the ringing service's own vibration takes over a moment later). Seen in the phone's vibrator log.
+- **Token text cleaned on the server** (`domain/token-text.ts`): bidi embeddings/overrides/isolates, zero-width
+  characters, the BOM and C0/C1 controls are removed and HTML entities decoded (decoding first, so an encoded control
+  is removed too) for every symbol, name, pool label and DEX name where CoinGecko data enters (`services/coingecko.ts`,
+  `services/token-data.ts`). Text left empty falls back to the existing short-mint label.
+- **Icons on alarm rows and the alarm screen** come from the wallet's portfolio already on the phone
+  (`lib/holding-preview.ts`, shared with the token screen's preview); the alarm API still carries none.
+- **Removed** `@solana-mobile/skr-domain` and `@solana-mobile/skr-genesis-token` from `mobile/` (unused since D-027;
+  the backend owns the Seeker checks, D-047).
+- **Large-font fixes found on the phone:** the alarm type tabs shrink their label to one line; quote amounts stay on
+  one line (shrinking slightly) while the route, which is words, wraps beside a fixed label.
+- **Accepted as is:** Holding rows keep their fixed 72 dp (DESIGN §4, list performance); checked at font scale 1.5 on
+  the S23+. The token chart has no banner of its own: the screen-level offline banner covers it. The "Checking" text
+  in Settings → Seeker is the loading state of a single value. The delivery check has no data states: it is read
+  synchronously from the phone. Exit's success, failure and progress screens carry no attribution because they show
+  only Jupiter and on-chain amounts.
+- **Known:** changing the phone's font size restarts Exit (Android recreates the activity; `fontScale` is not in the
+  activity's `configChanges`). The session and data are kept, but a screen held only in memory — Sign in after
+  Connect — is lost and Connect must be repeated. Left as is: rare, and changing `configChanges` would need a config
+  plugin and a check that every text re-measures.

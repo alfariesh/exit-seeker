@@ -27,6 +27,7 @@ export const settingsCopy = {
   seekerNoteNotFound: (slots: number, seekerSlots: number) =>
     `No Seeker Genesis Token was found in this wallet, so it has the normal ${slots} alarm slots. Verified Seeker owners get ${seekerSlots}: sign in with the wallet that holds your Seeker's Genesis Token. Checked each time you sign in.`,
   seekerNoteUnknown: 'The Seeker check shows here once Exit reaches its server.',
+  seekerNoteFailed: (reason: string) => `The Seeker check could not be loaded. ${reason}`,
   seekerNoteSignedOut: (slots: number, seekerSlots: number) =>
     `Sign in with your wallet to check for a Seeker Genesis Token. Verified Seeker owners get ${seekerSlots} alarm slots instead of ${slots}.`,
 
@@ -52,8 +53,9 @@ export const settingsCopy = {
   aboutData: 'Market data',
   aboutVersion: 'Version',
   aboutLicences: 'Open-source licences',
+  aboutLicencesDescription: (count: number) => `${count} packages the app is built with`,
   aboutPrivacy: 'Privacy',
-  aboutLater: 'Added before release',
+  aboutPrivacyDescription: 'What Exit keeps and what it never sees',
 
   developer: 'Developer',
   developerNote: 'Development builds only.',
@@ -67,6 +69,53 @@ export const settingsCopy = {
   devDiagnostics: 'Diagnostics',
   devWalletTools: 'Wallet tools',
   devCluster: 'Cluster',
+}
+
+export const licencesCopy = {
+  title: 'Open-source licences',
+  intro:
+    'Exit is built on these open-source packages. Each name opens its source, where the full licence text and the licences of its own dependencies are kept.',
+  packages: 'Packages',
+  noLink: 'No public source link',
+  a11yRow: (name: string, version: string, licence: string) => `${name}, version ${version}, ${licence} licence`,
+  a11yHint: 'Opens the source in the browser',
+  fontsTitle: 'Fonts',
+  fontsBody: 'Inter and Zen Dots, under the SIL Open Font License 1.1.',
+  iconsTitle: 'Icons',
+  iconsBody: 'Hugeicons Pro, used under a paid licence. Not open source; not included in the public source code.',
+}
+
+// The privacy note (Settings → About → Privacy). Every sentence must stay true to the code: ARCHITECTURE.md §4.2
+// (what the server stores) and §10 (security model).
+export const privacyCopy = {
+  title: 'Privacy',
+  intro: 'Exit has no accounts, no email, no ads and no analytics. This is everything it handles.',
+  sections: [
+    {
+      title: 'Your wallet keys',
+      body: 'Exit never sees your seed phrase or private keys. Signing happens in your wallet app, and only after you approve it there.',
+    },
+    {
+      title: 'What Exit stores on its server',
+      body: 'When you sign in: your wallet address, whether it holds a Seeker Genesis Token, its .skr name, the alarm rules you arm (token, rule and your position size), the alarms that fired, and this phone’s push token, model and app version. Sign-in proves the wallet is yours; it moves nothing and costs nothing.',
+    },
+    {
+      title: 'Watching and sample wallets',
+      body: 'A watched or sample address is sent to the Exit server to load its holdings. The answer is kept for about a minute to save requests, then thrown away. It is not stored with anything about you.',
+    },
+    {
+      title: 'Who else is involved',
+      body: 'To answer, the Exit server sends the address to CoinGecko for holdings, prices and pool data, to a Solana RPC provider to check for a Seeker Genesis Token and to send a sale, and to Jupiter for a sale quote. Firebase Cloud Messaging delivers alarms; an alarm carries no wallet address.',
+    },
+    {
+      title: 'On this phone',
+      body: 'Your sign-in session is kept in the phone’s secure storage. The last portfolio, your settings and the widget’s numbers are kept in the app’s own storage.',
+    },
+    {
+      title: 'Removing your data',
+      body: 'Deleting a rule on the Alarms tab removes it from the server. Signing out stops alarms reaching this phone and removes its push token. Uninstalling Exit removes everything kept on the phone.',
+    },
+  ],
 }
 
 export const dataStateCopy: Record<DevDataState, string> = {

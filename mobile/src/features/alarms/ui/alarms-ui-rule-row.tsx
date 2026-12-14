@@ -6,6 +6,7 @@ import { Typography } from 'heroui-native/text'
 import { Pressable, View } from 'react-native'
 
 import { TokenIcon } from '@/components/token-icon'
+import { useHoldingIcon } from '@/lib/holding-preview'
 import type { AlarmRule } from '@/lib/api/contract'
 import { formatChartTime } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
@@ -23,6 +24,7 @@ type AlarmsUiRuleRowProps = {
 /** One armed rule: the token, what it watches for, how loud it is, whether it is paused, and its switch. */
 export function AlarmsUiRuleRow({ rule, isEnabled, isDisabled, onToggle }: AlarmsUiRuleRowProps) {
   const ripple = useThemeColor('surface-tertiary')
+  const iconUrl = useHoldingIcon(rule.mint)
   const now = useNow()
   const pausedUntil = snoozedUntil(rule, now)
 
@@ -34,10 +36,10 @@ export function AlarmsUiRuleRow({ rule, isEnabled, isDisabled, onToggle }: Alarm
         className="min-h-18 flex-1 flex-row items-center gap-3 py-3 pl-4"
         onPress={() => router.push({ pathname: '/token/[mint]', params: { mint: rule.mint } })}
       >
-        <TokenIcon iconUrl={null} symbol={rule.symbol} />
+        <TokenIcon iconUrl={iconUrl} symbol={rule.symbol} />
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-2">
-            <Typography numberOfLines={1} weight="semibold">
+            <Typography className="shrink" numberOfLines={1} weight="semibold">
               {rule.symbol}
             </Typography>
             <Chip

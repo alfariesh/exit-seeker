@@ -1,0 +1,7 @@
+Phase 5.3 — haptics on the Galaxy S23+ (release variant), from 'adb shell dumpsys vibrator_manager'
+Tap on Token → Exit position at 11:49:13 WIB:
+12-14 11:49:13.328 |   effect |             finished | duration:   137ms | start: 11:49:13.330 | end: 11:49:13.465 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: TOUCH | com.exitapp.mobile (uid=10576, deviceId=0) | reason: performHapticFeedback(constant=1): ViewRootImpl#performHapticFeedback | played: SemHaptic: mType=50038, mMagnitude=-1, mScale=1.000000 | original: null
+
+Ring on this phone only at 11:50:01 WIB — the warning haptic (usage MEDIA) starts, then the alarm's own vibration (usage ALARM) supersedes it:
+12-14 11:50:01.275 |   effect | cancelled_superseded | duration:   112ms | start: 11:50:01.276 | end: 11:50:01.386 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: MEDIA | com.exitapp.mobile (uid=10576, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00, startTime=-1),Step=40ms(amplitude=0.16, sta
+12-14 11:50:01.453 |   effect | ignored_for_higher_importance | duration:     0ms | start:              | end: 11:50:01.454 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | android (uid=1000, deviceId=0) | reason: Notification (com.exitapp.mobile 10576)  | played: [Step=0ms(amplitude=0.00, sta

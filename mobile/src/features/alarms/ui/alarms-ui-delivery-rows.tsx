@@ -28,7 +28,7 @@ const labels: Record<DeliveryRow['status'], string> = {
 export function AlarmsUiDeliveryRows() {
   const { rows } = useDeliveryHealth()
   if (!rows) {
-    return <SettingRow icon="warning" title={alarmsCopy.healthUnavailable} trailing={{ kind: 'value', text: '' }} />
+    return <SettingRow icon="warning" title={alarmsCopy.healthUnavailable} trailing={{ kind: 'none' }} />
   }
   return (
     <>

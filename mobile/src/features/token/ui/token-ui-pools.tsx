@@ -26,7 +26,7 @@ export function TokenUiPools({ pools, isUnavailable }: { pools: TokenPool[]; isU
       {pools.map((pool, index) => (
         <Fragment key={pool.address}>
           {index > 0 ? <ListDivider inset="full" /> : null}
-          <View className="min-h-14 flex-row items-center justify-between gap-3 px-4 py-2">
+          <View accessible className="min-h-14 flex-row items-center justify-between gap-3 px-4 py-2">
             <View className="flex-1 gap-0.5">
               <Typography numberOfLines={1} type="body-sm" weight="semibold">
                 {pool.dexName}

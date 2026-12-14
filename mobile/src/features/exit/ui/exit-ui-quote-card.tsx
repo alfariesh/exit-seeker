@@ -13,14 +13,25 @@ import { routeLabel } from '../util/exit-quote'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
-function QuoteLine({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
+/** A labelled line. `isTextValue` is for words (the route): they wrap beside a label that keeps its width. */
+function QuoteLine({
+  label,
+  value,
+  note,
+  isTextValue,
+}: {
+  label: string
+  value: ReactNode
+  note?: string
+  isTextValue?: boolean
+}) {
   return (
-    <View className="gap-0.5 px-4 py-3">
+    <View accessible className="gap-0.5 px-4 py-3">
       <View className="flex-row items-center justify-between gap-3">
-        <Typography color="muted" type="body-sm">
+        <Typography className={isTextValue ? 'shrink-0' : 'shrink'} color="muted" type="body-sm">
           {label}
         </Typography>
-        <View className="shrink items-end">{value}</View>
+        <View className={isTextValue ? 'flex-1 items-end' : 'shrink items-end'}>{value}</View>
       </View>
       {note ? (
         <Typography color="muted" type="body-xs">
@@ -31,9 +42,18 @@ function QuoteLine({ label, value, note }: { label: string; value: ReactNode; no
   )
 }
 
-function Value({ children }: { children: string }) {
+/** An amount never breaks across lines: with a large system font it shrinks a little instead. Words may wrap. */
+function Value({ children, isText }: { children: string; isText?: boolean }) {
   return (
-    <Typography align="end" style={tabularNums} type="body-sm" weight="semibold">
+    <Typography
+      adjustsFontSizeToFit={!isText}
+      align="end"
+      minimumFontScale={0.7}
+      numberOfLines={isText ? undefined : 1}
+      style={tabularNums}
+      type="body-sm"
+      weight="semibold"
+    >
       {children}
     </Typography>
   )
@@ -77,15 +97,16 @@ export function ExitUiQuoteCard({ quote, symbol }: { quote: ExitQuote; symbol: s
     <QuoteLine
       key="fees"
       label={exitCopy.fees}
-      note={`${
-        quote.fees.gasless ? exitCopy.feesGasless(jupiterFee) : exitCopy.feesDetail(jupiterFee, network)
-      }. ${exitCopy.noExitFee}`}
+      note={exitCopy.feesNote(
+        quote.fees.gasless ? exitCopy.feesGasless(jupiterFee) : exitCopy.feesDetail(jupiterFee, network),
+      )}
       value={<Value>{formatUsd(quote.fees.totalUsd)}</Value>}
     />,
     <QuoteLine
+      isTextValue
       key="route"
       label={exitCopy.route}
-      value={<Value>{route ? exitCopy.routeVia(route) : exitCopy.routeUnknown}</Value>}
+      value={<Value isText>{route ? exitCopy.routeVia(route) : exitCopy.routeUnknown}</Value>}
     />,
   ]
 

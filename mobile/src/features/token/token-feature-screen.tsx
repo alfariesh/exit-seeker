@@ -82,8 +82,18 @@ export function TokenFeatureScreen({ mint }: { mint: string }) {
             onScroll={onScroll}
             showsVerticalScrollIndicator={false}
           >
-            {view.status === 'loading' ? <TokenUiSkeleton /> : null}
-            {view.status === 'error' ? <ErrorState message={view.message} onRetry={view.retry} /> : null}
+            {view.status === 'loading' ? (
+              <View className="gap-6">
+                <TokenUiSkeleton />
+                <CoinGeckoAttribution />
+              </View>
+            ) : null}
+            {view.status === 'error' ? (
+              <View>
+                <ErrorState message={view.message} onRetry={view.retry} />
+                <CoinGeckoAttribution />
+              </View>
+            ) : null}
             {view.status === 'ready' && view.isOffline ? <OfflineBanner updatedAt={view.updatedAt} /> : null}
             {view.status === 'ready' && view.refreshError ? (
               <RefreshFailed message={view.refreshError} updatedAt={view.updatedAt} />

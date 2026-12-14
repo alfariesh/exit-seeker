@@ -11,6 +11,7 @@ import { z } from 'zod'
 import { Icon } from '@/components/icon/icon'
 import type { Holding } from '@/lib/api/contract'
 import { persistentAtom } from '@/lib/storage'
+import { haptics } from '@/lib/haptics'
 import { alarmsCopy } from './alarms-copy'
 import { requestNotificationPermission } from './data-access/alarm-notifications'
 import { alarmRuleErrorMessage, useAlarmRuleActions, useAlarmRulesView } from './data-access/use-alarms'
@@ -26,7 +27,7 @@ function markAnswered(address: string) {
 
 function joinSymbols(symbols: string[]): string {
   if (symbols.length <= 1) return symbols.join('')
-  return `${symbols.slice(0, -1).join(', ')} and ${symbols[symbols.length - 1]}`
+  return alarmsCopy.listAnd(symbols.slice(0, -1).join(', '), symbols[symbols.length - 1] ?? '')
 }
 
 /**
@@ -104,7 +105,15 @@ export function AlarmsFeatureArmOffer({ address, holdings }: { address: string; 
         </View>
       </View>
       <View className="gap-2">
-        <Button isDisabled={arm.isPending} onPress={() => arm.mutate(picks)} variant="primary">
+        <Button
+          accessibilityLabel={alarmsCopy.offerConfirm}
+          isDisabled={arm.isPending}
+          onPress={() => {
+            haptics.primary()
+            arm.mutate(picks)
+          }}
+          variant="primary"
+        >
           {arm.isPending ? <Spinner size="sm" /> : alarmsCopy.offerConfirm}
         </Button>
         <Button isDisabled={arm.isPending} onPress={() => markAnswered(address)} size="sm" variant="ghost">

@@ -1,13 +1,15 @@
 import { ListGroup } from 'heroui-native/list-group'
 import { Skeleton } from 'heroui-native/skeleton'
-import { Typography } from 'heroui-native/text'
 import { View } from 'react-native'
 
+import { EmptyState } from '@/components/empty-state'
 import { ErrorState } from '@/components/error-state'
 import { ListDivider } from '@/components/list-divider'
+import { OfflineBanner } from '@/components/offline-banner'
 import { SettingRow } from '@/components/setting-row'
 import type { SampleWallet } from '@/lib/api/contract'
 import { apiErrorMessage } from '@/lib/copy'
+import { useIsOnline } from '@/lib/query-network'
 import { shortAddress } from '@/lib/solana-address'
 import { useViewMode } from '@/lib/view-mode'
 import { isCurrentSample, useSampleWallets } from '../data-access/use-sample-wallets'
@@ -22,6 +24,7 @@ const SKELETON_ROWS = [0, 1, 2]
 export function SamplesUiList({ onPick }: { onPick: (wallet: SampleWallet) => void }) {
   const mode = useViewMode()
   const query = useSampleWallets()
+  const isOnline = useIsOnline()
 
   if (query.data === undefined) {
     if (query.isError) {
@@ -47,29 +50,33 @@ export function SamplesUiList({ onPick }: { onPick: (wallet: SampleWallet) => vo
 
   if (query.data.length === 0) {
     return (
-      <Typography className="py-4" color="muted" type="body-sm">
-        {samplesCopy.empty}
-      </Typography>
+      <View className="rounded-3xl bg-surface">
+        <EmptyState description={samplesCopy.empty} icon="sampleWallets" title={samplesCopy.emptyTitle} />
+      </View>
     )
   }
 
   return (
-    <ListGroup>
-      {query.data.map((wallet, index) => {
-        const isCurrent = isCurrentSample(mode, wallet)
-        return (
-          <View key={wallet.address}>
-            {index > 0 ? <ListDivider inset="icon" /> : null}
-            <SettingRow
-              description={`${wallet.note} · ${shortAddress(wallet.address)}`}
-              icon="sampleWallets"
-              onPress={() => onPick(wallet)}
-              title={wallet.label}
-              trailing={isCurrent ? { kind: 'value', text: samplesCopy.current } : { kind: 'chevron' }}
-            />
-          </View>
-        )
-      })}
-    </ListGroup>
+    <View className="gap-2">
+      {/* Offline, the list on screen is the one kept from the last visit: say how old it is. */}
+      {!isOnline ? <OfflineBanner updatedAt={query.dataUpdatedAt} /> : null}
+      <ListGroup>
+        {query.data.map((wallet, index) => {
+          const isCurrent = isCurrentSample(mode, wallet)
+          return (
+            <View key={wallet.address}>
+              {index > 0 ? <ListDivider inset="icon" /> : null}
+              <SettingRow
+                description={`${wallet.note} · ${shortAddress(wallet.address)}`}
+                icon="sampleWallets"
+                onPress={() => onPick(wallet)}
+                title={wallet.label}
+                trailing={isCurrent ? { kind: 'value', text: samplesCopy.current } : { kind: 'chevron' }}
+              />
+            </View>
+          )
+        })}
+      </ListGroup>
+    </View>
   )
 }

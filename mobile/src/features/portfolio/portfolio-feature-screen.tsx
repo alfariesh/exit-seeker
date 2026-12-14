@@ -194,8 +194,20 @@ function Header({ mode, view }: { mode: ViewMode; view: DataView<Portfolio> }) {
 /** What fills the list when there are no rows: loading, error or empty. */
 function PortfolioBody({ view }: { view: DataView<Portfolio> }) {
   const sampleSheet = useRef<BottomSheetRef>(null)
-  if (view.status === 'loading') return <PortfolioUiRowsSkeleton />
-  if (view.status === 'error') return <ErrorState message={view.message} onRetry={view.retry} />
+  if (view.status === 'loading')
+    return (
+      <View>
+        <PortfolioUiRowsSkeleton />
+        <CoinGeckoAttribution />
+      </View>
+    )
+  if (view.status === 'error')
+    return (
+      <View>
+        <ErrorState message={view.message} onRetry={view.retry} />
+        <CoinGeckoAttribution />
+      </View>
+    )
   return (
     <Animated.View entering={enterFade()}>
       {/* Every holding may be dust: then the switch to show them is the only way to see anything. */}

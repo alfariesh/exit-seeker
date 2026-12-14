@@ -40,8 +40,8 @@ export function TokenUiPnl({ pnl, isUnavailable }: { pnl: TokenPnl | null; isUna
 
 function Line({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View className="min-h-12 flex-row items-center justify-between gap-3 px-4">
-      <Typography color="muted" type="body-sm">
+    <View accessible className="min-h-12 flex-row items-center justify-between gap-3 px-4 py-2">
+      <Typography className="shrink" color="muted" type="body-sm">
         {label}
       </Typography>
       <View className="flex-row items-baseline gap-2">{children}</View>

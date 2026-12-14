@@ -1,0 +1,4 @@
+Phase 5.3 — live check after deploy bf085548: holdings of the three sample wallets, any symbol or name with a hidden control character or an HTML entity is listed as suspicious.
+5 holdings; suspicious: [] ; sample: ['USDC', 'BITCAT', 'GNOME', 'SOL', '3zDY…o6NB']
+2 holdings; suspicious: [] ; sample: ['VJRA', 'SOL']
+100 holdings; suspicious: [] ; sample: ['SOL', 'SOL', 'WEIGHTS', 'ARBION', 'catmask', '1B']

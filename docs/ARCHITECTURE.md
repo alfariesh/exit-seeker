@@ -124,6 +124,8 @@ src/app/(tabs)/settings.tsx       features/settings SettingsFeatureScreen
 src/app/token/[mint].tsx          features/token TokenFeatureScreen
 src/app/exit/[mint].tsx           features/exit ExitFeatureScreen
 src/app/alarm/[eventId].tsx       features/alarms AlarmsFeatureRinging (full-screen modal)
+src/app/about/licences.tsx        features/settings SettingsFeatureLicences (generated list, D-048)
+src/app/about/privacy.tsx         features/settings SettingsFeaturePrivacy
 src/app/dev/gallery.tsx           component gallery (dev builds only)
 src/app/dev/diagnostics.tsx       backend health and app version (dev builds only)
 src/app/dev/wallet-actions.tsx    the template's sign / send tools (dev builds only)
@@ -133,7 +135,9 @@ src/app/dev/cluster.tsx           the template's cluster settings (dev builds on
 There is no `src/app/index.tsx` redirect (D-027). The root Stack has two `Stack.Protected` groups keyed on the
 `viewMode` atom: with a wallet shown, `(tabs)`, `token`, `exit` and `alarm` exist; without one, `welcome` and
 `sign-in`. Each group needs `redirectTo` (`/welcome` and `/`): without it the router falls back to the first
-route by file name. Entering or leaving a wallet is therefore just `setViewMode(…)`.
+route by file name. Entering or leaving a wallet is therefore just `setViewMode(…)`. A third group, `guard={__DEV__}`, holds
+`dev`: in a release build the developer area does not exist and `exit://dev/…` lands on the first allowed screen
+(D-048).
 
 The tab bar lives in `(tabs)/_layout.tsx` as a sibling of the navigator (`tabBar={() => null}`), because the bar
 blurs the screens behind it and the blur needs them as a `GlassTarget` it can read, not as its parent. Each tab
