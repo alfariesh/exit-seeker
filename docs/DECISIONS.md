@@ -1051,3 +1051,45 @@
   Disturb **or** the main Do Not Disturb mode allows alarms (`getNotificationPolicy()`); the fix opens the Do Not
   Disturb page. Other modes (Samsung's "Relax", "Sleeping") need policy access to read and are not checked.
 - **Live check:** `docs/evidence/phase-4.5-live-check.txt`.
+
+## D-046 — Home-screen widget: two entries, a stored summary, clock time, tokens as hex (Phase 5.1)
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Two widget entries, one layout.** Android offers one default size per entry, so the plugin registers
+  `ExitWidgetSmall` (2×2) and `ExitWidgetWide` (4×2). Both are resizable and draw the same component, which picks
+  the small or wide arrangement from the width the launcher reports (wide from 250 dp).
+- **A stored summary, not the query cache.** ARCHITECTURE §8 said the handler reads the persisted portfolio. The
+  React Query cache is one large blob keyed by wallet and dust setting, restored asynchronously; the widget task
+  runs headless and must draw at once. The app writes a small summary (totals, weakest holding, server time —
+  copied, never recomputed) to its own MMKV store whenever a portfolio of the wallet on screen arrives.
+- **"Its age" is a clock time.** A widget is a still picture between updates (at best every 30 minutes with the app
+  closed). "2 min ago" would be false minutes later, so the widget prints "Updated 14:05" (the date is added on
+  another day). The widget does not dim values older than 15 minutes (DESIGN §7): nearly every drawing with the
+  app closed would be dimmed; the time says it instead.
+- **Weakest holding** = worst grade first (No exit, Trapped, Tight, Thin, Liquid), then the wider gap, then the
+  larger position; unpriced holdings are never picked. A comparison only — no money is combined in the app.
+- **Design (the owner asked for an impressive one).** DESIGN §6.9 said "text only". The widget keeps one line per
+  fact but adds the app's own signs: the Exit mark, the exit meter (green = what comes out, red = what stays) and
+  the grade chip, on a midnight gradient with Zen Dots amounts. §6.9 is rewritten to match.
+- **Colour literals.** The widget is rendered by Android from a picture and accepts only hex, so
+  `features/widget/util/widget-palette.ts` holds the sRGB values of the theme tokens — the one exception to "no hex
+  in components". `widget-palette.test.ts` converts the oklch tokens of `global.css` again and fails on drift.
+- **Attribution** ("Data by Coingecko API") is on both sizes, not only "where space allows".
+- **Large system fonts** grow the widget's text by at most 15 %: it cannot reflow, and cut-off amounts would be worse
+  than smaller ones. The height is judged in the text's own scale, so with large fonts the wide widget drops the
+  sentence under the meter instead of crowding.
+- **Text is fitted beforehand, not by Android.** A widget cuts text that does not fit. `util/widget-fit.ts`
+  estimates widths (Zen Dots amounts, Inter by kind of character) and the layout decides from them: the exit amount
+  takes the largest size that fits, the header time shrinks, "Paper " and the weakest holding's values are dropped
+  and a long symbol is shortened when a row is full. The estimates err on the safe side and are unit-tested.
+- **No fetch from the widget.** The 30-minute update and the push task redraw the last known values; they do not
+  call the backend (as ARCHITECTURE §8 specified). A background refresh is parked in PROGRESS.
+- **Library facts** (`react-native-android-widget` 0.26.1): its config plugin resolves paths from the working
+  directory, so prebuild must run inside `mobile/`; a `flex` child becomes an Android weight and keeps its natural
+  width, and forcing it with `width: 0` cut text that would have fitted, while `adjustsFontSizeToFit` shrank text to
+  its minimum inside such a row — both were dropped for the fitting above; files with widget JSX need
+  `'use no memo'` because the React Compiler is on; taps (`OPEN_APP`, `OPEN_URI`) never reach JavaScript; fonts load
+  by file name from the APK's `assets/fonts`, where expo-font already puts Inter and Zen Dots.
+- **One UI (Galaxy S23+, Android 17)** reports 188 × 218 dp for 2×2 and 401 × 218 dp for 4×2 and draws them at
+  0.833 of that; the picker shows the preview images of `assets/widget-preview/`, cut from the real widget with
+  made-up sample values ("Sample wallet A").
+

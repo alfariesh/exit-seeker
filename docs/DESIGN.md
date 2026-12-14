@@ -220,8 +220,16 @@ Sound and speech stop on any button. Readable at arm's length: headline `text-3x
 Sound and voice · Display (hide dust) · Sample wallets · About (attribution, version, licences, privacy).
 
 ### 6.9 Widget (Android home screen)
-Size 2 × 2 and 4 × 2. Dark surface, "EXIT" label, exit value (large), paper value (muted), gap, worst holding
-with its grade, updated time. No interactive controls. Text only — it must be legible at a glance.
+Size 2 × 2 and 4 × 2 (D-046). The app's dark room on the home screen: a quiet gradient from `surface-secondary` to
+`background` with a hairline of light on its edge, the Exit mark with the "EXIT" label, the estimated exit value
+(large, Zen Dots), the exit meter, paper value (muted), the gap, the weakest holding with its grade chip, and the
+clock time the values were current. 4 × 2 adds the gap sentence, the weakest holding's values, the wallet's label
+and the attribution on one line; 2 × 2 ends with the attribution. No controls: a tap opens the app, the
+weakest-holding row opens that token. Legible at a glance — one line per fact; a long amount is set smaller and a
+full row drops its least important detail instead of cutting text off. A shorter widget, or large system fonts,
+drops the gap sentence first, then the weakest holding. Without values it invites to open Exit; it never shows a
+blank "Loading". Colours are the theme tokens
+as hex (`widget-palette.ts`), the only place besides `global.css` with colour literals.
 
 ## 7. States, motion, feedback
 

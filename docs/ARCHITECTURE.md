@@ -419,10 +419,29 @@ sample mode) and remote (`POST /v1/alarms/test`, proves the whole push path).
 
 ## 8. Home-screen widget
 
-`react-native-android-widget` with a config plugin entry (`ExitWidget`, 2×2 and 4×2). The widget task handler
-reads the last persisted portfolio summary from MMKV and renders it. Updates: on app foreground, after every
-portfolio refresh, from the push background task, and every 30 min (`updatePeriodMillis = 1800000`, the Android
-minimum). It always renders the last known values with their age. Tap → `exit://` deep link.
+`react-native-android-widget` with two config-plugin entries in `app.json`: `ExitWidgetSmall` (2×2) and
+`ExitWidgetWide` (4×2). Both can be resized; the layout follows the size the launcher reports, not the entry's name.
+Code in `features/widget` (D-046):
+
+- **Summary.** After every portfolio refresh of the wallet on screen the app writes a small summary — the totals,
+  the weakest holding and the server's time, all as the backend sent them — to the widget's own MMKV store
+  (`exit-widget`) and redraws (`use-widget-sync.ts`, started by the root layout). Another wallet replaces it from
+  that wallet's cached portfolio; leaving the wallet (sign out) clears it.
+- **Drawing.** The widget task handler (`widget-task.ts`, registered at start by `index.js`) reads the summary and
+  renders it, also with the app closed. `util/widget-view.ts` formats every string with `lib/format.ts`;
+  `ui/widget-ui-exit.tsx` only lays them out, with the library's own building blocks and no hooks
+  (`'use no memo'`). A widget cuts text instead of wrapping it, so `util/widget-fit.ts` estimates widths and the
+  layout picks sizes and drops details beforehand; the height and the phone's font size decide how many lines are
+  shown. Colours are the theme tokens as hex (`util/widget-palette.ts`, checked against `global.css` by a unit
+  test).
+- **Updates:** on app start and foreground, after every portfolio refresh, when the wallet on screen changes, from
+  the push background task, and every 30 min (`updatePeriodMillis = 1800000`, the Android minimum). No update
+  fetches: the widget always renders the last known values with the clock time they were current, or an
+  invitation to open Exit when there are none.
+- **Taps** are handled by Android without JavaScript: the widget opens the app (`OPEN_APP`), the weakest-holding
+  row opens that token (`OPEN_URI` → `exit://token/<mint>`).
+- **Picker previews** (`previewImage` in `app.json`) are `assets/widget-preview/*.png`: the widget as drawn on the
+  phone with made-up values.
 
 ## 9. Seeker features
 

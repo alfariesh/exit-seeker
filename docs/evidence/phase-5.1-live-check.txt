@@ -1,0 +1,39 @@
+Phase 5.1 — Home-screen widget: live check on the Galaxy S23+ (RRCW3043Z7L, Android 17 / SDK 37, One UI),
+2026-12-14. Owner mode, Solflare wallet DVLt…WVuy (Bonk + SOL, about $4.47).
+Layout states were checked on a debug build (own Metro, port 8090): made-up summaries were written to the widget's
+store from the debugger. The "Done when" checks were then repeated on the release variant (debug-signed,
+arm64-v8a, installed 10:49 WIB over the debug build, data kept). Read from the phone with adb: screencap,
+dumpsys window / appwidget / activity, pidof.
+
+Layout (debug build)                                                        phase-5.1-widget-states.jpg
+ The sheet shows, top to bottom, small (2x2) left and wide (4x2) right:
+ 1. the real wallet; 2. sample values (Trapped; also the picker previews); 3. extreme values ($9,876,543 of
+ $12,345,679, 100 % gap, a 19-character symbol, "No exit", a time on another day) — the amount is set smaller,
+ the symbol shortened, nothing cut; 4. a "Tight" holding; 5. empty wallet; 6. no wallet yet; 7. drawn as with
+ the phone's largest text (capped at +15 %): the small header time shrinks, the wide widget drops the gap
+ sentence; 8. and 9. the arrangements for shorter widgets (drawn at this launcher's height, so with spare room).
+ One UI reports 188 x 218 dp (2x2) and 401 x 218 dp (4x2) and draws them at 0.833.
+ Not checked: a real resize on the home screen, another launcher, the phone's font setting itself (a phone
+ setting; simulated through the widget's own input instead).
+
+Done when (release variant)
+ 1. Both sizes can be added: the picker lists "Exit / 2" with "Exit value 2X2" and "Exit value, wide 4X2",
+    each with its preview picture.                                           phase-5.1-widget-picker.png
+    With the app's process stopped (pidof empty) "Exit value" was added from the picker: the new widget drew
+    the stored summary at once; a process had been started for it and no activity existed (dumpsys activity:
+    0 for the package) — the widget task runs with the app closed.          phase-5.1-added-with-app-closed.png
+    (That extra widget was removed again; the owner's home screen keeps one small and one wide widget.)
+ 2. Shows the last portfolio summary with its age: "$4.47 · Paper $4.48 · 0.1 % gap · Bonk Liquid ·
+    Updated 10:45", the values the app had shown at 10:45.
+ 3. Refreshes after an app refresh: the app was opened and pulled to refresh at 10:52; back on the home screen
+    both widgets read "Updated 10:52".                                       phase-5.1-widgets-after-refresh.png
+                                                                             phase-5.1-widget-small-home.png
+ 4. Opens the app when tapped: a tap on the wide widget and one on the small widget each brought
+    com.exitapp.mobile/.MainActivity to the front (Portfolio). With the process stopped, a tap on the wide
+    widget's "Weakest exit" row started the app on Bonk's token screen.     phase-5.1-weakest-row-opens-token.png
+    Back from that screen returns to the home screen (the app was started on the token screen).
+
+Also seen: after the install the widgets kept their picture and summary; a summary of another address (the
+made-up one) is replaced by the wallet on screen when the app comes to the front.
+Not verified: the 30-minute system update and the redraw from an alarm push (both call the same redraw as
+above; not waited for / not sent), the Redmi 10C (not connected), other launchers.

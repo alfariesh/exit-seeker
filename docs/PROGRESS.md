@@ -5,18 +5,21 @@
 
 ## Current state
 
-- **Next phase:** 5.1 (Home-screen widget). 4.5 is done (D-045): an alarm with the app closed and the phone locked
-  wakes the screen with the alarm screen, rings the tone and speaks the alarm on the alarm stream until a button;
-  Settings → Alarm delivery shows five live checks with Fix buttons. The S23+ Solflare wallet has one rule armed:
-  Bonk liquidity drop 25 % / 15 min / Alarm.
+- **Next phase:** 5.2 (Seeker features). 5.1 is done (D-046): two home-screen widgets, "Exit value" (2×2) and
+  "Exit value, wide" (4×2), show the last exit value, paper value, gap, weakest holding and the time they were
+  current; they redraw after every app refresh and with the app closed; a tap opens the app, the weakest-holding
+  row opens that token. 4.5 (D-045): alarm over the lock screen with tone and speech. The S23+ Solflare wallet
+  has one rule armed: Bonk liquidity drop 25 % / 15 min / Alarm.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 4.5 (2026-12-14 09:21 WIB), signed in with
+- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 5.1 (2026-12-14 10:49 WIB), signed in with
   Solflare (`DVLt…WVuy`), notifications allowed, registered for pushes; Exit's full-screen alerts allowed, battery
-  unrestricted and "Alarm sound" on (owner approved, left on).
+  unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
+  5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
+  widget.
   Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
   commit `5336c99` (D-039 glass, 3.4 Exit screen), installed 2026-12-13 19:40 WIB — runs without Metro. Signed in
   with the Fake Wallet (`4S3M…tZK5`, owner mode, empty).
@@ -57,7 +60,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 4.3 | The poller | ✅ | 2026-12-13 | D-043; cron every minute live, 35 runs / 0 errors / 0 missed, 1 E6 credit a minute; simulated alarm on the locked S23+ in ~1.5 s; 329 api tests; `docs/evidence/phase-4.3-*` |
 | 4.4 | Alarms tab and rule editor | ✅ | 2026-12-14 | D-044; create/edit/disable/delete, slot limit, simulated alarm in History and server snooze on the S23+ (release variant); 218 mobile tests; `docs/evidence/phase-4.4-*` |
 | 4.5 | Alarm-grade delivery | ✅ | 2026-12-14 | D-045; `modules/exit-alarm`: full-screen alarm over the lock screen in ~1.5 s with tone + speech, stops on any button, baseline when full-screen is denied, five live health rows (S23+, Android 17); 224 mobile tests; `docs/evidence/phase-4.5-*` |
-| 5.1 | Home-screen widget | ⬜ | | |
+| 5.1 | Home-screen widget | ✅ | 2026-12-14 | D-046; `features/widget` with `react-native-android-widget` 0.26.1: 2×2 and 4×2 entries with picker previews, summary in MMKV `exit-widget`, redraw after refresh / wallet change / push / 30 min, taps open the app or the weakest token; all four checks on the S23+ release variant; 244 mobile tests; `docs/evidence/phase-5.1-*` |
 | 5.2 | Seeker features | ⬜ | | |
 | 5.3 | Settings and quality pass | ⬜ | | |
 | 6.1 | Signed release APK | ⬜ | | |
@@ -89,6 +92,16 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 
 ## Facts discovered during the build
 
+- (5.1) `react-native-android-widget` 0.26.1: the config plugin resolves font and preview paths from the working
+  directory — run `npx expo prebuild` inside `mobile/`. Fonts load by file name from the APK's `assets/fonts`
+  (expo-font already embeds Inter and Zen Dots). Widget files need `'use no memo'` (React Compiler).
+- (5.1) A widget cuts text that does not fit; a weighted child with `width: 0` cut text that fitted and
+  `adjustsFontSizeToFit` shrank text to its minimum, so `util/widget-fit.ts` sizes text from estimates (D-046).
+- (5.1) One UI (S23+) reports widget sizes 188 × 218 dp (2×2) and 401 × 218 dp (4×2), drawn at 0.833. The shell
+  cannot send `APPWIDGET_UPDATE` (protected broadcast): to see a redraw with the app closed, `am kill` the
+  process and add a widget from the picker, or wait for the 30-minute update.
+- (5.1) The debug build's widget task needs Metro; test widgets with the app closed on the release variant.
+- (5.1) A cold start from the widget's weakest-holding row opens the token screen alone: Back leaves the app.
 - (4.5) Expo SDK 58 links expo-notifications as a prebuilt Maven artifact (`host.exp.exponent:expo.modules.notifications`
   in its `local-maven-repo`), not a Gradle project: `project(':expo-notifications')` is not found. A local module
   compiles against the artifact.
@@ -376,6 +389,13 @@ Record here anything a later session must know and that is not obvious from the 
 
 ## Ideas parked for later (not in any phase)
 
+- 5.1 leftovers to check when possible: the widgets on the Redmi 10C / another launcher, a real resize on the
+  home screen, the 30-minute system update and the redraw from an alarm push (same redraw code as the checked
+  paths).
+- Widget ideas: fetch fresh values from the widget's own background update (now it only redraws the last known
+  values); an "Add widget" button in Settings (`requestPinAppWidget`); a portfolio under the token screen when
+  the app is started from the widget's weakest-holding row.
+- The widget picker shows the template's launcher icon next to "Exit" — replaced with the brand icon in 6.2.
 - 4.5 leftovers to check when possible: the alarm on the Redmi 10C (Android 13, MIUI Autostart) and, if the owner
   ever sets a PIN, that "Exit now" over the lock screen shows Android's unlock prompt.
 - On a cold start by the full-screen alarm the portfolio shows for a moment before the alarm screen; a blank
@@ -413,6 +433,23 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 5.1 done: home-screen widget (D-046)
+- Built: `features/widget` — two widget entries (`ExitWidgetSmall` 2×2, `ExitWidgetWide` 4×2) with picker preview
+  pictures, one layout that follows the reported size (gradient surface, Exit mark, Zen Dots amount, exit meter,
+  paper value, gap, weakest holding with grade chip, clock time, attribution); the summary store (MMKV
+  `exit-widget`) written on every successful portfolio fetch of the wallet on screen; the headless widget task;
+  redraw on app start/foreground, wallet change and from the push task; text fitted beforehand
+  (`util/widget-fit.ts`); "none" and "empty" messages; shorter-widget and large-font arrangements.
+- Verified on the Galaxy S23+: layouts in every state on a debug build with made-up summaries, then the four
+  "Done when" checks on the release variant — see `docs/evidence/phase-5.1-live-check.txt`.
+- Fixed during the session: clipped values in full rows (replaced Android's shrink-to-fit with our own fitting);
+  the small header time cut off and the wide widget crowded at the largest font size; a one-word second line in
+  the wide "no wallet yet" title.
+- Not verified: Redmi 10C (not connected) and other launchers; a real resize; the 30-minute update and the
+  push-triggered redraw; the phone's font-size setting itself (simulated).
+- Checks: `mobile` `npm run check` green (244 tests, 20 new); no `api/` change; `check-secrets.sh` clean (repo and
+  release APK). Disk was 7–8 GB free during the build (below the 15 GB the docs ask for); build folders deleted.
 
 ### 2026-12-14 — Phase 4.5 done: alarm-grade delivery (D-045)
 - Built: local module `mobile/modules/exit-alarm` (Kotlin) + `plugins/with-exit-alarm.js`: Firebase service that
