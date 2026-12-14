@@ -5,15 +5,15 @@
 
 ## Current state
 
-- **Next phase:** 4.4 (Alarms tab and rule editor). 4.3 is done (D-043): the poller runs every minute in production;
-  a simulated BONK drain reached the locked S23+ in about 1.5 s. A BONK `liquidity_drop` rule (30 %, 15 min) for the
-  S23+ Solflare wallet was armed directly in D1 for the test and is still armed — 4.4 will show it.
+- **Next phase:** 4.5 (Alarm-grade delivery). 4.4 is done (D-044): Alarms tab and token-screen rule editor are live
+  on the server, the first-run arm offer works, Snooze (alarm screen and notification button) pauses the rule on the
+  server. The S23+ Solflare wallet has one rule armed: Bonk liquidity drop 25 % / 15 min / Alarm.
 - **Build order (D-016):** 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 1.1 → 1.2 → 1.3 → 2.1 → 2.2 → **3.1 → 3.2** → 2.5 → 2.3 →
   2.4 → 3.3 → … in number order. "Next phase" always follows this order, not plain number order.
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 4.2 (2026-12-13 21:08 WIB), signed in with
+- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 4.4 (2026-12-14 08:47 WIB), signed in with
   Solflare (`DVLt…WVuy`), notifications allowed, registered for pushes.
   Redmi 10C — **release-variant** APK `com.exitapp.mobile` 0.1.0 (1), debug-signed, built from
   commit `5336c99` (D-039 glass, 3.4 Exit screen), installed 2026-12-13 19:40 WIB — runs without Metro. Signed in
@@ -53,7 +53,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 4.1 | Alarm rules API and push sending | ✅ | 2026-12-13 | D-041; Firebase `exit-alarm-6d866`, rules/devices/test push, 299 api tests, deployed; `docs/evidence/phase-4.1-live-check.txt` |
 | 4.2 | Notifications in the app (baseline alarm) | ✅ | 2026-12-13 | D-042; remote test ~1 s on the locked S23+, app swiped away, release variant; DND result recorded; `docs/evidence/phase-4.2-*` |
 | 4.3 | The poller | ✅ | 2026-12-13 | D-043; cron every minute live, 35 runs / 0 errors / 0 missed, 1 E6 credit a minute; simulated alarm on the locked S23+ in ~1.5 s; 329 api tests; `docs/evidence/phase-4.3-*` |
-| 4.4 | Alarms tab and rule editor | ⬜ | | |
+| 4.4 | Alarms tab and rule editor | ✅ | 2026-12-14 | D-044; create/edit/disable/delete, slot limit, simulated alarm in History and server snooze on the S23+ (release variant); 218 mobile tests; `docs/evidence/phase-4.4-*` |
 | 4.5 | Alarm-grade delivery | ⬜ | | |
 | 5.1 | Home-screen widget | ⬜ | | |
 | 5.2 | Seeker features | ⬜ | | |
@@ -86,6 +86,16 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (4.4) The expo-notifications background task receives a push's fields as `request.content.dataString` (a JSON
+  string), not `data` (D-044). Its headless run takes ~1 s and the React instance is torn down ~2 s later.
+- (4.4) The portfolio lists native SOL under `11111111111111111111111111111111`, not the wrapped-SOL mint.
+- (4.4) Settings → Developer exists only in debug builds; to check data states on the release-variant phone, install
+  the debug APK (`assembleDebug`, `adb install -r --user 0`), start Metro on a free port (8090) with
+  `adb reverse`, open `exp+exit://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8090`, then reinstall the
+  release APK. Brute-forcing `__r(i)` from argent's debugger crashes on native-only modules — use the menu.
+- (4.4) Test setups that change server data (here `wallets.slot_limit`) go through
+  `npx wrangler d1 execute exit-db --remote` and are restored in the same session.
 
 - (4.3) Cloudflare started the new `* * * * *` cron about 10 minutes after the deploy (deployed ~14:30 UTC, first run
   14:39:50). Runs land at second ~50 of each minute.
@@ -370,8 +380,10 @@ Record here anything a later session must know and that is not obvious from the 
 - 5.3: strip bidi control characters (U+202A–202E, U+2066–2069) and decode HTML entities in token symbols and
   names in the backend, so spam tokens cannot spoof another name (seen while choosing samples, 2.5).
 - Rules of wallets that never come back keep their watched-pool slots; expire rules of wallets unseen for 30 days.
-- 4.4: wire the notification's Snooze button and the Alarms tab to `POST /v1/alarms/:id/snooze` and
-  `GET /v1/alarms/history` (both live since 4.3); the alarm screen can then read events from the server instead of MMKV.
+- The alarm screen still reads the alarm from MMKV (the last 20 that reached the phone); it could fall back to
+  `GET /v1/alarms/history` for an event that is not there (another phone, cleared storage).
+- Alarm rows and history rows show letter icons (`iconUrl={null}`): the alarm API has no icon URL. Could join the
+  portfolio's icons by mint in 5.3.
 - The poller does not know when a token migrates to a new pool between hourly list refreshes; a drained old pool
   then reads as a drop until the list refreshes. Acceptable for v1 (it is a real exit-liquidity loss for sellers).
 - Optional, for the owner: set a Workers spending limit in the Cloudflare dashboard (D-018).
@@ -384,6 +396,23 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 4.4 done: Alarms tab and rule editor (D-044)
+- Built: live Armed/History lists (React Query, persisted, four states, pull to refresh, switch per rule, snoozed
+  line), rule editor on the token screen (three rule types, level, threshold, window, save, remove with dialog,
+  slots-full explanation), first-run offer on the portfolio (permission + top holdings, skips SOL/USDC), Snooze on
+  the alarm screen and the notification button pauses the rule on the server; Dismiss stays local. Alarm fixtures
+  removed.
+- API: push body carries `ruleId` (contract, DATA.md §7); deployed version `e90bd204`.
+- Verified on the Galaxy S23+ (release variant): create, edit, disable, delete; slot limit explained (limit lowered
+  to 1 in D1 for the test, restored); simulated alarm → alarm screen → Snooze → "Snoozed until …" and D1; event in
+  History; notification Snooze with the app not running reaches D1; arm offer armed Bonk; the four list states via
+  the debug build. Evidence: `docs/evidence/phase-4.4-live-check.txt`, `phase-4.4-*.png`.
+- Fixed during the session: background task read `data` instead of `dataString` (snooze reached nothing); native SOL
+  mint missing from the offer's skip list; singular wording for a slot limit of 1; forced-empty state showed 0 slots.
+- Not verified: a real (non-simulated) alarm; the Redmi 10C (not connected).
+- Checks: `api` `npm run check` green (329 tests); `mobile` `npm run check` green (218 tests, 14 new);
+  `check-secrets.sh` clean (repo and release APK); build folder deleted.
 
 ### 2026-12-13 — Phase 4.3 done: the poller (D-043)
 - Built: cron `* * * * *` → `src/poller/run.ts` (one read batch, one write batch); E5 pool lists refreshed hourly

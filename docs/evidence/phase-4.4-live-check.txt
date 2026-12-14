@@ -1,0 +1,42 @@
+Phase 4.4 — Alarms tab and rule editor: live check on the Galaxy S23+ (RRCW3043Z7L), 2026-12-14
+App: release variant (debug-signed), owner mode, Solflare wallet DVLt…WVuy (holds Bonk and SOL, slot limit 3).
+Worker: https://exit-api.alfarieshsalman.workers.dev, version e90bd204 (push body now carries ruleId).
+Server state was read with `wrangler d1 execute exit-db --remote` after each step.
+
+Start: one rule armed in 4.3 (Bonk liquidity_drop 30 % / 15 min / alarm), 2 simulated events in history.
+
+1. Armed list live: Bonk, "Sell-side liquidity drops 30 % within 15 min", Alarm chip, switch on, "1 of 3 slots
+   used"; the portfolio row shows the bell from GET /v1/alarms.                       phase-4.4-armed-live.png
+2. Disable: switch off in the Armed list -> chip "Off"; D1 enabled = 0.                 phase-4.4-disabled.png
+3. Edit (token screen editor): switch on (toast "Alarm for Bonk is on"), threshold 35 %, window 5 min, Save
+   changes -> toast "Alarm saved"; D1: 35 / 5 / alarm / enabled 1.                      phase-4.4-edited.png
+4. Create: Price tab, level Notification, Arm alarm -> D1 price_drop 30 / 60 / push / enabled 1; both type tabs
+   carry the armed dot.                                                                phase-4.4-created.png
+5. Delete: Remove alarm -> confirmation dialog -> Remove; form returns to "Arm alarm"; D1 has only the
+   liquidity rule.                                                                     phase-4.4-delete-confirm.png
+6. Slot limit: wallets.slot_limit set to 1 in D1 for this test only (the wallet holds just two tokens, so three
+   other tokens could not be armed), pull to refresh -> "1 of 1 slots used"; SOL token screen shows
+   "All slots are used" with the explanation and "Open Alarms" (opened the Alarms tab). slot_limit set back to 3
+   right after (checked). The wording for a limit of 1 was then made singular.       phase-4.4-slots-full.png
+7. Simulated alarm: scripts/simulate-alarm.sh DVLt… Bonk 60 drain -> outcome fired, delivered 1; the alarm
+   screen opened on the phone. Snooze 15 min -> toast "Snoozed for 15 minutes"; row shows "Snoozed until 08:53";
+   D1 snoozed_until 01:53:27 UTC.                                                      phase-4.4-snoozed.png
+8. History: the new event "Simulated: liquidity fell 60% in 1 minute" (just now, Simulated chip) above the two
+   from 4.3.                                                                           phase-4.4-history.png
+9. Snooze from the notification with Exit not running (`am kill`, no process): first try did NOT reach the
+   server — the background task gets the push data as the JSON string `dataString`, not `data`. Fixed
+   (`taskNotificationData`, tests), rebuilt; second try: notification Snooze at 01:41:40 -> D1 snoozed_until
+   01:56:40 UTC.                                                                       phase-4.4-notification-actions.png
+10. First-run offer: after removing the Bonk rule, the portfolio offered "Arm liquidity alarms on your top 2
+   holdings? … Bonk and SOL" — SOL is listed under 111…1 (native), which the skip list missed. Fixed; rebuilt:
+   "Arm a liquidity alarm on your top holding? … Bonk". Arm alarms -> toast "One alarm armed"; D1 Bonk
+   liquidity_drop 25 / 15 / alarm / enabled 1; the offer is gone.        phase-4.4-arm-offer.png, -arm-offer-done.png
+11. Four states of the Armed list, forced from Settings -> Developer in a debug build (Metro on port 8090,
+   stopped afterwards; release variant reinstalled): loading skeleton, error with Try again, offline banner over
+   cached rules, empty with "Go to portfolio" (the forced empty first showed "0 of 0 slots"; it now keeps the real
+   limit).                                               phase-4.4-state-loading/-error/-offline/-empty.png
+
+End state: one rule (Bonk liquidity_drop 25 % / 15 min / alarm), slot limit 3, 5 simulated events in history.
+
+Not verified: a real (non-simulated) alarm; the History list's own loading/error states on screen (same
+components as the Armed list); the Redmi 10C (not connected).

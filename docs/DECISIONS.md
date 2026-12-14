@@ -980,3 +980,39 @@
   speech and `simulated: true`. The admin token is compared as SHA-256 digests with `timingSafeEqual`.
 - **History and snooze routes** (`GET /v1/alarms/history`, `POST /v1/alarms/:id/snooze`) ship here; the app wires
   them in 4.4.
+
+## D-044 — Alarms tab, rule editor, arm offer and server snooze (Phase 4.4)
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Live lists.** The Alarms tab reads `GET /v1/alarms` (Armed, slot counter) and `GET /v1/alarms/history` (History)
+  through one React Query hook each, persisted to MMKV, with the four states (skeleton, empty, error with retry,
+  offline banner over cached data) and pull to refresh. Read-only modes have no alarms. The shell's alarm fixtures
+  (`lib/fixtures/alarms.ts`) are gone. A real alarm that reaches the phone refreshes the History list.
+- **Rule editor on the token screen** (`AlarmsFeatureRuleEditor`, exported by the alarms feature): one form per rule
+  type in segmented tabs (Liquidity · Price · Exit gap; a dot marks the armed ones). Each form has the switch
+  (saves at once), level, threshold slider, window (5 min · 15 min · 1 hour; none for the exit gap), Save changes
+  (only when something changed), Remove (confirmation dialog). It is shown when the wallet holds the token **or**
+  already has a rule for it, so an alarm on a sold token can still be switched off or removed.
+- **Slider ranges and defaults.** Liquidity drop 10–80 %, default 25 % in 15 min (PRODUCT.md §6.5); price drop
+  10–80 %, default 30 % in 1 hour; exit gap 10–90 %, default 50 %. Steps of 5. PRODUCT gives no numbers for the
+  last two ("off" by default); these start where they catch a collapse, not ordinary volatility. The backend still
+  accepts 1–99 %.
+- **Slot limit.** The editor counts slots per token like the server (`slotsFull`) and, when all are taken, explains
+  it in place of the Arm button with a way to the Alarms tab. The server's `slot_limit_reached` (409) has the same
+  words if the list on screen was out of date; every refused write reloads the list.
+- **First-run offer** (`AlarmsFeatureArmOffer`, on the Portfolio under the totals): shown once per wallet on this
+  phone to a signed-in owner with no rules. One confirmation asks for notification permission (that is the
+  "one-screen explanation" of PRODUCT.md §8: the card says why), then arms a liquidity drop at 25 % / 15 min /
+  Alarm on the top holdings by paper value, as many as there are free slots. **SOL and USDC are skipped**: an exit
+  pays out in them, so a liquidity alarm on them watches the wrong side; the token screen can still arm one.
+  "Not now" or any answer hides the offer for that wallet (MMKV `arm-offer-answered`).
+- **Snooze reaches the server.** The push body carries `ruleId` (null for a test; optional in the contract so
+  pushes sent before this version still parse). The notification's Snooze button pauses the rule with
+  `POST /v1/alarms/:id/snooze` from the background task (app closed) and from the response listener (app open; a
+  second pause changes nothing); the alarm screen's Snooze does the same and says whether the pause reached the
+  server. Dismiss stays local: it only takes the alarm away. A read-only wallet or a test only silences the phone.
+- **Background task payload.** expo-notifications 58.1 hands the background task the raw native bundle: a push's
+  fields arrive as the JSON string `request.content.dataString`, not the parsed `data` the listeners get
+  (`NotificationSerializer.toBundle`). `taskNotificationData` reads either. Found on the phone: the first build's
+  notification Snooze silenced the alarm but paused nothing.
+- **Live check** on the S23+ (release variant): `docs/evidence/phase-4.4-live-check.txt`. The slot-limit screen was
+  shown by lowering this wallet's `slot_limit` to 1 in D1 for the test (it holds only two tokens) and restoring 3.
