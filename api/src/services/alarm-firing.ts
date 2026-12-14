@@ -100,6 +100,7 @@ export async function fireAlarms(
       const data = pushData(
         alarmPushContent({
           eventId: id,
+          ruleId: rule.id,
           level,
           mint: rule.mint,
           symbol: rule.symbol,

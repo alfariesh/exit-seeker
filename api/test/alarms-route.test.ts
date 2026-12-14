@@ -431,7 +431,7 @@ describe('POST /v1/alarms/test', () => {
     expect(data.channelId).toBe('exit_alarm_v1')
     expect(data.categoryId).toBe('exit_alarm')
     const body = pushBodySchema.parse(JSON.parse(data.body ?? ''))
-    expect(body).toMatchObject({ type: 'test', level: 'alarm', mint, symbol: 'WIF', simulated: false })
+    expect(body).toMatchObject({ type: 'test', ruleId: null, level: 'alarm', mint, symbol: 'WIF', simulated: false })
     // No wallet address in the payload (DATA.md §7).
     expect(JSON.stringify(data)).not.toContain(wallet)
 

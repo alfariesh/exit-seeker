@@ -284,10 +284,11 @@ against expo-notifications 58.1 in Phase 4.2 (D-042).
   "message": "Exit value is now about $1,240 (paper $1,900).",
   "channelId": "exit_alarm_v1",
   "categoryId": "exit_alarm",
-  "body": "{\"type\":\"alarm\",\"eventId\":\"…\",\"level\":\"alarm\",\"mint\":\"…\",\"symbol\":\"WIF\",\"speech\":\"Warning. Liquidity for WIF fell 34 percent in 6 minutes.\",\"paperValueUsd\":1900,\"exitValueUsd\":1240,\"firedAt\":\"2026-12-14T03:12:09Z\",\"simulated\":false}" }
+  "body": "{\"type\":\"alarm\",\"eventId\":\"…\",\"ruleId\":\"…\",\"level\":\"alarm\",\"mint\":\"…\",\"symbol\":\"WIF\",\"speech\":\"Warning. Liquidity for WIF fell 34 percent in 6 minutes.\",\"paperValueUsd\":1900,\"exitValueUsd\":1240,\"firedAt\":\"2026-12-14T03:12:09Z\",\"simulated\":false}" }
 ```
 
-All FCM data values are strings. No wallet address and no personal data in the payload.
+All FCM data values are strings. No wallet address and no personal data in the payload. `ruleId` (since 4.4,
+D-044) lets the notification's Snooze pause the rule with `POST /alarms/:id/snooze`; it is `null` for a test alarm.
 
 ## 8. Sample wallets
 

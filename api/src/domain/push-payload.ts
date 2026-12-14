@@ -53,6 +53,8 @@ export function testAlarmContent(input: {
     body: {
       type: 'test',
       eventId: input.eventId,
+      // A test pauses nothing: its Snooze only silences the phone.
+      ruleId: null,
       level: 'alarm',
       mint: input.mint,
       symbol: input.symbol,

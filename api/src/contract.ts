@@ -378,6 +378,9 @@ export type AdminSimulateResponse = z.infer<typeof adminSimulateResponseSchema>
 export const pushBodySchema = z.object({
   type: z.enum(['alarm', 'test']),
   eventId: z.string(),
+  // The rule that fired, so the notification's Snooze can pause it (Phase 4.4). Null for a test alarm; absent in
+  // pushes sent before 4.4.
+  ruleId: z.string().nullable().optional(),
   level: alarmLevelSchema,
   mint: z.string().nullable(),
   symbol: z.string().nullable(),

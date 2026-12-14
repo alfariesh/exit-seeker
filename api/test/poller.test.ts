@@ -222,7 +222,14 @@ describe('the poller', () => {
     expect(fcmSent[0]?.title).toBe('TKN: liquidity fell 70% in 1 minute')
     expect(fcmSent[0]?.channelId).toBe('exit_alarm_v1')
     const body = pushBodySchema.parse(JSON.parse(fcmSent[0]?.body ?? '{}'))
-    expect(body).toMatchObject({ type: 'alarm', mint: s.mint, symbol: 'TKN', simulated: false, paperValueUsd: 10000 })
+    expect(body).toMatchObject({
+      type: 'alarm',
+      ruleId: s.ruleId,
+      mint: s.mint,
+      symbol: 'TKN',
+      simulated: false,
+      paperValueUsd: 10000,
+    })
     expect(body.exitValueUsd).toBeGreaterThan(0)
     expect((await ruleRow(s.ruleId))?.last_fired_at).toBe(Math.floor(START / 1000) + 120)
 

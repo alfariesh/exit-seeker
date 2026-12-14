@@ -67,6 +67,7 @@ export function alarmText(input: {
 /** The push for a fired alarm. */
 export function alarmPushContent(input: {
   eventId: string
+  ruleId: string
   level: AlarmLevel
   mint: string
   symbol: string
@@ -82,6 +83,7 @@ export function alarmPushContent(input: {
     body: {
       type: 'alarm',
       eventId: input.eventId,
+      ruleId: input.ruleId,
       level: input.level,
       mint: input.mint,
       symbol: input.symbol,
