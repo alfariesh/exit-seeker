@@ -6,7 +6,7 @@ import type { ColorProp } from 'react-native-android-widget'
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget'
 
 import type { Grade } from '@/lib/api/contract'
-import { squirclePath } from '@/lib/squircle-path'
+import { EXIT_MARK_PATH } from '@/lib/exit-mark'
 import { amountSize, amountWidth, textWidth } from '../util/widget-fit'
 import { widgetGradeChip, widgetPalette, widgetTint } from '../util/widget-palette'
 import type { WidgetView } from '../util/widget-view'
@@ -31,8 +31,8 @@ const FACE = {
   amount: { fontFamily: 'ZenDots_400Regular', fontWeight: '400' },
 } as const
 
-// The Exit mark (same drawing as `ShellUiExitMark`): an open door frame with an arrow leaving it.
-const MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><path d="${squirclePath({ size: 56, radius: 14, smoothing: 1 })}" fill="${widgetPalette.accent}"/><path d="M29 15H19a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h10" fill="none" stroke="${widgetPalette.accentForeground}" stroke-width="3.5" stroke-linecap="square"/><path d="M26 28h15M35 21.5l6.5 6.5-6.5 6.5" fill="none" stroke="${widgetPalette.accentForeground}" stroke-width="3.5" stroke-linecap="square" stroke-linejoin="miter"/></svg>`
+// The Exit mark (the same drawing as `ShellUiExitMark`): a door standing ajar in its frame, in the accent.
+const MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><path d="${EXIT_MARK_PATH}" fill="${widgetPalette.accent}" fill-rule="evenodd" clip-rule="evenodd"/></svg>`
 
 const OPEN_APP = 'OPEN_APP'
 const OPEN_URI = 'OPEN_URI'

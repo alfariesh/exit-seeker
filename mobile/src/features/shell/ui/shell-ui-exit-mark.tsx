@@ -1,36 +1,20 @@
 import { useThemeColor } from 'heroui-native/hooks'
-import Svg, { Path, Rect } from 'react-native-svg'
+import Svg, { Path } from 'react-native-svg'
 
-import { squirclePath } from '@/lib/squircle-path'
+import { EXIT_MARK_PATH } from '@/lib/exit-mark'
 
-/** The Exit mark: an open door frame with an arrow leaving it, on an accent squircle. */
+/** The Exit mark: a door standing ajar in its frame, drawn in the accent (D-056). */
 export function ShellUiExitMark({ size = 56 }: { size?: number }) {
-  const [accent, accentForeground] = useThemeColor(['accent', 'accent-foreground'])
+  const accent = useThemeColor('accent')
   return (
     <Svg
       accessibilityElementsHidden
       height={size}
       importantForAccessibility="no-hide-descendants"
-      viewBox="0 0 56 56"
+      viewBox="0 0 36 36"
       width={size}
     >
-      <Path d={squirclePath({ size: 56, radius: 14, smoothing: 1 })} fill={accent} />
-      <Path
-        d="M29 15H19a2 2 0 0 0-2 2v22a2 2 0 0 0 2 2h10"
-        fill="none"
-        stroke={accentForeground}
-        strokeLinecap="square"
-        strokeWidth={3.5}
-      />
-      <Path
-        d="M26 28h15M35 21.5l6.5 6.5-6.5 6.5"
-        fill="none"
-        stroke={accentForeground}
-        strokeLinecap="square"
-        strokeLinejoin="miter"
-        strokeWidth={3.5}
-      />
-      <Rect fill="none" height={56} width={56} />
+      <Path clipRule="evenodd" d={EXIT_MARK_PATH} fill={accent} fillRule="evenodd" />
     </Svg>
   )
 }

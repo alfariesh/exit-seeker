@@ -5,11 +5,14 @@
 
 ## Current state
 
-- **Next phase:** 6.2 (Brand assets and screenshots). 6.1 is done (D-055, 2026-12-14): the APK
-  `release/exit-1.0.0.apk` (git-ignored, SHA-256 `bd6b4100…6e0e`) is signed with Exit's own key, passes the dApp
-  Store release check and the secrets scan, and steps 1–6 of the test script pass on the S23+ (a real sale with
-  Phantom included). Backend with the release key's fingerprint deployed (`afcac614`). That file is the one to put
-  on the GitHub Release in 6.3.
+- **Next phase:** 6.3 (README and public repository). 6.2 is done (D-056, 2026-12-14): the owner's mark (lime on
+  midnight) is in every icon, the splash, the notification icon, the widget and the wallet favicon (backend
+  `f0dedf1e`); six real S23+ screenshots and their captioned Play-style versions are in `docs/screenshots/`, the
+  banner and feature graphic in `docs/brand/`. The release APK was rebuilt for the new icons:
+  `release/exit-1.0.0.apk` (git-ignored) is now SHA-256 `12cc8988…0311`, still 1.0.0 (1), signed `CN=Exit`,
+  release check ✓, secrets scan ✓ — that is the file for the GitHub Release in 6.3.
+  6.1 (D-055): signed with Exit's own key; steps 1–6 of the test script passed on the S23+ (a real sale with
+  Phantom included).
   Before 6.1: the review before release is done (D-050, 2026-12-14): no critical
   defect, the important findings fixed with tests, the rest under "Known limits". The backend fixes are deployed
   (version `880af641`, 2026-12-14 13:45 WIB) and the app fixes are on the S23+.
@@ -23,8 +26,10 @@
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — the **signed release APK** 1.0.0 (1), `release/exit-1.0.0.apk`
-  (SHA-256 `bd6b4100…6e0e`, signer `CN=Exit, O=Exit`), first installed 2026-12-14 22:03 WIB after the debug-signed
+- **App on the phone:** Galaxy S23+ — the **signed release APK** 1.0.0 (1) with the new icons (6.2, SHA-256
+  `12cc8988…0311`, installed over the 6.1 build at 22:41 WIB, data kept), now signed in with **Solflare**
+  (`DVLt…WVuy`, Bonk + SOL, the Bonk liquidity rule armed); a wide Exit widget sits on the owner's home page 4.
+  Before that: `release/exit-1.0.0.apk` (SHA-256 `bd6b4100…6e0e`, signer `CN=Exit, O=Exit`), first installed 2026-12-14 22:03 WIB after the debug-signed
   Exit was uninstalled (owner's yes: its Solflare sign-in and both home-screen widgets went with it), the final
   build installed over it at 22:27. Signed in with **Phantom** (`DFTG…cdV1`, now SOL only after the 6.1 sale); notifications allowed, battery unrestricted, full-screen alarm OK,
   "Alarm sound" on (owner approved). The phone now has a **PIN lock** (new since 5.3): Claude cannot unlock it.
@@ -74,7 +79,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 5.2 | Seeker features | ✅ | 2026-12-14 | D-047; Genesis Token + primary `.skr` name at sign-in with Solana Mobile's packages over our RPC (one token, one wallet), `GET /v1/names/:name`, SKR first, chip badge, Settings → Seeker; `alice.skr` watched and non-Seeker explanation on the S23+ release variant; positive Genesis check untested (no Seeker); 358 api tests, 278 mobile tests; `docs/evidence/phase-5.2-*` |
 | 5.3 | Settings and quality pass | ✅ | 2026-12-14 | D-048; licences (generated, checked) and privacy pages, dev area out of release, audit checklist ticked at font scale 1.0 and 1.5 on the S23+ release variant, haptics, token-text cleaning (deployed), alarm icons; 362 api tests, 281 mobile tests; `docs/evidence/phase-5.3-*` |
 | 6.1 | Signed release APK | ✅ | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1–6 ✓ on the S23+ (Fake Wallet + Phantom, real sale finalized); "Nothing to swap" dead end fixed; backend `afcac614`; `docs/evidence/phase-6.1-*` |
-| 6.2 | Brand assets and screenshots | ⬜ | | |
+| 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ⬜ | | |
 | 6.4 | Demo video | ⬜ | | |
 | 6.5 | Final check and submission | ⬜ | | |
@@ -128,6 +133,16 @@ screen; token symbols, names and pool labels cleaned of bidi controls and HTML e
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (6.2) Until 6.2 the build still carried the Expo template's icons (the blue "A") in the launcher, splash,
+  notification and the wallet favicon; only the in-app mark was our own.
+- (6.2) With the phone unlocked, a fired alarm shows as a heads-up and status-bar card, not the full-screen page;
+  tapping the card opens the alarm page. The ring service stopped when "Exit now" was tapped.
+- (6.2) Sample wallets are reached only from Welcome, so taking sample-wallet screenshots means signing out of the
+  owner's wallet first. The Solflare wallet `DVLt…WVuy` still holds Bonk with its rule armed, which makes it the
+  wallet for alarm and Exit-screen shots (Phantom now holds only SOL, which has no alarms by design).
+- (6.2) Headless Chrome (`--screenshot`, `--default-background-color=00000000`) renders exact-size transparent
+  PNGs; fonts load reliably when embedded as data URLs.
 
 - (6.1) On the S23+ the Fake Wallet's buttons only react to `adb shell input tap`, not to argent taps. The "Open with"
   chooser sometimes keeps the last wallet preselected: tapping that wallet then opens it at once, and a second tap
@@ -545,6 +560,26 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Phase 6.2 done: brand assets and screenshots (D-056)
+
+- New mark from the owner (their SVG, recoloured to the accent lime on the midnight room at their request):
+  `mobile/assets/brand/exit-mark.svg` → `scripts/build-brand.mjs` renders the launcher, adaptive (+ themed), splash,
+  96 px notification icon, favicons and `docs/brand/icon-512.png`. In code: `EXIT_MARK_PATH` (`src/lib/exit-mark.ts`,
+  tested against the SVG) for `ShellUiExitMark` and the widget; widget picker previews repainted with the new mark;
+  the alarm service's placeholder notification now uses `notification_icon` instead of the colour launcher icon;
+  template `assets/expo.icon` deleted. Backend favicon deployed (`f0dedf1e`, served bytes match the file).
+- Seen on the S23+ release build: launcher icon, splash, Welcome mark, widget picker, the widget on the home
+  screen, status-bar icon and notification card (`docs/evidence/phase-6.2-*`, cropped so no personal
+  notifications or widgets show).
+- Screenshots from the S23+: Sample wallet B (portfolio, VJRA token, widget), then Solflare (owner signed in) for
+  the Alarms tab, a **simulated** Bonk liquidity alarm (labelled "Simulated") and the Exit screen with a live
+  Jupiter quote — not confirmed, nothing sold. Captioned 1080 × 1920 Play-style versions in
+  `docs/screenshots/store/`, banner 1200 × 600 and feature graphic 1024 × 500 in `docs/brand/`.
+- Release APK rebuilt and copied to `release/exit-1.0.0.apk` (`12cc8988…0311`): `CN=Exit`, release check ✓,
+  secrets scan ✓. 321 mobile tests (`npm run check` green), api check green.
+- Phone state changed this session: Exit signed out of Phantom and signed in with Solflare (owner approved in the
+  wallet); a wide Exit widget added on home page 4.
 
 ### 2026-12-14 — Phase 6.1 finished: real wallet and real sale, "Nothing to swap" fixed (D-055)
 

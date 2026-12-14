@@ -1381,3 +1381,28 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   with Phantom, finalized). After the asset-links deploy, Phantom's connect sheet no longer shows its red
   "identity could not be verified" warning. Steps 2, 4 and 5 ran on the first signed build; the final APK differs
   only by the Exit-screen fix above (SHA-256 `bd6b4100…6e0e`, `release/exit-1.0.0.apk`).
+
+## D-056 — The owner's mark, every icon built from it, captioned store screenshots (Phase 6.2)
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **The mark is the owner's** (given in the session as an SVG in violet `#5b21b6`): a rounded block with a tall
+  opening on its left — a door left ajar in its frame. The owner asked for the colour to fit the app, so it is drawn
+  in the accent lime (`#b4f24e`) on the midnight room, matching DESIGN §1 ("one clear green sign"). It replaces the
+  Expo template's icons, which were still in the build until now (launcher, adaptive and themed icon, splash,
+  notification icon, the wallet favicon) and the old in-app squircle with an arrow.
+- **One source.** `mobile/assets/brand/exit-mark.svg` (36 × 36, even-odd) is the only drawing; `EXIT_MARK_PATH`
+  in `src/lib/exit-mark.ts` repeats its path for `react-native-svg` and the widget, and `exit-mark.test.ts` fails if
+  they differ. `scripts/build-brand.mjs` renders every PNG with headless Chrome (already on the Mac; no new
+  dependency): the mark's exact path at every size, and the app's own Inter for store text.
+- **Notification icon** is a separate white 96 px file (`notification-icon.png`); before, expo-notifications was
+  given the adaptive monochrome layer, a 432 px canvas with the mark small in the middle. The alarm service's
+  placeholder notification used `applicationInfo.icon` (the colour launcher icon, a white square in the status bar)
+  and now uses the same `notification_icon` drawable, with the launcher icon only as a fallback.
+- **iOS icon** points at `icon.png`; the template's `assets/expo.icon` folder is deleted (the app is Android only,
+  so this only removes the last template logo from the repository).
+- **Widget picker previews** (`assets/widget-preview/`) keep their 5.1 pictures with the old mark painted over by
+  the new one at the same 18 dp size; the widget itself draws the new mark from `MARK_SVG`.
+- **Store pictures.** Play-style captioned screenshots (1080 × 1920: the brand line, a heading with one phrase in
+  the accent, one line of plain text, the real phone screenshot in a frame) in `docs/screenshots/store/`, the raw
+  phone screenshots beside them in `docs/screenshots/`, the dApp Store banner (1200 × 600) and a Play-size feature
+  graphic (1024 × 500) in `docs/brand/`. Headings follow the copy rules: "estimated", no advice, no hype.

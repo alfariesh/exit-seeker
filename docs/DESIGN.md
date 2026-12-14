@@ -346,3 +346,20 @@ and do not imply partnership or endorsement.
 App icon 512 × 512 (no transparency), adaptive icon foreground/background, notification small icon
 (monochrome), splash, dApp Store banner 1200 × 600, 4–8 screenshots at ≥ 1080 px wide.
 Mark: a door ajar / exit-sign glyph in accent green on the app background.
+
+As built (D-056): the owner's mark — a rounded block with the door left open on its left side — drawn once in
+`mobile/assets/brand/exit-mark.svg` (36 × 36, even-odd fill) and in code as `EXIT_MARK_PATH`
+(`src/lib/exit-mark.ts`; a test keeps the two equal). `scripts/build-brand.mjs` renders every picture from it with
+headless Chrome:
+
+| File | Size | What |
+|---|---|---|
+| `mobile/assets/images/icon.png`, `docs/brand/icon-512.png` | 1024, 512 | lime mark (50 %) on the midnight room |
+| `android-icon-foreground` / `-background` / `-monochrome.png` | 1024 | adaptive icon; mark at 38 % so a round mask never cuts it |
+| `notification-icon.png` | 96 | white mark, status bar (expo-notifications and the alarm service) |
+| `splash-icon.png` | 512 | lime mark alone on the splash background |
+| `mobile/assets/images/favicon.png`, `api/src/assets/favicon.png` | 48, 192 | web favicon; the icon wallets show at connect |
+| `docs/brand/banner-1200x600.png`, `docs/brand/feature-graphic-1024x500.png` | | dApp Store banner, Play-style feature graphic |
+| `docs/screenshots/store/*.png` | 1080 × 1920 | phone screenshot under a heading and one line of text |
+
+In the app the mark is `ShellUiExitMark` (Welcome, Introduction) and the widget's `MARK_SVG`.

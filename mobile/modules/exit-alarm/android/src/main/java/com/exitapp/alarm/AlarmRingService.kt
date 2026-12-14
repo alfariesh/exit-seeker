@@ -97,7 +97,7 @@ class AlarmRingService : Service() {
     // Android stops an app whose foreground service never called startForeground; satisfy it, then leave.
     runCatching {
       val placeholder = androidx.core.app.NotificationCompat.Builder(this, AlarmIds.ALARM_CHANNEL)
-        .setSmallIcon(applicationInfo.icon)
+        .setSmallIcon(statusBarIcon())
         .build()
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         startForeground(AlarmIds.NOTIFICATION_ID, placeholder, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -108,6 +108,12 @@ class AlarmRingService : Service() {
     stopSelf()
     showBaseline(this, message)
   }
+
+  // The white status-bar mark that expo-notifications writes from app.json (`notification_icon`). The launcher icon
+  // is in colour and would show as a plain white square, so it is only the fallback.
+  @android.annotation.SuppressLint("DiscouragedApi")
+  private fun statusBarIcon(): Int =
+    resources.getIdentifier("notification_icon", "drawable", packageName).takeIf { it != 0 } ?: applicationInfo.icon
 
   private fun holdWakeLock() {
     // A second alarm starts its own time limit; the lock taken for the first would run out before it.
