@@ -58,6 +58,17 @@ export function apiProblem(error: unknown): ExitProblem {
   return 'other'
 }
 
+/**
+ * After the wallet signed: the submit request failed in a way that does not say whether the sale went out — the
+ * connection dropped, the answer was unreadable, or the server failed without a reason it could name. The
+ * signature is then looked up on chain; "it did not go through" would be a guess.
+ */
+export function submitOutcomeUnknown(error: unknown): boolean {
+  if (!isApiError(error)) return false
+  if (error.kind === 'network' || error.kind === 'invalid_response') return true
+  return apiProblem(error) === 'other' && error.status !== undefined && error.status >= 500
+}
+
 /** Why the wallet did not hand back a signed transaction. Nothing was sent in any of these cases. */
 export function walletProblem(error: unknown): ExitProblem {
   switch (walletConnectFailure(error)) {

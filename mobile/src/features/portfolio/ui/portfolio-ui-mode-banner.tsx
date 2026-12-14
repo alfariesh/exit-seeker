@@ -4,11 +4,11 @@ import { Typography } from 'heroui-native/text'
 import { View } from 'react-native'
 
 import { Icon } from '@/components/icon/icon'
+import { leaveReadOnlyWallet } from '@/lib/leave-wallet'
 import type { ViewMode } from '@/lib/view-mode'
-import { setViewMode } from '@/lib/view-mode'
 import { portfolioCopy } from '../portfolio-copy'
 
-/** Says that the wallet on screen is not the user's own, and offers the way back to Welcome. */
+/** Says that the wallet on screen is not the user's own, and offers the way back: their own wallet or Welcome. */
 export function PortfolioUiModeBanner({ mode }: { mode: ViewMode }) {
   const muted = useThemeColor('muted')
   if (mode.kind === 'owner') return null
@@ -19,7 +19,7 @@ export function PortfolioUiModeBanner({ mode }: { mode: ViewMode }) {
       <Typography className="flex-1" type="body-sm">
         {mode.kind === 'sample' ? portfolioCopy.sampleBanner : portfolioCopy.watchBanner}
       </Typography>
-      <Button onPress={() => setViewMode(null)} size="sm" variant="ghost">
+      <Button onPress={leaveReadOnlyWallet} size="sm" variant="ghost">
         {portfolioCopy.leave}
       </Button>
     </View>

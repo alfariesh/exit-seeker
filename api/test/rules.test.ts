@@ -174,6 +174,31 @@ describe('quiet times', () => {
   })
 })
 
+describe('one fall, one alarm, also with a 60-minute window', () => {
+  const count = (steps: Step[]) => steps.filter((s) => s.decision.kind === 'fire').map((s) => s.minute)
+
+  it('liquidity: the old peak inside the window does not ring again when the debounce ends', () => {
+    // 40 % leaves at minute 2 and nothing changes for the next 40 minutes.
+    const readings = Array.from({ length: 42 }, (_, i) => reading(0, i < 2 ? 100 : 60))
+    expect(count(runSeries(readings, liquidityRule({ thresholdPct: 20, windowMin: 60 })))).toEqual([3])
+  })
+
+  it('liquidity: a further fall after the first alarm rings again, measured from the level left after it', () => {
+    const readings = Array.from({ length: 42 }, (_, i) => reading(0, i < 2 ? 100 : i < 36 ? 60 : 20))
+    const steps = runSeries(readings, liquidityRule({ thresholdPct: 20, windowMin: 60 }))
+    expect(count(steps)).toEqual([3, 36])
+    const second = steps[36]?.decision
+    if (second?.kind === 'fire') expect(second.measurement.pct).toBeCloseTo(66.67, 1)
+  })
+
+  it('price: the same fall is not reported again after the debounce', () => {
+    // A 60-minute price rule needs an hour of stored prices first; the fall comes at minute 62.
+    const readings = Array.from({ length: 110 }, (_, i) => reading(0, 100, SOL, i < 62 ? 1 : 0.6))
+    const rule = liquidityRule({ type: 'price_drop', thresholdPct: 30, windowMin: 60 })
+    expect(count(runSeries(readings, rule))).toEqual([62])
+  })
+})
+
 describe('price_drop', () => {
   const rule = liquidityRule({ type: 'price_drop', thresholdPct: 30, windowMin: 15 })
 
@@ -262,7 +287,9 @@ describe('stored samples', () => {
   it('keeps the last hour, at most 60 samples, plus the value at its start', () => {
     const many = Array.from({ length: 90 }, (_, i) => reading(T0 + i * 60, i + 1))
     const kept = pruneMinuteSamples(many, T0 + 89 * 60)
-    expect(kept).toHaveLength(60)
+    // 60 samples inside the hour and, on top of them, the one that holds the value at its start.
+    expect(kept).toHaveLength(61)
+    expect(kept[0]?.ts).toBe(T0 + 29 * 60)
     expect(kept.at(-1)?.ts).toBe(T0 + 89 * 60)
     const sparse = [reading(T0, 1), reading(T0 + 3000, 2), reading(T0 + 7000, 3)]
     expect(pruneMinuteSamples(sparse, T0 + 7200).map((x) => x.ts)).toEqual([T0 + 3000, T0 + 7000])

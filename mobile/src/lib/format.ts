@@ -82,9 +82,11 @@ export function formatUsd(value: Maybe<number>): string {
   return `${sign}$${usdMagnitude(Math.abs(value))}`
 }
 
+// Percentages arrive with two decimals. `toFixed(1)` alone shows 0.15 as "0.1" (the stored number sits just below
+// 0.15), so the hundredths are settled as an integer first and then rounded half up to tenths.
 function oneDecimal(value: number): string {
-  const fixed = Math.abs(value).toFixed(1)
-  return fixed === '0.0' ? '0.0' : fixed
+  const hundredths = Math.round(Math.abs(value) * 100)
+  return (Math.round(hundredths / 10) / 10).toFixed(1)
 }
 
 /** A percent with one decimal. `signed` adds `+` or `−` (use it for changes): `+3.0 %`, `−12.4 %`. */

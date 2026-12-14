@@ -9,15 +9,18 @@ export class FixedWindowLimiter {
     private readonly maxKeys = 10_000,
   ) {}
 
-  /** Counts one hit for `key`. Returns 0 when allowed, or the seconds until the window resets. */
-  hit(key: string, now: number): number {
-    const current = this.windows.get(key)
+  /**
+   * Counts a hit for `key`, or `cost` hits for a request that stands for several. Returns 0 when allowed, or the
+   * seconds until the window resets.
+   */
+  hit(key: string, now: number, cost = 1): number {
+    let current = this.windows.get(key)
     if (!current || now - current.start >= this.windowMs) {
       if (this.windows.size >= this.maxKeys) this.prune(now)
-      this.windows.set(key, { start: now, count: 1 })
-      return 0
+      current = { start: now, count: 0 }
+      this.windows.set(key, current)
     }
-    current.count += 1
+    current.count += cost
     if (current.count <= this.limit) return 0
     return Math.ceil((current.start + this.windowMs - now) / 1000)
   }

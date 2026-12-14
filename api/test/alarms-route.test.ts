@@ -190,6 +190,23 @@ describe('alarm rules', () => {
     expect(coinGeckoCalls).toBe(0)
   })
 
+  it('refuses an alarm on SOL or a stablecoin, which no watched pool could ever trigger', async () => {
+    const wallet = await signedInWallet()
+    fakeUpstreams()
+    const payoutMints = [
+      '11111111111111111111111111111111',
+      'So11111111111111111111111111111111111111112',
+      'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+      'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+    ]
+    for (const mint of payoutMints) {
+      const response = await call('POST', '/v1/alarms', wallet, rule(mint))
+      expect(response.status).toBe(400)
+      expect(await errorCode(response)).toBe('not_alarmable')
+    }
+    expect(coinGeckoCalls).toBe(0)
+  })
+
   it('refuses the same rule type twice for one token', async () => {
     const wallet = await signedInWallet()
     const mint = newAddress()

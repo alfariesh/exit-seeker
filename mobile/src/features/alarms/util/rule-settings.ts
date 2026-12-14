@@ -59,14 +59,22 @@ export function slotsFull(rules: readonly Pick<AlarmRule, 'mint'>[], slotLimit: 
   return !mints.has(mint) && mints.size >= slotLimit
 }
 
-// What an exit pays out in (DESIGN.md §6.5). A liquidity alarm on them watches the wrong side of the trade, so the
-// first-run offer skips them; the user can still arm one from the token screen.
+// What an exit pays out in (DESIGN.md §6.5): SOL and the stablecoins, the server's "always liquid" list. There is
+// no exit pool to watch for them, so the server refuses an alarm on one (`not_alarmable`, D-050); the first-run
+// offer skips them and the token screen says so instead of showing the editor.
 // Native SOL is listed under the system program's address in the portfolio, wrapped SOL under its own mint.
 const PAYOUT_MINTS = new Set([
   '11111111111111111111111111111111',
   'So11111111111111111111111111111111111111112',
   'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+  '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo',
 ])
+
+/** A token that can have no alarm: it is what a sale pays out. */
+export function isPayoutMint(mint: string): boolean {
+  return PAYOUT_MINTS.has(mint)
+}
 
 /**
  * The holdings the first-run offer arms (PRODUCT.md §6.5, §8): the largest by paper value, priced, not a payout

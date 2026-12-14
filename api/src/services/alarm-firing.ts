@@ -1,6 +1,6 @@
 // From "a rule fired" to a stored event and a push (DATA.md §5, ARCHITECTURE.md §4.2 "Position snapshot", §4.4
 // step 5). Shared by the poller and the admin simulation, so a simulated alarm takes the same path as a real one.
-import { PORTFOLIO_MAX_HOLDINGS } from '../config/constants'
+import { HOLDINGS_PROOF_MAX_AGE_MS, PORTFOLIO_MAX_HOLDINGS } from '../config/constants'
 import type { AlarmLevel } from '../contract'
 import { refreshRuleBalances } from '../db/alarm-rules'
 import { type ArmedRuleRow, type EventRow, markDelivered, recordFirings } from '../db/poller'
@@ -37,7 +37,10 @@ function toNumber(balance: string | null): number | null {
 async function currentBalances(env: Env, wallet: string, rules: ArmedRuleRow[]): Promise<Map<string, number | null>> {
   const result = new Map<string, number | null>()
   try {
-    const { rows } = await createCoinGeckoClient(env).getWalletBalances(wallet)
+    const { rows, fetchedAtMs } = await createCoinGeckoClient(env).getWalletBalances(wallet)
+    // When CoinGecko fails, the answer is an older copy (up to a day). Only a recent reading can say that the
+    // token is gone; an old one must not switch the rule off, so the snapshot is used instead.
+    if (Date.now() - fetchedAtMs > HOLDINGS_PROOF_MAX_AGE_MS) throw new Error('holdings too old')
     const known = rows.filter((r): r is typeof r & { balance: string } => r.balance !== null)
     await refreshRuleBalances(
       env.DB,

@@ -86,15 +86,16 @@ function quotePrice(pool: WatchedPool & { now: PoolSample }): number | null {
 /**
  * Fall of the sell-side liquidity: now against the highest point inside the window. Past amounts are counted in
  * payout-asset units valued at today's price, so a falling SOL price alone moves nothing (DATA.md §5). Null
- * when a pool is unknown or there is no stored sample to compare with.
+ * when a pool is unknown or there is no stored sample to compare with. `notBefore` cuts the window short.
  */
 export function liquidityDrop(
   pools: readonly WatchedPool[],
   nowSec: number,
   windowMin: number,
+  notBefore = 0,
 ): { pct: number; sinceTs: number } | null {
   if (!allKnown(pools)) return null
-  const start = nowSec - windowMin * 60
+  const start = Math.max(nowSec - windowMin * 60, notBefore)
   const priced = pools.map((p) => ({ pool: p, price: quotePrice(p) }))
   // Times at which the summed value may change: the window's start and every stored sample inside the window.
   const times = new Set<number>([start])
@@ -150,10 +151,11 @@ export function priceDrop(
   pools: readonly WatchedPool[],
   nowSec: number,
   windowMin: number,
+  notBefore = 0,
 ): { pct: number; sinceTs: number | null } | null {
   const pool = primaryPool(pools)
   if (!pool || pool.now.priceUsd <= 0) return null
-  const start = nowSec - windowMin * 60
+  const start = Math.max(nowSec - windowMin * 60, notBefore)
   const anchor = sampleAt(pool.history, start)
   if (anchor) {
     let max = anchor.priceUsd
@@ -215,8 +217,12 @@ export function evaluateRule(
   if (rule.snoozedUntil !== null && rule.snoozedUntil > nowSec) return { kind: 'quiet' }
   if (rule.lastFiredAt !== null && nowSec - rule.lastFiredAt < DEBOUNCE_SECONDS) return { kind: 'quiet' }
 
+  // A fall that already rang is not news: after a firing the window looks only at what came later. Without this
+  // a 60-minute window still holds the old peak when the 30-minute debounce ends, and the same fall rings twice.
+  const notBefore = rule.lastFiredAt ?? 0
+
   if (rule.type === 'liquidity_drop') {
-    const drop = liquidityDrop(pools, nowSec, rule.windowMin)
+    const drop = liquidityDrop(pools, nowSec, rule.windowMin, notBefore)
     if (!drop) return { kind: 'unknown' }
     if (drop.pct < rule.thresholdPct) return { kind: 'clear' }
     const measurement: Measurement = {
@@ -233,7 +239,7 @@ export function evaluateRule(
   }
 
   if (rule.type === 'price_drop') {
-    const drop = priceDrop(pools, nowSec, rule.windowMin)
+    const drop = priceDrop(pools, nowSec, rule.windowMin, notBefore)
     if (!drop) return { kind: 'unknown' }
     if (drop.pct < rule.thresholdPct) return { kind: 'clear' }
     const minutes =

@@ -192,8 +192,10 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
     await deps.sleep(wait)
   }
 
-  async function request<T>(path: string, query: Query, schema: z.ZodType<T>): Promise<T> {
-    if (creditLevelFor(await callsToday()) === 'cache_only') {
+  // `essential` is the alarm watch: DATA.md §5 sends only the app's proxy traffic to cache-only at 95 % of the
+  // daily budget, so a busy day for the app must not blind the poller (it only halves its pace, at 80 %).
+  async function request<T>(path: string, query: Query, schema: z.ZodType<T>, essential = false): Promise<T> {
+    if (!essential && creditLevelFor(await callsToday()) === 'cache_only') {
       throw new CoinGeckoError('budget', 'The daily CoinGecko credit budget is nearly spent.')
     }
     const url = new URL(COINGECKO_BASE_URL + path)
@@ -351,8 +353,8 @@ export function createCoinGeckoClient(env: Env, deps: CoinGeckoDeps = defaultDep
     getTokenMetadata,
     getRemainingCredits,
     cachedRequest,
-    /** An uncached call; the poller reads pool state live (DATA.md §2, E6). */
-    liveRequest: request,
+    /** An uncached call; the poller reads pool state live (DATA.md §2, E6), whatever the app has spent today. */
+    liveRequest: <T>(path: string, query: Query, schema: z.ZodType<T>) => request(path, query, schema, true),
     creditLevel,
   }
 }

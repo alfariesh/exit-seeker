@@ -72,8 +72,9 @@ export async function runPoller(
     swept: minute === 0,
   }
   const coingecko = createCoinGeckoClient(env)
-  // Above 80 % of the daily credit budget the poller runs every other minute (DATA.md §5).
-  if ((await coingecko.creditLevel()) === 'reduced' && minute % 2 === 1) {
+  // Above 80 % of the daily credit budget the poller runs every other minute (DATA.md §5). It keeps that pace
+  // above 95 % as well: only the app's traffic goes cache-only there, the watch goes on.
+  if ((await coingecko.creditLevel()) !== 'normal' && minute % 2 === 1) {
     report.skipped = 'credit_reduced'
     return report
   }

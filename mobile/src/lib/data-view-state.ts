@@ -91,7 +91,6 @@ export function withDevDataState<T>(view: DataView<T>, state: DevDataState, empt
   }
 }
 
-export const OFFLINE_FIXTURE_AGE_MS = 6 * 60_000
 const RETRY_DELAY_MS = 700
 
 export function retryFixture() {

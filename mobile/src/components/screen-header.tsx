@@ -34,7 +34,8 @@ export function BackHeader({ children, trailing }: { children?: ReactNode; trail
         accessibilityRole="button"
         android_ripple={{ borderless: true, color: ripple, radius: 22 }}
         className="size-12 items-center justify-center"
-        onPress={() => router.back()}
+        // Opened by a link with the app closed (the widget's token row), there is nothing to go back to.
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       >
         <Icon color={foreground} name="arrowLeft" size={24} />
       </Pressable>

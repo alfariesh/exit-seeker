@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 
-import { handleError, handleNotFound } from './lib/errors'
+import { MAX_BODY_BYTES } from './config/constants'
+import { errorResponse, handleError, handleNotFound } from './lib/errors'
 import { runPoller } from './poller/run'
 import { adminRoutes } from './routes/admin'
 import { alarmRoutes } from './routes/alarms'
@@ -18,6 +20,16 @@ import { walletRoutes } from './routes/wallets'
 import { wellKnownRoutes } from './routes/well-known'
 
 const app = new Hono<{ Bindings: Env }>()
+
+// No route takes more than a signed transaction or a small JSON-RPC batch; a larger body is cut off while it is
+// still being read, before any handler buffers it.
+app.use(
+  '/v1/*',
+  bodyLimit({
+    maxSize: MAX_BODY_BYTES,
+    onError: (c) => errorResponse(c, 413, 'request_too_large', 'The request is too large.'),
+  }),
+)
 
 app.route('/favicon.ico', faviconRoutes)
 app.route('/.well-known', wellKnownRoutes)

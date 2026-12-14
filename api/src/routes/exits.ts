@@ -189,7 +189,8 @@ exitRoutes.post('/submit', requireSession, async (c) => {
     result = await createJupiterClient(c.env).execute(parsed.data.requestId, parsed.data.signedTransaction)
   } catch (err) {
     // Jupiter may still land it: when the id is known the app polls GET /exits/:signature instead of guessing.
-    if (err instanceof JupiterError && (err.kind === 'timeout' || err.kind === 'upstream')) {
+    // Only a 429 says for sure that nothing was accepted; an unreadable answer (a gateway's error page) does not.
+    if (err instanceof JupiterError && err.kind !== 'rate_limited') {
       const body: ExitSubmitResponse = { signature: knownId, status: 'pending', receivedAmount: null, failure: null }
       return c.json(body)
     }
@@ -212,7 +213,7 @@ exitRoutes.post('/submit', requireSession, async (c) => {
   if (!result.success) {
     console.warn(JSON.stringify({ msg: 'exit_execute_failed', code: result.code }))
   } else {
-    await createCoinGeckoClient(c.env).forgetWalletBalances(wallet)
+    await forgetHoldings(c.env, wallet)
   }
   return c.json(body)
 })
@@ -233,6 +234,18 @@ exitRoutes.get('/:signature', requireSession, async (c) => {
   }
   const body: ExitStatus = { signature, ...exitStatusFrom(status) }
   // A sale that landed after a `pending` submit is only seen here.
-  if (body.status === 'confirmed') await createCoinGeckoClient(c.env).forgetWalletBalances(c.var.wallet)
+  if (body.status === 'confirmed') await forgetHoldings(c.env, c.var.wallet)
   return c.json(body)
 })
+
+// The sale is already on chain: a cache row that could not be dropped must not turn its result into an error.
+// The row is only 60 s fresh, so the portfolio catches up by itself.
+async function forgetHoldings(env: Env, wallet: string): Promise<void> {
+  try {
+    await createCoinGeckoClient(env).forgetWalletBalances(wallet)
+  } catch (err) {
+    console.warn(
+      JSON.stringify({ msg: 'exit_forget_holdings_failed', name: err instanceof Error ? err.name : 'unknown' }),
+    )
+  }
+}

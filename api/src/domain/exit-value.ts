@@ -162,7 +162,10 @@ export function computeLevel1(input: Level1Input): Level1Result | null {
   // Pools exist, but none pays out SOL or a stablecoin: no way out at this level (D-033).
   const exitPools = pools.filter((p) => isExitAsset(p.quoteMint))
   const shares = sellShares(pools)
-  if (exitPools.length > 0 && shares.size === 0) return null // exit pools without usable numbers: fall back
+  // Exit pools without usable numbers: fall back to Level 0. Pools known to pay out nothing (liquidity pulled)
+  // are not unknown: they are the "no exit" case below.
+  const paysNothing = (p: PoolSnapshot) => p.quoteBalance === 0 || sellSideUsd(p) === 0
+  if (exitPools.length > 0 && shares.size === 0 && !exitPools.every(paysNothing)) return null
   const usable = pools.filter((p) => shares.has(p.address))
   const sellSideTotal = usable.reduce((sum, p) => sum + (sellSideUsd(p) ?? 0), 0)
   if (sellSideTotal < MIN_RESERVE_USD) {

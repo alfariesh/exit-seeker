@@ -110,7 +110,8 @@ class AlarmRingService : Service() {
   }
 
   private fun holdWakeLock() {
-    if (wakeLock?.isHeld == true) return
+    // A second alarm starts its own time limit; the lock taken for the first would run out before it.
+    wakeLock?.takeIf { it.isHeld }?.release()
     wakeLock = getSystemService(PowerManager::class.java)
       .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "exit:alarm")
       .apply { acquire(RING_LIMIT_MS + 5_000) }

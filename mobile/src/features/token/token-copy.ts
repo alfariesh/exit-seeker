@@ -118,6 +118,8 @@ export const tokenCopy = {
 
   alarm: 'Alarm',
   alarmReadOnly: 'Connect your wallet and sign in to arm an alarm for this token.',
+  alarmNotForPayout:
+    'Alarms watch tokens you would sell. SOL and the stablecoins are what a sale pays out, so they have none.',
 
   exit: 'Exit position',
   exitUnavailable: 'There is nothing to sell this token into right now.',

@@ -6,7 +6,7 @@ import type { ExitFailure, ExitOutput, ExitPercent, ExitQuote, ExitStatusValue }
 import { queryClient } from '@/lib/query-client'
 import { queryKeys } from '@/lib/query-keys'
 import { useNow } from '@/lib/use-now'
-import { apiProblem, type ExitProblem, failureProblem, walletProblem } from '../util/exit-problem'
+import { apiProblem, type ExitProblem, failureProblem, submitOutcomeUnknown, walletProblem } from '../util/exit-problem'
 import { isQuoteFresh, quoteChanged, type ReceivedQuote } from '../util/exit-quote'
 import { isRehearsalQuote } from '../util/rehearsal-quote'
 import { decodeExitTransaction, encodeSignedTransaction, transactionIdOf } from '../util/exit-transaction'
@@ -17,6 +17,21 @@ import { useSubmitExit } from './use-submit-exit'
 // How long a signed exit can still land: its blockhash is good for about 150 blocks (~60–90 s). Past this, a
 // transaction the network has never seen cannot land any more, so "not found" means nothing was sold.
 const LAND_DEADLINE_MS = 120_000
+// When no status answer arrives at all (the server keeps failing), the check gives up this long after the deadline
+// and says it does not know, with the link to look the transaction up.
+const STATUS_GRACE_MS = 30_000
+
+/** The sale may still land after the screen is gone: read the position again once it can no longer change. */
+function refreshWhenSettled(wallet: string, mint: string, signedAt: number) {
+  setTimeout(() => refreshPosition(wallet, mint), Math.max(0, signedAt + LAND_DEADLINE_MS - Date.now()))
+}
+
+// After a signed sale the portfolio and the token screen must not keep the old balance. Not tied to the screen:
+// the user may have left while the sale was still being sent.
+function refreshPosition(wallet: string, mint: string) {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.portfolios(wallet) })
+  void queryClient.invalidateQueries({ queryKey: queryKeys.tokens(mint) })
+}
 
 export type ExitFlowState =
   /** Asking for a quote. */
@@ -61,17 +76,18 @@ export function useExitFlow({ mint, wallet }: { mint: string; wallet: string }) 
   // The quote a refresh replaces, so the new one can say whether it changed (DESIGN.md §6.5).
   const [replaced, setReplaced] = useState<ReceivedQuote | null>(null)
   const quote = useExitQuote({ wallet, mint, percent, output })
-  const status = useExitStatus(sale.step === 'checking' ? sale.signature : null)
+  const status = useExitStatus(
+    sale.step === 'checking' ? sale.signature : null,
+    sale.step === 'checking' ? sale.deadline : 0,
+  )
   const now = useNow(1_000)
 
   const state = flowState(sale, quote, status.data?.status, status.data?.failure ?? null, replaced, now)
   const isDone = state.step === 'done'
 
-  // The position changed: the portfolio and the token screen must not keep showing the old balance.
+  // A sale that landed while this screen was checking it.
   useEffect(() => {
-    if (!isDone) return
-    void queryClient.invalidateQueries({ queryKey: queryKeys.portfolios(wallet) })
-    void queryClient.invalidateQueries({ queryKey: queryKeys.tokens(mint) })
+    if (isDone) refreshPosition(wallet, mint)
   }, [isDone, mint, wallet])
 
   /** A new amount or output: the old quote no longer applies; the query asks for the new one. */
@@ -128,25 +144,23 @@ export function useExitFlow({ mint, wallet }: { mint: string; wallet: string }) 
       const signature = result.signature ?? localId
       if (result.status === 'confirmed') {
         setSale({ step: 'done', quoted, signature, receivedAmount: result.receivedAmount })
+        refreshPosition(wallet, mint)
       } else if (result.status === 'failed') {
         setSale({ step: 'failed', quoted, signature, problem: failureProblem(result.failure) })
-      } else if (signature) {
-        setSale({ step: 'checking', quoted, signature, deadline: signedAt + LAND_DEADLINE_MS })
       } else {
-        setSale({ step: 'failed', quoted, signature: null, problem: 'unknown_outcome' })
+        if (signature) setSale({ step: 'checking', quoted, signature, deadline: signedAt + LAND_DEADLINE_MS })
+        else setSale({ step: 'failed', quoted, signature: null, problem: 'unknown_outcome' })
+        refreshWhenSettled(wallet, mint, signedAt)
       }
     } catch (error) {
-      const problem = apiProblem(error)
-      if (problem === 'network' && localId) {
-        // The connection dropped after the wallet signed: the sale may have gone out. Look it up instead of guessing.
-        setSale({ step: 'checking', quoted, signature: localId, deadline: signedAt + LAND_DEADLINE_MS })
+      if (submitOutcomeUnknown(error)) {
+        // The request failed after the wallet signed (connection lost, or the server answered with an error it
+        // could not explain): the sale may have gone out. Look it up instead of guessing.
+        if (localId) setSale({ step: 'checking', quoted, signature: localId, deadline: signedAt + LAND_DEADLINE_MS })
+        else setSale({ step: 'failed', quoted, signature: null, problem: 'unknown_outcome' })
+        refreshWhenSettled(wallet, mint, signedAt)
       } else {
-        setSale({
-          step: 'failed',
-          quoted,
-          signature: null,
-          problem: problem === 'network' ? 'unknown_outcome' : problem,
-        })
+        setSale({ step: 'failed', quoted, signature: null, problem: apiProblem(error) })
       }
     }
   }
@@ -174,6 +188,10 @@ function flowState(
     }
     if (chainStatus === 'not_found' && now > sale.deadline) {
       return { step: 'failed', quoted: sale.quoted, signature: null, problem: 'not_landed' }
+    }
+    // No answer at all, well past the deadline: stop the spinner and say that the outcome is not known.
+    if (chainStatus === undefined && now > sale.deadline + STATUS_GRACE_MS) {
+      return { step: 'failed', quoted: sale.quoted, signature: sale.signature, problem: 'unknown_outcome' }
     }
     return { step: 'checking', quoted: sale.quoted, signature: sale.signature }
   }

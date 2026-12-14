@@ -139,8 +139,9 @@ export function buildExitQuote(order: JupiterOrder, transaction: string, ctx: Qu
     minOutAmountRaw: order.otherAmountThreshold,
     paperValueUsd: roundUsdOrNull(paper),
     receiveUsd: roundUsdOrNull(receive),
-    gapUsd: paper === null || receive === null ? null : roundUsd(paper - receive),
-    gapPct: paper === null || receive === null ? null : roundPctOrNull(gapPercent(paper, receive)),
+    // Jupiter's two USD figures can cross by a cent or two; "left behind" is never negative.
+    gapUsd: paper === null || receive === null ? null : roundUsd(Math.max(0, paper - receive)),
+    gapPct: paper === null || receive === null ? null : roundPctOrNull(gapPercent(paper, Math.min(receive, paper))),
     priceImpactPct: order.priceImpact === null ? null : roundPctOrNull(-order.priceImpact),
     slippageBps: order.slippageBps,
     fees: {

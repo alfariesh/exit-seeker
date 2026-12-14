@@ -151,9 +151,9 @@ A single atom `viewMode` (`src/lib/view-mode.ts`, kept in MMKV): `null` (nobody 
 `{ kind: 'owner', address }` (signed in), `{ kind: 'watch', address }`, `{ kind: 'sample', address, label }`.
 Screens read the address from it; **Exit** and alarm creation require `owner`.
 
-Until the live endpoints exist (2.4, 4.4) the data hooks (`use-token`, `use-alarms`) return fixtures from
-`src/lib/fixtures/`, shaped like `DATA.md` §6, through the same four-state view (`src/lib/data-view.ts`) the live
-hooks use. `use-portfolio` is live since 2.2 (React Query → `toDataView`) and, since 2.5, in sample mode too: the
+Every data hook is live (React Query → `toDataView`, the four-state view in `src/lib/data-view.ts`), in sample
+mode too; of `src/lib/fixtures/` only the empty portfolio and the example mint are still used, by the developer
+states (the sample portfolio in that file is a leftover, see `PROGRESS.md`). The
 sample wallets are real public addresses from `GET /v1/sample-wallets`, listed by the `samples` feature (D-032).
 In development builds `src/lib/dev-data-state.ts` (Settings → Developer → "Data screens show") forces loading,
 empty, error or offline.
@@ -244,7 +244,9 @@ Position snapshot: the poller needs the size of the owner's position to evaluate
 and exit value into an alarm. `alarm_rules.balance` is written when a rule is created or edited and refreshed
 whenever that wallet's portfolio is fetched. Just before a rule fires, the poller refreshes the wallet's
 holdings once (E1, one credit): a zero balance disables the rule instead of firing, and the fresh numbers go
-into the alarm. If that refresh fails, the alarm still fires with the snapshot.
+into the alarm. If that refresh fails, the alarm still fires with the snapshot. A copy of the holdings older than
+two minutes (what the CoinGecko client answers with when a live read fails) counts as a failed refresh: it cannot
+prove that the token was sold (D-050).
 
 ### 4.3 Caching and limiting
 

@@ -27,6 +27,10 @@ export function SamplesUiList({ onPick }: { onPick: (wallet: SampleWallet) => vo
   const isOnline = useIsOnline()
 
   if (query.data === undefined) {
+    // Offline, React Query pauses the request instead of failing it: say so rather than show skeletons for ever.
+    if (query.fetchStatus === 'paused') {
+      return <ErrorState isRetrying={false} message={samplesCopy.offline} onRetry={() => void query.refetch()} />
+    }
     if (query.isError) {
       return (
         <ErrorState

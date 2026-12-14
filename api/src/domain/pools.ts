@@ -90,9 +90,11 @@ export function orientPool(raw: RawPool, mint: string): PoolSnapshot | null {
     tokenPriceUsd: tokenIsBase ? raw.basePriceUsd : raw.quotePriceUsd,
     reserveUsd: raw.reserveUsd,
     volume24hUsd: raw.volume24hUsd,
-    buysH1: raw.buysH1,
-    sellsH1: raw.sellsH1,
-    netBuyVolumeH1Usd: raw.netBuyVolumeH1Usd,
+    // CoinGecko counts trades from the base token's side: a buy of the base is a sell of the quote.
+    buysH1: tokenIsBase ? raw.buysH1 : raw.sellsH1,
+    sellsH1: tokenIsBase ? raw.sellsH1 : raw.buysH1,
+    netBuyVolumeH1Usd:
+      tokenIsBase || raw.netBuyVolumeH1Usd === null ? raw.netBuyVolumeH1Usd : -raw.netBuyVolumeH1Usd || 0,
     tokenPriceChange24hPct: tokenIsBase ? raw.priceChange24hPct : null,
   }
 }

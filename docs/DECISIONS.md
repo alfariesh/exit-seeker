@@ -1196,3 +1196,57 @@
 - **Paper value in holding rows in Inter.** The second line of a holding row reads as one style: balance (left) and
   paper value (right) both Inter `body-sm` muted. `<Money face="text">` does this; every other amount stays in
   Zen Dots (D-038).
+
+## D-050 — Review before release: what was changed, and what was decided on the way
+
+- **Date:** 2026-12-14 · **Status:** accepted
+- **Why:** the owner asked for a review of everything built (0.1–5.3) before Phase 6. Four independent read-throughs
+  (backend routes and services, the money maths, the app's flows, alarms / widget / native) plus live checks found no
+  critical defect (no key leak, no way around sign-in, no way to relay someone else's transaction) and about forty
+  smaller ones. The ones below were fixed with tests; the rest are listed in `PROGRESS.md` → "Known limits".
+- **A sale that may have gone out is never called failed.** `POST /exits/submit` answers `pending` for every Jupiter
+  failure except 429 (an unreadable gateway page used to become a 502), and a cache row that cannot be dropped after
+  a confirmed sale no longer turns it into a 500. In the app, a lost connection, an unreadable answer or an
+  unexplained 5xx after the wallet signed leads to "checking" by signature (`submitOutcomeUnknown`), not to "the sale
+  could not be prepared". The check ends: with no status answer 30 s past the 120 s deadline it says the outcome is
+  unknown and links the transaction. The portfolio and the token are read again when the sale settles, also when the
+  user has left the screen.
+- **Mutations never wait for the network** (`networkMode: 'always'`, `query-client.ts`). React Query's default pauses
+  a mutation offline and sends it on reconnect: a signed sale or a sign-in could go out later, behind an endless
+  spinner. Now they fail at once as a network error, which every screen already has words for. Queries keep the
+  default (paused offline → the offline state).
+- **No alarm on SOL or a stablecoin.** A rule on native SOL was accepted and could never fire (the poller found no
+  exit pool under the System Program id), and two payout tokens sharing a pool would have corrupted each other's
+  samples. `POST /alarms` now refuses the always-liquid mints (400 `not_alarmable`); the token screen says why
+  instead of showing the editor. This replaces "the user can still arm one from the token screen".
+- **The alarm watch does not stop when the app's traffic spends the day's credits.** The 95 % gate sat in the one
+  CoinGecko `request` function, so it also blinded the poller. E6 through `liveRequest` is now exempt; the poller keeps
+  the halved pace above 95 % (worst case about 2,200 credits a day, inside DATA.md §5's headroom).
+- **One fall, one alarm.** After a firing the rule's window starts at the firing (`evaluateRule` → `notBefore`), so a
+  60-minute rule does not ring again for the same fall when the 30-minute debounce ends. Minute samples keep the
+  window-start sample on top of the 60. Samples of an unwatched token are deleted on every run, not hourly.
+- **Emptied pools.** An exit pool known to hold nothing on the payout side is "no exit" (it used to fall back to
+  Level 0 and show "thin"); it counts in the 1 h / 24 h liquidity change (a drained pool used to be left out, hiding
+  the drain); exit pools with missing numbers are unknown liquidity, not $0. Buys, sells and net buy volume are
+  turned around when the token is the pool's quote side (CoinGecko counts them from the base token). The exact
+  quote's "left behind" is never negative. Percentages round half up in the app (0.15 % was shown as 0.1 %).
+- **Stale holdings are not proof of a sale.** Before a firing, a copy of the holdings older than two minutes is
+  treated like a failed read: the alarm fires with the snapshot instead of the rule being switched off.
+- **RPC proxy.** The per-IP limit counts calls, not HTTP requests (a batch of 20 counted once); the request that was
+  checked is the one forwarded (re-serialised, so a repeated `"method"` key cannot differ); every `/v1` body is
+  capped at 64 KB while it is read (`hono/body-limit`).
+- **The alarm on the phone.** A ringing alarm opens its screen whenever Exit comes to the front, not only when the
+  full-screen intent started the app (phone in use, full-screen alarms not allowed). The module rings only when its
+  notification can be shown: with Exit's notifications off or the ring channel blocked there was sound with nothing
+  to tap. A phone that is signed out but still registered stops the ring instead of showing Welcome over the lock
+  screen. A second delivery of the same alarm adds nothing. A second alarm renews the wake lock.
+- **Leaving a sample wallet returns to the signed-in wallet** when its session is still valid (`leave-wallet.ts`);
+  it used to drop to Welcome with the session and the alarm registration still alive and no way back but a new
+  sign-in. Only a 401 from `/me` ends the session (a 403 from a filter in between used to).
+- **Smaller:** the header's back arrow goes to Portfolio when there is nothing to go back to (cold start from the
+  widget); the sample list has an offline state; the first-run alarm offer stays after a failed attempt; "Alarm
+  armed" / "Alarm removed" toasts show (they were dropped with the remounted form); the unused storage permissions
+  of the template are blocked in `app.json`; the unused `useFixtureView` is gone.
+- **Not changed on purpose:** `allowBackup` (the session is in SecureStore with its own backup exclusion; MMKV holds
+  public data); the per-isolate rate limits (D-028, D-030); Workers traces (they stay in the owner's account).
+

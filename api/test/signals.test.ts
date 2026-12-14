@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { CHART_QUERIES, toChartPoints } from '../src/domain/chart'
 import { liquidityChangePct } from '../src/domain/liquidity-change'
 import { buildPnl } from '../src/domain/pnl'
+import { WRAPPED_SOL_MINT } from '../src/domain/known-mints'
+import { orientPool, type PoolSnapshot, type RawPool } from '../src/domain/pools'
 import { buildSignals, SIGNAL_THRESHOLDS, type SignalInput, type TokenSecurity } from '../src/domain/signals'
+import { buildTokenDetail } from '../src/domain/token-detail'
 
 const safe: TokenSecurity = {
   top10Pct: 22.5,
@@ -210,5 +213,80 @@ describe('chart points', () => {
       { t: 1797145200_000, priceUsd: 0.20927 },
       { t: 1797148800_000, priceUsd: 0.206986 },
     ])
+  })
+})
+
+describe('the liquidity signal on token detail', () => {
+  const TOKEN = '3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump'
+  const now = 1_800_000_000
+
+  function exitPool(address: string, overrides: Partial<RawPool>): PoolSnapshot {
+    const p = orientPool(
+      {
+        address,
+        name: 'TKN / SOL',
+        dexId: 'pumpswap',
+        dexName: 'PumpSwap',
+        baseTokenId: `solana_${TOKEN}`,
+        quoteTokenId: `solana_${WRAPPED_SOL_MINT}`,
+        baseBalance: 1_000_000,
+        quoteBalance: 100,
+        baseLiquidityUsd: 10_000,
+        quoteLiquidityUsd: 10_000,
+        basePriceUsd: 0.01,
+        quotePriceUsd: 100,
+        reserveUsd: 20_000,
+        volume24hUsd: null,
+        buysH1: null,
+        sellsH1: null,
+        netBuyVolumeH1Usd: null,
+        priceChange24hPct: null,
+        ...overrides,
+      },
+      TOKEN,
+    )
+    if (!p) throw new Error('test pool does not hold the token')
+    return p
+  }
+
+  function liquidityOf(pools: PoolSnapshot[], history: Map<string, { ts: number; quoteUsd: number }[]>) {
+    const detail = buildTokenDetail({
+      mint: TOKEN,
+      wallet: null,
+      token: { symbol: 'TKN', name: 'Token', iconUrl: null, priceUsd: 0.01 },
+      position: null,
+      pools,
+      security: null,
+      holders: null,
+      pnl: null,
+      history,
+      unavailable: [],
+      nowMs: now * 1000,
+      updatedAt: new Date(now * 1000).toISOString(),
+    })
+    return { detail, liquidity: detail.signals.find((s) => s.id === 'liquidity') }
+  }
+
+  it('counts a pool that was drained to nothing in the change', () => {
+    const drained = exitPool('a', { quoteBalance: 0, quoteLiquidityUsd: 0 })
+    const steady = exitPool('b', {})
+    const history = new Map([
+      ['a', [{ ts: now - 4_000, quoteUsd: 50_000 }]],
+      ['b', [{ ts: now - 4_000, quoteUsd: 10_000 }]],
+    ])
+    const { liquidity } = liquidityOf([drained, steady], history)
+    expect(liquidity?.tone).toBe('bad')
+    expect(liquidity?.params).toMatchObject({ sellSideUsd: 10_000, change1hPct: -83.33 })
+  })
+
+  it('leaves liquidity unknown, not $0, when the exit pools’ numbers are missing', () => {
+    const unknown = exitPool('a', { quoteBalance: null, quoteLiquidityUsd: null })
+    const { detail, liquidity } = liquidityOf([unknown], new Map())
+    expect(liquidity).toBeUndefined()
+    expect(detail.grade).toBeNull()
+    // Known to be empty is a different thing: that is no exit.
+    const empty = liquidityOf([exitPool('a', { quoteBalance: 0, quoteLiquidityUsd: 0 })], new Map())
+    expect(empty.detail.grade).toBe('no_exit')
+    expect(empty.liquidity?.params).toMatchObject({ sellSideUsd: 0 })
   })
 })

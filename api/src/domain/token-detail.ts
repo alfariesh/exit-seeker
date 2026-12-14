@@ -1,6 +1,6 @@
 import type { Confidence, ExitMethod, Grade, TokenBlock, TokenDetail, TokenPool, TokenPosition } from '../contract'
 import { computeLevel0, computeLevel1, type ExitReason, MIN_RESERVE_USD } from './exit-value'
-import { isAlwaysLiquid, NATIVE_SOL_MINT } from './known-mints'
+import { isAlwaysLiquid, isExitAsset, NATIVE_SOL_MINT } from './known-mints'
 import { type LiquiditySample, liquidityChangePct } from './liquidity-change'
 import { roundPct, roundPctOrNull, roundUsd, roundUsdOrNull } from './money'
 import { buildPnl, type PnlStat } from './pnl'
@@ -103,7 +103,10 @@ export function buildTokenDetail(input: TokenDetailInput): TokenDetail {
   const honeypot = security?.isHoneypot === true
   const shares = pools ? sellShares(pools) : new Map<string, number>()
   const usable = pools ? pools.filter(isUsable) : []
-  const sellSideTotal = pools ? usable.reduce((sum, p) => sum + (sellSideUsd(p) ?? 0), 0) : null
+  const exitPools = pools ? pools.filter((p) => isExitAsset(p.quoteMint)) : []
+  // Exit pools whose numbers are missing are unknown liquidity, not $0 (the position then falls back to Level 0).
+  const sellSideUnknown = usable.length === 0 && exitPools.some((p) => sellSideUsd(p) === null)
+  const sellSideTotal = pools && !sellSideUnknown ? usable.reduce((sum, p) => sum + (sellSideUsd(p) ?? 0), 0) : null
 
   const poolList: TokenPool[] = (pools ?? []).map((p) => {
     const share = shares.get(p.address)
@@ -150,7 +153,12 @@ export function buildTokenDetail(input: TokenDetailInput): TokenDetail {
     }
   }
 
-  const nowUsdByPool = new Map(usable.map((p) => [p.address, sellSideUsd(p) ?? 0]))
+  // Every exit pool with a known sell side, a drained one (0) included: leaving it out would hide the drain.
+  const nowUsdByPool = new Map<string, number>()
+  for (const p of exitPools) {
+    const sell = sellSideUsd(p)
+    if (sell !== null) nowUsdByPool.set(p.address, sell)
+  }
   const nowSeconds = Math.floor(input.nowMs / 1000)
   const rankRow = input.wallet && input.holders ? input.holders.find((h) => h.address === input.wallet) : undefined
 

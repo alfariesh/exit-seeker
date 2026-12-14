@@ -19,7 +19,7 @@ import {
   useNotificationPermission,
   watchNotificationPermission,
 } from './alarm-notifications'
-import { takeLaunchedAlarm } from './native-alarm'
+import { releaseLockScreen, ringingNativeAlarm, stopNativeAlarm, takeLaunchedAlarm } from './native-alarm'
 import { registerChangedPushToken, registerPushDevice } from './push-device'
 import { refreshDeliveryHealth, watchDeliveryHealth } from './use-delivery-health'
 import { snoozeOnServer } from './snooze-on-server'
@@ -85,7 +85,9 @@ function handleReceived(notification: Notifications.Notification) {
   const { request } = notification
   // Exit is open, so the push did not ring by itself: ring the full-screen alarm, which plays the tone and speech.
   const data = request.content.data ?? {}
-  if (isPush(request.trigger) && !rung.has(alarm.eventId) && ringPushNatively(alarm, data)) {
+  // The same alarm delivered a second time (the server sends again when it is unsure): it already rings.
+  if (isPush(request.trigger) && rung.has(alarm.eventId)) return
+  if (isPush(request.trigger) && ringPushNatively(alarm, data)) {
     rung.add(alarm.eventId)
     showRingingAlarm(alarm)
     return
@@ -110,9 +112,19 @@ function openOnce(alarm: RingingAlarm) {
 }
 
 // The full-screen alarm starts (or brings back) the app over the lock screen; it opens the alarm screen from here.
+// An alarm that rings without having started the app (phone in use, full-screen alarms off) is shown the same way
+// as soon as Exit is in front.
 function openLaunchedAlarm() {
-  const alarm = takeLaunchedAlarm()
-  if (alarm) showRingingAlarm(alarm)
+  const alarm = takeLaunchedAlarm() ?? ringingNativeAlarm()
+  if (!alarm) return
+  if ($viewMode.get() === null) {
+    // Nobody is signed in on this phone any more (the server could not be told at sign-out): there is no alarm
+    // screen to show, so the sound stops and the lock screen comes back instead of Welcome sitting over it.
+    stopNativeAlarm()
+    void releaseLockScreen()
+    return
+  }
+  showRingingAlarm(alarm)
 }
 
 /**

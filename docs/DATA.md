@@ -166,10 +166,16 @@ stored window (`token_side_usd` lets `exit_gap` compare this minute's gap with t
 | `liquidity_removed` (P1) | After a `liquidity_drop` candidate on a `pumpswap`/`meteora-damm-v2` pool, call **E9** once to attach "who removed how much" to the alarm. Never polled continuously. |
 
 Rules of the poller:
-- **Debounce:** a rule that fired cannot fire again for 30 minutes, or while snoozed.
+- **Debounce:** a rule that fired cannot fire again for 30 minutes, or while snoozed. After a firing the window
+  starts at that firing (D-050): the peak before a fall that already rang is not compared again, so one fall rings
+  once even with a 60-minute window.
 - **Confirm:** a `liquidity_drop` must hold on two consecutive samples unless the drop is ≥ 50 % (fire at once).
 - **Missing data:** a pool missing from a response is "unknown", not "zero". Never fire on missing data.
-- **Sample retention:** per pool, the last 60 one-minute samples and the last 26 hourly samples; older ones are dropped.
+- **Sample retention:** per pool, the last 60 one-minute samples plus the one that holds the value at the window's
+  start, and the last 26 hourly samples; older ones are dropped. Samples of a token that is no longer watched are
+  deleted on the next run, so re-arming it starts clean (D-050).
+- **No alarm on what a sale pays out:** native SOL, wrapped SOL and the stablecoin allowlist have no exit pool to
+  watch; `POST /alarms` refuses them with 400 `not_alarmable` (D-050).
 - **Fan-out:** one alarm event per (rule, firing); delivered to every device of the wallet.
 
 Known limits (state them honestly in the README): 60-second sampling can miss a drain that completes and is
@@ -189,6 +195,7 @@ Guards, all in `api/src/services/coingecko.ts`:
 - Token-bucket limiter at 300 requests/min shared by all callers; exponential backoff with jitter on 429/5xx.
 - A daily credit counter against a daily budget of 16,000 credits. Above 80 % of it (12,800) the poller
   interval doubles; above 95 % (15,200) the proxy serves cache-only and the app shows a "data may be delayed" banner.
+  The poller's own pool reads (E6) are not app traffic and go on above 95 %, at the halved pace (D-050).
 - When the watched-pool cap is reached, new alarm rules are refused with a clear message.
 
 Not used in v1: the CoinGecko WebSocket (0.1 credit per message, beta, needs a long-lived connection). Candidate for later.
@@ -212,7 +219,7 @@ Auth: `Authorization: Bearer <session token>` where marked 🔒.
 | `POST /exits/quote` 🔒 | exact quote + unsigned transaction | `{ mint, output: 'USDC' \| 'SOL', percent: 25 \| 50 \| 100 }` (the app's form; the backend takes that share of the on-chain balance) or `{ mint, output, amountRaw }`; 422 `insufficient_balance` / `insufficient_sol` / `amount_too_small` / `no_route`; see `ARCHITECTURE.md` §Exit swap (D-036, D-037) |
 | `POST /exits/submit` 🔒 | hand the signed transaction to the aggregator for landing | `{ requestId, signedTransaction }` → `{ signature, status, receivedAmount, failure }`; only a transaction the session wallet signed |
 | `GET /exits/:signature` 🔒 | confirmation status | `{ signature, status: confirmed \| failed \| pending \| not_found, failure }` |
-| `GET /alarms` 🔒 · `PUT /alarms/:id` 🔒 · `POST /alarms` 🔒 · `DELETE /alarms/:id` 🔒 | rule CRUD | a slot is a token; 409 `slot_limit_reached`, 503 `watch_capacity_reached` at 75 armed tokens, 409 `rule_exists` (D-041) |
+| `GET /alarms` 🔒 · `PUT /alarms/:id` 🔒 · `POST /alarms` 🔒 · `DELETE /alarms/:id` 🔒 | rule CRUD | a slot is a token; 409 `slot_limit_reached`, 503 `watch_capacity_reached` at 75 armed tokens, 409 `rule_exists` (D-041), 400 `not_alarmable` for SOL and the stablecoins (D-050) |
 | `GET /alarms/history` 🔒 | fired alarms | newest first, 50 |
 | `POST /alarms/:id/snooze` 🔒 | snooze 15 min | — |
 | `POST /alarms/test` 🔒 | send a real push through the full path | rate limit 1 / minute |

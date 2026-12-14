@@ -9,6 +9,7 @@ import {
   healthResponseSchema,
   pushBodySchema,
 } from '../src/contract'
+import { utcDay } from '../src/db/usage'
 import { upsertWalletAndReadProfile } from '../src/db/wallets'
 import { runPoller } from '../src/poller/run'
 import { encodeBase58 } from '../src/domain/solana-address'
@@ -30,6 +31,7 @@ type Fake = {
   pools: string[]
   state: Map<string, PoolState>
   e6Status?: number
+  e1Status?: number
   holdings?: { mint: string; balance: string }[]
 }
 
@@ -92,6 +94,7 @@ function fakeUpstreams() {
         return json({ data, included: [{ id: 'pumpswap', type: 'dex', attributes: { name: 'PumpSwap' } }] })
       }
       if (url.pathname.endsWith('/balances')) {
+        if (fake.e1Status) return json({ error: 'down' }, fake.e1Status)
         const balances = (fake.holdings ?? []).map((h) => ({
           address: h.mint,
           symbol: 'TKN',
@@ -268,6 +271,31 @@ describe('the poller', () => {
     expect(await events(s.wallet)).toHaveLength(0)
   })
 
+  it('keeps watching, at half pace, when the app has spent the daily credit budget', async () => {
+    const day = utcDay(Date.now())
+    const previous = await env.DB.prepare('SELECT coingecko_calls AS n FROM usage_daily WHERE day = ?1')
+      .bind(day)
+      .first<{ n: number }>()
+    const s = await setup()
+    await run(0)
+    await env.DB.prepare(
+      'INSERT INTO usage_daily (day, coingecko_calls) VALUES (?1, 15200) ON CONFLICT (day) DO UPDATE SET coingecko_calls = 15200',
+    )
+      .bind(day)
+      .run()
+    try {
+      fake.state.set(s.pool, { sol: 10, price: 0.01 })
+      // START is at minute 1: odd minutes are the skipped ones.
+      expect((await run(2)).skipped).toBe('credit_reduced')
+      expect(await run(3)).toMatchObject({ skipped: null, unknownPools: 0, failedBatches: 0, fired: 1 })
+      expect(await events(s.wallet)).toHaveLength(1)
+    } finally {
+      await env.DB.prepare('UPDATE usage_daily SET coingecko_calls = ?2 WHERE day = ?1')
+        .bind(day, previous?.n ?? 0)
+        .run()
+    }
+  })
+
   it('does not fire when only the SOL price falls', async () => {
     const s = await setup({ thresholdPct: 20 })
     await run(0)
@@ -284,6 +312,21 @@ describe('the poller', () => {
     expect(await run(1)).toMatchObject({ fired: 0, disabled: 1 })
     expect((await ruleRow(s.ruleId))?.enabled).toBe(0)
     expect(fcmSent).toHaveLength(0)
+  })
+
+  it('does not take an old copy of the holdings as proof that the token was sold', async () => {
+    const s = await setup()
+    await run(0)
+    // CoinGecko is down for holdings; the only copy is an hour old and does not list the token.
+    const hourAgo = Date.now() - 60 * 60 * 1000
+    await env.DB.prepare('INSERT OR REPLACE INTO cache (key, value, expires_at) VALUES (?1, ?2, ?3)')
+      .bind(`cg:e1:${s.wallet}`, JSON.stringify({ storedAt: hourAgo, value: [] }), Math.floor(Date.now() / 1000) + 3600)
+      .run()
+    fake.e1Status = 500
+    fake.state.set(s.pool, { sol: 10, price: 0.01 })
+    expect(await run(1)).toMatchObject({ fired: 1, disabled: 0 })
+    expect((await ruleRow(s.ruleId))?.enabled).toBe(1)
+    expect(fcmSent).toHaveLength(1)
   })
 
   it('stores a silent alarm without pushing it', async () => {

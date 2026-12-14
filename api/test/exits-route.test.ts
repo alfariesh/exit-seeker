@@ -397,6 +397,17 @@ describe('POST /v1/exits/submit', () => {
     expect(body.signature).toMatch(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/)
   })
 
+  it('answers pending when Jupiter answers with something unreadable after taking the transaction', async () => {
+    const wallet = newWallet()
+    const signed = buildTransaction([wallet], [true])
+    fakeUpstreams({ execute: () => new Response('<html>504 Gateway Time-out</html>', { status: 504 }) })
+    const response = await send('POST', '/v1/exits/submit', wallet, { requestId: 'r', signedTransaction: signed })
+    expect(response.status).toBe(200)
+    const body = exitSubmitResponseSchema.parse(await response.json())
+    expect(body.status).toBe('pending')
+    expect(body.signature).toMatch(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/)
+  })
+
   it('refuses a transaction without the session wallet’s signature', async () => {
     const wallet = newWallet()
     fakeUpstreams({})

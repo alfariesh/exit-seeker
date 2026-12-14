@@ -23,6 +23,8 @@ export const PORTFOLIO_MAX_HOLDINGS = 100
 export const PORTFOLIO_FRESH_SECONDS = 60
 /** How long a portfolio is kept to answer when CoinGecko is unavailable or the budget is spent. */
 export const PORTFOLIO_STALE_KEEP_SECONDS = 24 * 60 * 60
+/** Holdings read before a firing prove "this token was sold" only when they are this recent (ARCHITECTURE.md §4.2). */
+export const HOLDINGS_PROOF_MAX_AGE_MS = 2 * 60 * 1000
 
 /** E3 accepts up to 50 token addresses per call. */
 export const TOKEN_META_BATCH = 50
@@ -90,6 +92,8 @@ export const RPC_ALLOWED_METHODS: ReadonlySet<string> = new Set([
 export const RPC_REQUESTS_PER_MINUTE = 120
 export const RPC_MAX_BATCH = 20
 export const RPC_MAX_BODY_BYTES = 64 * 1024
+/** Cap for every request body under /v1 (the RPC proxy's batch is the largest any route accepts). */
+export const MAX_BODY_BYTES = RPC_MAX_BODY_BYTES
 export const RPC_TIMEOUT_MS = 10_000
 
 /** Exit swaps (ARCHITECTURE.md §6): Jupiter Swap API v2, called only from here (D-006). */

@@ -97,7 +97,7 @@ export type PollerWrites = {
   poolLists: { mint: string; addresses: string[] }[]
   /** New `pending_since` per rule; null clears it. */
   pending: { id: string; since: number | null }[]
-  /** Once an hour: drop expired nonces and cache rows, and samples of tokens nobody watches any more. */
+  /** Once an hour: drop expired nonces and cache rows. */
   sweep: boolean
 }
 
@@ -151,11 +151,15 @@ export async function writePollerResults(
         .bind(JSON.stringify(writes.pending.map((p) => ({ id: p.id, p: p.since })))),
     )
   }
+  // Every run: samples are "carried forward", which is only true while the pool is being read. A token that is
+  // no longer watched loses its samples at once, so re-arming it starts clean instead of comparing with old values.
+  statements.push(
+    db.prepare('DELETE FROM pool_state WHERE mint NOT IN (SELECT DISTINCT mint FROM alarm_rules WHERE enabled = 1)'),
+  )
   if (writes.sweep) {
     statements.push(
       db.prepare('DELETE FROM nonces WHERE expires_at < ?1').bind(nowSec),
       db.prepare('DELETE FROM cache WHERE expires_at < ?1').bind(nowSec),
-      db.prepare('DELETE FROM pool_state WHERE mint NOT IN (SELECT DISTINCT mint FROM alarm_rules WHERE enabled = 1)'),
     )
   }
   statements.push(pollerLastRunStatement(db, nowSec))

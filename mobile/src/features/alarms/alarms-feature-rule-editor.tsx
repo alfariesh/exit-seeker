@@ -158,14 +158,15 @@ function RuleForm({ mint, symbol, type, rule, isHeld, isSlotsFull, slotLimit }: 
     toast.show({ label, description: alarmRuleErrorMessage(error), variant: 'danger' })
   }
 
+  // Arming and removing change the list, which remounts this form (its key holds the rule's id). Callbacks given
+  // to `mutate` are dropped with the old form, so these two wait for the promise instead.
   function arm() {
-    create.mutate(
-      { mint, type, thresholdPct: draft.thresholdPct, windowMin: draft.windowMin, level: draft.level },
-      {
-        onSuccess: () => toast.show({ label: alarmsCopy.ruleArmed(symbol), variant: 'success' }),
-        onError: (error) => fail(alarmsCopy.ruleSaveFailed, error),
-      },
-    )
+    create
+      .mutateAsync({ mint, type, thresholdPct: draft.thresholdPct, windowMin: draft.windowMin, level: draft.level })
+      .then(
+        () => toast.show({ label: alarmsCopy.ruleArmed(symbol), variant: 'success' }),
+        (error: unknown) => fail(alarmsCopy.ruleSaveFailed, error),
+      )
   }
 
   function save(target: AlarmRule) {
@@ -196,16 +197,16 @@ function RuleForm({ mint, symbol, type, rule, isHeld, isSlotsFull, slotLimit }: 
   }
 
   function confirmDelete(target: AlarmRule) {
-    remove.mutate(target.id, {
-      onSuccess: () => {
+    remove.mutateAsync(target.id).then(
+      () => {
         setIsConfirmingDelete(false)
         toast.show({ label: alarmsCopy.ruleDeleted, variant: 'default' })
       },
-      onError: (error) => {
+      (error: unknown) => {
         setIsConfirmingDelete(false)
         fail(alarmsCopy.ruleDeleteFailed, error)
       },
-    })
+    )
   }
 
   return (

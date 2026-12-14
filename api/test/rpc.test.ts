@@ -75,6 +75,25 @@ describe('POST /v1/rpc', () => {
     expect(response.status).toBe(200)
   })
 
+  it('counts a batch once per call against the per-minute limit', async () => {
+    fakeRpc(200, [])
+    const headers = { 'cf-connecting-ip': '203.0.113.77' }
+    const batch = Array.from({ length: 20 }, (_, i) => call('getBalance', i))
+    // 120 calls a minute: six batches of 20 pass, the seventh request is refused.
+    for (let i = 0; i < 6; i++) expect((await post('/v1/rpc', batch, headers)).status).toBe(200)
+    const refused = await post('/v1/rpc', call('getBalance'), headers)
+    expect(refused.status).toBe(429)
+    expect(refused.headers.get('retry-after')).not.toBeNull()
+    expect(upstreamCalls).toHaveLength(6)
+  })
+
+  it('forwards the checked request, so a repeated "method" key cannot slip a second method past the allowlist', async () => {
+    fakeRpc(200, { jsonrpc: '2.0', id: 1, result: null })
+    const raw = '{"jsonrpc":"2.0","id":1,"method":"sendTransaction","method":"getBalance","params":[]}'
+    expect((await post('/v1/rpc', raw)).status).toBe(200)
+    expect(upstreamCalls[0]?.body).not.toContain('sendTransaction')
+  })
+
   it.each([
     ['not JSON', 'nope'],
     ['not JSON-RPC 2.0', { jsonrpc: '1.0', method: 'getBalance' }],

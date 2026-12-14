@@ -67,9 +67,9 @@ export function AlarmsFeatureArmOffer({ address, holdings }: { address: string; 
       }
       return { armed, wanted: targets.length, notificationsOn, lastError }
     },
-    onSettled: () => markAnswered(address),
     onSuccess: ({ armed, wanted, notificationsOn, lastError }) => {
       if (armed === 0) {
+        // Nothing was armed: the offer stays, so it can be tried again.
         toast.show({
           label: alarmsCopy.ruleSaveFailed,
           description: alarmRuleErrorMessage(lastError),
@@ -77,6 +77,7 @@ export function AlarmsFeatureArmOffer({ address, holdings }: { address: string; 
         })
         return
       }
+      markAnswered(address)
       toast.show({
         label: armed === wanted ? alarmsCopy.offerDone(armed) : alarmsCopy.offerPartial(armed, wanted),
         description: notificationsOn

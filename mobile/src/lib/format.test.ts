@@ -104,6 +104,18 @@ describe('Percent: one decimal, always signed for changes', () => {
     expect(formatPercent(-5)).toBe(`${M}5.0${S}%`)
   })
 
+  it.each([
+    [0.15, `0.2${S}%`],
+    [1.15, `1.2${S}%`],
+    [2.25, `2.3${S}%`],
+    [0.14, `0.1${S}%`],
+    [0.04, `0.0${S}%`],
+    [-0.04, `0.0${S}%`],
+    [-8.45, `${M}8.5${S}%`],
+  ])('rounds a two-decimal percent half up: %s → %s', (value, expected) => {
+    expect(formatPercent(value)).toBe(expected)
+  })
+
   it.each(unknownNumbers)('shows an en dash for %s', (value) => {
     expect(formatPercent(value)).toBe(UNKNOWN)
     expect(formatChangePercent(value)).toBe(UNKNOWN)

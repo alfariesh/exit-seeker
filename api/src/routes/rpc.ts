@@ -21,11 +21,13 @@ const rpcBodySchema = z.union([rpcCallSchema, z.array(rpcCallSchema).min(1).max(
 // POST /v1/rpc — allowlisted Solana JSON-RPC proxy (ARCHITECTURE.md §5, §10): the Worker is not an open relay.
 // A body with any method outside the allowlist is refused whole with 403.
 rpcRoutes.post('/', async (c) => {
-  const retryAfter = rpcLimiter.hit(c.req.header('cf-connecting-ip') ?? 'unknown', Date.now())
-  if (retryAfter > 0) {
+  const ip = c.req.header('cf-connecting-ip') ?? 'unknown'
+  const limited = (retryAfter: number) => {
     c.header('Retry-After', String(retryAfter))
-    throw new AppError(429, 'rate_limited', 'Too many requests. Try again in a minute.')
+    return new AppError(429, 'rate_limited', 'Too many requests. Try again in a minute.')
   }
+  const retryAfter = rpcLimiter.hit(ip, Date.now())
+  if (retryAfter > 0) throw limited(retryAfter)
 
   if (Number(c.req.header('content-length') ?? '0') > RPC_MAX_BODY_BYTES) {
     throw new AppError(413, 'request_too_large', 'The request is too large.')
@@ -49,8 +51,15 @@ rpcRoutes.post('/', async (c) => {
     throw new AppError(403, 'rpc_method_not_allowed', `The method ${refused.method.slice(0, 64)} is not available.`)
   }
 
+  // The limit is on upstream calls, not HTTP requests: a batch counts once per call (one was counted above).
+  if (calls.length > 1) {
+    const batchRetryAfter = rpcLimiter.hit(ip, Date.now(), calls.length - 1)
+    if (batchRetryAfter > 0) throw limited(batchRetryAfter)
+  }
+
   try {
-    const upstream = await forwardRpc(c.env, text)
+    // Forward what was checked, not the raw text: with a duplicate "method" key the two could differ.
+    const upstream = await forwardRpc(c.env, JSON.stringify(json))
     return c.body(upstream, 200, { 'content-type': 'application/json' })
   } catch (err) {
     if (!(err instanceof SolanaRpcError)) throw err

@@ -35,6 +35,7 @@ import {
   thresholdFailure,
 } from '../domain/alarm-rules'
 import { pushData, testAlarmContent } from '../domain/push-payload'
+import { isAlwaysLiquid } from '../domain/known-mints'
 import { isSolanaAddress } from '../domain/solana-address'
 import { AppError } from '../lib/errors'
 import { FixedWindowLimiter } from '../lib/rate-limit'
@@ -132,6 +133,15 @@ alarmRoutes.post('/', requireSession, async (c) => {
   }
   const input = parsed.data
   if (!isSolanaAddress(input.mint)) throw new AppError(400, 'invalid_mint', 'That is not a valid Solana token address.')
+  // SOL and the stablecoins are what a sale pays out: there is no exit pool to watch for them, so a rule on one
+  // would look armed and never fire.
+  if (isAlwaysLiquid(input.mint)) {
+    throw new AppError(
+      400,
+      'not_alarmable',
+      'Alarms watch tokens you would sell. SOL and the stablecoins are what a sale pays out, so they have none.',
+    )
+  }
   fail(thresholdFailure(input.thresholdPct))
   const enabled = input.enabled ?? true
 

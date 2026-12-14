@@ -25,6 +25,12 @@ export const queryClient = new QueryClient({
       retry: (failureCount, error) => failureCount < 2 && isRetryableError(error),
       refetchOnWindowFocus: true,
     },
+    mutations: {
+      // The default pauses a mutation while the phone is offline and sends it on reconnect, with a spinner that
+      // never ends in between. Here it runs at once and fails as a network error, which every screen has words for;
+      // a signed sale or a sign-in must never go out later behind the user's back.
+      networkMode: 'always',
+    },
   },
 })
 

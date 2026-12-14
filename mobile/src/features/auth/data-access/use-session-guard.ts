@@ -17,7 +17,8 @@ const SESSION_TOAST_ID = 'session-ended'
 export function useSessionGuard() {
   const { ownerAddress, hasSession, query: me } = useOwnerProfile()
   const { toast } = useToast()
-  const rejected = isApiError(me.error) && me.error.kind === 'unauthorized'
+  // Only the server's own "not signed in" (401) ends the session; a 403 can come from a network filter in between.
+  const rejected = isApiError(me.error) && me.error.status === 401
 
   useEffect(() => {
     if (ownerAddress === null || (hasSession && !rejected)) return

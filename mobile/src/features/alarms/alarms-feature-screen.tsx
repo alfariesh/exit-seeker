@@ -21,7 +21,8 @@ import type { DataView } from '@/lib/data-view'
 import { enterFade, enterUp } from '@/lib/motion'
 import { useIsOnline } from '@/lib/query-network'
 import { useScrollY } from '@/lib/use-scroll-y'
-import { isReadOnly, setViewMode, useViewMode } from '@/lib/view-mode'
+import { leaveReadOnlyWallet } from '@/lib/leave-wallet'
+import { isReadOnly, useViewMode } from '@/lib/view-mode'
 import { SEEKER_SLOT_LIMIT } from '@/lib/slots'
 import { alarmsCopy } from './alarms-copy'
 import {
@@ -91,7 +92,7 @@ export function AlarmsFeatureScreen() {
         {readOnly || !rulesView || !historyView ? (
           <Animated.View entering={enterUp(1)}>
             <EmptyState
-              action={{ label: alarmsCopy.readOnlyAction, onPress: () => setViewMode(null) }}
+              action={{ label: alarmsCopy.readOnlyAction, onPress: leaveReadOnlyWallet }}
               description={alarmsCopy.readOnlyDescription}
               icon="bell"
               title={alarmsCopy.readOnlyTitle}

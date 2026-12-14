@@ -5,7 +5,10 @@
 
 ## Current state
 
-- **Next phase:** 6.1 (Signed release APK). 5.3 is done (D-048): Settings is complete (open-source licences
+- **Next phase:** 6.1 (Signed release APK). The review before release is done (D-050, 2026-12-14): no critical
+  defect, the important findings fixed with tests, the rest under "Known limits". **The backend fixes are committed
+  but not deployed yet** (the deploy waits for the owner's go-ahead); the app fixes are on the S23+.
+  5.3 is done (D-048): Settings is complete (open-source licences
   generated from the installed packages, a privacy note checked against the code), the developer area is gone from
   release builds, every screen passed the audit (checklist below) at normal and 150 % font size on the S23+, haptics
   are in, token names are cleaned of hidden characters on the server. The S23+ Solflare wallet is signed in again
@@ -15,7 +18,8 @@
 - **Deadline:** 2026-12-15 23:59 UTC (16 Dec 06:59 WIB). There is no cut time: every phase is built in full
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
-- **App on the phone:** Galaxy S23+ — release-variant APK with Phase 5.3 (2026-12-14 12:10 WIB), signed in again with
+- **App on the phone:** Galaxy S23+ — release-variant APK with the review fixes of D-050 (debug-signed, installed
+  over the old one 2026-12-14 13:38 WIB, data kept), signed in with
   Solflare (`DVLt…WVuy`) by the owner at 12:08 WIB (after the Welcome / Sign in screenshots), registered for pushes; Exit's full-screen alerts allowed, battery
   unrestricted and "Alarm sound" on (owner approved, left on). Its home screen has both Exit widgets (added in
   5.1): the small one on the page with the GitHub and Claude widgets, the wide one on the page with the quote
@@ -436,6 +440,53 @@ Record here anything a later session must know and that is not obvious from the 
   `icon-data.generated.ts` is git-ignored and `check-secrets.sh` fails if it is ever tracked (D-026).
 - (0.1) Redmi 10C confirmed over USB: `adb -s ee0761e9` state `device`, Android 13, ABI `arm64-v8a`.
 
+## Known limits (found in the review of 2026-12-14, not fixed — D-050)
+
+Candidates for the README's "known limits" (6.3). None loses money or leaks a key; each is rare or small.
+
+Backend
+- Two poller runs can overlap when CoinGecko answers slowly (a run can take more than a minute): one fall could
+  then ring twice. A conditional claim on `last_fired_at` would close it.
+- An `exit_gap` rule fires only on the upward crossing: if storing the firing fails after the samples were written,
+  that alarm is lost; and a threshold already exceeded when the rule is armed never fires. The poller's gap (top 2
+  pools, token side) can also differ from the list's gap (all pools).
+- A push that failed to send is not sent again (the alarm is in History). Firings and deliveries run one wallet
+  after another: fine at this scale, not at hundreds of wallets firing in the same minute.
+- `pool_state` has one row per pool: two armed tokens that are both exit assets and share a pool (two liquid-staked
+  SOL tokens) would overwrite each other's samples.
+- The RPC proxy does not cap the size of the provider's answer. The quote route checks that Jupiter's order names
+  the session wallet, not that its amount and mints equal the request (our own HTTPS call).
+- A grade is taken from the unrounded gap: 0.996 % shows "1.0 %" next to Liquid.
+- An emptied pool whose price CoinGecko stops reporting stays "unknown" for `liquidity_drop`; E5 reads the first
+  20 pools only; a holding below the wallet's 100 largest has no position on token detail.
+- UNVERIFIED: whether Workers traces (`wrangler.jsonc`) store the full RPC URL, which carries the provider key in
+  its query string. They stay inside the owner's Cloudflare account either way.
+
+App
+- Signing out offline cannot tell the server, so the phone stays registered for that wallet's alarms (an alarm that
+  still arrives now stops itself instead of showing Welcome over the lock screen). The privacy page says signing
+  out stops alarms reaching this phone.
+- Leaving the Exit screen while "Sending the sale" loses the result screen (the balances now refresh by themselves).
+- The cached lists of a signed-out wallet stay in the query cache for a day (every key carries the wallet address).
+- `src/lib/fixtures/portfolio.ts` still holds the sample portfolio of Phase 1.3; only its own test uses it.
+- The portfolio does not refresh by itself while the app stays open on it (it says how old it is; pull to refresh).
+
+Alarm on the phone
+- The speech turn has no watchdog (a text-to-speech engine that dies mid-sentence leaves vibration only until the
+  3-minute limit). After that limit the alarm's notification stays marked ongoing. On Android 13 and below the
+  alarm notification cannot be swiped away (the buttons stop it). The delivery check does not read the alarm volume.
+- Not run yet, needs the phone in a state Claude may not set: "Exit now" on the lock-screen alarm with a PIN or
+  fingerprint lock (the S23+ has none); "Exit now" from the notification with the app's process killed, on the
+  signed APK; Phase 4.5 on the Redmi 10C (MIUI's own lock-screen and pop-up permissions); an alarm arriving with
+  Exit's notifications switched off (the new rule: it stays silent).
+
+For 6.1 (from the review): the signing plugin must read the keystore values with `findProperty` from
+`~/.gradle/gradle.properties`, replace only the `signingConfig` line inside `release {}`, and fail loudly when it
+cannot find it (a silent no-op ships a debug-signed APK). The new key cannot install over the debug-signed build on
+the phones: uninstall first (data loss — the owner's yes). `ANDROID_CERT_FINGERPRINTS`
+(`api/src/config/constants.ts`) needs the new SHA-256. `mobile/README.md` and `mobile/package.json`
+(`displayName`, `description`) are still the template's and describe things Exit does not do (6.3).
+
 ## Ideas parked for later (not in any phase)
 
 - 5.1 leftovers to check when possible: the widgets on the Redmi 10C / another launcher, a real resize on the
@@ -475,6 +526,27 @@ Record here anything a later session must know and that is not obvious from the 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-14 — Review of everything before release (owner's request, not a phase; D-050)
+- Read: four independent reviews (backend routes / services / poller, the money maths, the app's flows, alarms /
+  widget / native) against the docs, plus the hard-rule greps, a secret scan of the repository, its whole history
+  and the new APK, `npm audit` (backend 0; app: build tooling only), and the live backend (health, error shapes,
+  401 on protected routes, 403 on a method outside the RPC allowlist).
+- Result: no critical defect. About forty findings; the ones that could mislead a user or lose an alarm are fixed
+  (list in D-050), the rest are under "Known limits". One finding did not hold: 100 % of native SOL does get a
+  quote (2.19 USDC for 0.0384 SOL on the S23+; not signed).
+- Backend: 13 fixes, 375 tests (was 362). **Not deployed yet.** App: 298 tests (was 281). `npm run check` green in
+  both, `check-secrets.sh` clean on the repository and on the APK.
+- Seen on the Galaxy S23+ (release variant, R8 on, arm64, storage permissions gone from the APK):
+  the gap percent rounds half up (0.2 %, was 0.1 %, also on the widget); SOL's token screen says why it has no
+  alarm (`docs/evidence/review-sol-no-alarm.png`); a test alarm sent through the server rang with Exit in the
+  background and the phone unlocked, and opening Exit from the launcher showed the alarm screen
+  (`review-alarm-opened-from-launcher.png`), Dismiss stopped the ring service; leaving Sample wallet A returned to
+  the signed-in Solflare wallet; a cold start through `exit://token/<Bonk>` and the header's back arrow landed on
+  Portfolio; arming and removing a price alarm on Bonk showed "Alarm removed" (the liquidity alarm stays armed).
+- Not seen on a phone (unit tests only, or needs a phone setting Claude may not change): the sale flow's
+  "outcome unknown" paths, mutations offline (airplane mode), the silent push with Exit's notifications off, the
+  signed-out phone stopping an alarm, the sample list's offline state on a first run.
 
 ### 2026-12-14 — Row alignment, taller meter, lighter dividers (owner's request, not a phase; D-049)
 - Exit meter 24 dp with 4 dp corners (skeletons match). Row icons/logos at the top, level with the title's first

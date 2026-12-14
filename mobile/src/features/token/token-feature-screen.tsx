@@ -20,7 +20,7 @@ import { SignalRow } from '@/components/signal-row'
 import { TimeAgo } from '@/components/time-ago'
 import { TokenIcon } from '@/components/token-icon'
 import { TwoNumberCard } from '@/components/two-number-card'
-import { AlarmsFeatureRuleEditor, useAlarmRules } from '@/features/alarms'
+import { AlarmsFeatureRuleEditor, isPayoutMint, useAlarmRules } from '@/features/alarms'
 import type { TokenBlock, TokenDetail } from '@/lib/api/contract'
 import { commonCopy, stateCopy } from '@/lib/copy'
 import { formatTimeAgo, minutesSince } from '@/lib/format'
@@ -284,7 +284,9 @@ function TokenRest({ mint, mode, wallet, token, updatedAt, onInfo }: TokenBodyPr
       {token.position || hasRule ? (
         <Animated.View className="gap-1" entering={enterUp(3)}>
           <SectionLabel title={tokenCopy.alarm} />
-          {isReadOnly(mode) ? (
+          {isPayoutMint(mint) && !hasRule ? (
+            <Note>{tokenCopy.alarmNotForPayout}</Note>
+          ) : isReadOnly(mode) ? (
             <Note>{tokenCopy.alarmReadOnly}</Note>
           ) : (
             <AlarmsFeatureRuleEditor isHeld={token.position !== null} mint={mint} symbol={token.symbol} />

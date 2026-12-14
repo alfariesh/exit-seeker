@@ -130,6 +130,27 @@ describe('orientPool', () => {
     expect(p?.tokenPriceChange24hPct).toBeNull()
   })
 
+  it('counts trades from the token’s side: a buy of the base token is a sell of the quote token', () => {
+    const asBase = orientPool(raw({ buysH1: 5, sellsH1: 60, netBuyVolumeH1Usd: -9_000 }), TOKEN)
+    expect(asBase).toMatchObject({ buysH1: 5, sellsH1: 60, netBuyVolumeH1Usd: -9_000 })
+    const asQuote = orientPool(
+      raw({
+        baseTokenId: `solana_${WRAPPED_SOL_MINT}`,
+        quoteTokenId: `solana_${TOKEN}`,
+        buysH1: 5,
+        sellsH1: 60,
+        netBuyVolumeH1Usd: -9_000,
+      }),
+      TOKEN,
+    )
+    expect(asQuote).toMatchObject({ buysH1: 60, sellsH1: 5, netBuyVolumeH1Usd: 9_000 })
+    const unknown = orientPool(
+      raw({ baseTokenId: `solana_${WRAPPED_SOL_MINT}`, quoteTokenId: `solana_${TOKEN}`, netBuyVolumeH1Usd: null }),
+      TOKEN,
+    )
+    expect(unknown?.netBuyVolumeH1Usd).toBeNull()
+  })
+
   it('returns null for a pool that does not hold the token', () => {
     expect(orientPool(raw({ baseTokenId: `solana_${OTHER}` }), TOKEN)).toBeNull()
     expect(mintFromTokenId(`solana_${TOKEN}`)).toBe(TOKEN)
@@ -245,6 +266,19 @@ describe('computeLevel1', () => {
 
   it('returns null when the exit pools lack numbers, so the caller falls back to Level 0', () => {
     expect(computeLevel1({ mint: TOKEN, amount: 1, paperValueUsd: 1, pools: [pool({ baseBalance: null })] })).toBeNull()
+  })
+
+  it('finds no exit when the only exit pool is known to be empty (liquidity pulled), instead of falling back', () => {
+    const drained = pool({ quoteBalance: 0, quoteLiquidityUsd: 0, baseLiquidityUsd: 50_000, reserveUsd: 50_000 })
+    const r = computeLevel1({ mint: TOKEN, amount: 60_000, paperValueUsd: 600, pools: [drained] })
+    expect(r).toMatchObject({ grade: 'no_exit', method: 'no_liquidity', exitValueUsd: 0, gapPct: 100 })
+    // One empty pool next to one with missing numbers is still unknown.
+    const unknown = pool({
+      address: 'Pool2222222222222222222222222222222222222222',
+      quoteLiquidityUsd: null,
+      quoteBalance: null,
+    })
+    expect(computeLevel1({ mint: TOKEN, amount: 1, paperValueUsd: 1, pools: [drained, unknown] })).toBeNull()
   })
 
   it('finds no exit without pools, or with pools that pay out only other long-tail tokens', () => {

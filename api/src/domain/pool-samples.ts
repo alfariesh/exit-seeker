@@ -113,8 +113,10 @@ export function pruneMinuteSamples(samples: PoolSample[], nowSec: number): PoolS
     const s = samples[i]
     if (s && s.ts <= start) anchor = i
   }
-  const kept = samples.slice(Math.max(anchor, 0))
-  return kept.slice(-MINUTE_SAMPLES_MAX)
+  // The anchor comes on top of the count: a pool that changed every minute must not lose its window start.
+  const inWindow = samples.slice(anchor + 1).slice(-MINUTE_SAMPLES_MAX)
+  const anchorSample = anchor >= 0 ? samples[anchor] : undefined
+  return anchorSample ? [anchorSample, ...inWindow] : inWindow
 }
 
 export type PoolSeries = { minute: PoolSample[]; hourly: PoolSample[] }

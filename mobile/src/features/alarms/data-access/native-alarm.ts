@@ -80,6 +80,16 @@ export function takeLaunchedAlarm(): RingingAlarm | null {
   return toRingingAlarm(attempt((module) => module.takeLaunchedAlarm()))
 }
 
+/**
+ * The alarm that is ringing right now, or null. Exit opened from the launcher, the recents or the widget while an
+ * alarm rings (phone unlocked, or full-screen alarms not allowed) must show it too, with its way to stop it.
+ */
+export function ringingNativeAlarm(): RingingAlarm | null {
+  const value = attempt((module) => module.current())
+  const parsed = nativeAlarmSchema.safeParse(value)
+  return parsed.success && parsed.data.ringing ? toRingingAlarm(value) : null
+}
+
 function toRingingAlarm(value: unknown): RingingAlarm | null {
   const parsed = nativeAlarmSchema.safeParse(value)
   if (!parsed.success) return null
