@@ -4,6 +4,7 @@ import { Chip } from 'heroui-native/chip'
 import { useThemeColor } from 'heroui-native/hooks'
 import { Typography } from 'heroui-native/text'
 import { useToast } from 'heroui-native/toast'
+import { useEffect } from 'react'
 import { ScrollView, View } from 'react-native'
 import Animated, { useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -19,7 +20,8 @@ import { queryClient } from '@/lib/query-client'
 import { queryKeys } from '@/lib/query-keys'
 import { isReadOnly, useViewMode } from '@/lib/view-mode'
 import { alarmsCopy } from './alarms-copy'
-import { silenceAlarm, useRingingAlarm } from './data-access/alarm-notifications'
+import { rememberRingingAlarm, silenceAlarm, useRingingAlarm } from './data-access/alarm-notifications'
+import { nativeRingingAlarm, releaseLockScreen, stopNativeAlarm, unlockPhone } from './data-access/native-alarm'
 import { snoozeOnServer } from './data-access/snooze-on-server'
 
 // The one attention-seeking animation in the app (DESIGN.md §7): a ring that swells out from the bell and fades.
@@ -29,16 +31,35 @@ const pulse = {
 }
 
 function leave() {
+  // The lock screen comes back before any other screen of the app could show over it.
+  void releaseLockScreen()
   if (router.canGoBack()) router.back()
   else router.replace('/')
 }
 
 /**
- * The full-screen alarm (DESIGN.md §6.7) for an alarm that reached this phone. Every button takes the notification
- * away, which stops its sound; speech joins in Phase 4.5. Snooze also pauses the rule on the server for 15 minutes.
+ * The full-screen alarm's own copy of this alarm, when the alarm opened the app (over the lock screen) before the
+ * app had seen the push. Leaving the screen, by any way, stops the sound and gives the lock screen back.
+ */
+function useNativeAlarm(eventId: string) {
+  useEffect(() => {
+    const rung = nativeRingingAlarm()
+    if (rung?.eventId === eventId) rememberRingingAlarm(rung)
+    return () => {
+      stopNativeAlarm()
+      void releaseLockScreen()
+    }
+  }, [eventId])
+}
+
+/**
+ * The full-screen alarm (DESIGN.md §6.7) for an alarm that reached this phone. Every button stops the tone and the
+ * speech and takes the notification away. Snooze also pauses the rule on the server for 15 minutes. Opened over the
+ * lock screen, "Exit now" asks for the unlock first: selling must not start from a locked phone.
  */
 export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
   const insets = useSafeAreaInsets()
+  useNativeAlarm(eventId)
   const alarm = useRingingAlarm(eventId)
   const mode = useViewMode()
   const { toast } = useToast()
@@ -133,8 +154,17 @@ export function AlarmsFeatureRinging({ eventId }: { eventId: string }) {
         <Animated.View className="gap-3" entering={enterUp(3)}>
           {mint ? (
             <Button
-              onPress={() => {
+              onPress={async () => {
                 void silenceAlarm(alarm)
+                if (!(await unlockPhone())) {
+                  toast.show({
+                    description: alarmsCopy.ringingUnlockToSellDescription,
+                    label: alarmsCopy.ringingUnlockToSell,
+                    variant: 'warning',
+                  })
+                  return
+                }
+                await releaseLockScreen()
                 router.replace(
                   canExit
                     ? { pathname: '/exit/[mint]', params: { mint } }

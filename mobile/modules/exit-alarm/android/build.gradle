@@ -1,0 +1,32 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.exitapp.alarm'
+version = '0.1.0'
+
+android {
+  namespace "com.exitapp.alarm"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // The alarm reuses expo-notifications' builder, actions and Firebase service (ARCHITECTURE.md §7, stage 2).
+  // Expo ships expo-notifications prebuilt (a local Maven artifact), or as a project when built from source; the
+  // app links it either way, so this module only compiles against it. Other versions: as expo-notifications 58.1.
+  if (findProject(':expo-notifications') != null) {
+    compileOnly project(':expo-notifications')
+  } else {
+    def notifications = new groovy.json.JsonSlurper().parse(
+      new File(rootDir, '../node_modules/expo-notifications/package.json')
+    )
+    compileOnly "host.exp.exponent:expo.modules.notifications:${notifications.version}"
+  }
+  implementation 'com.google.firebase:firebase-messaging:25.0.1'
+  implementation 'androidx.core:core:1.17.0'
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+}

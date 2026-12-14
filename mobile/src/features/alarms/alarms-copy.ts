@@ -1,4 +1,5 @@
 import type { AlarmLevel, AlarmRule, AlarmRuleType, AlarmWindow } from '@/lib/api/contract'
+import type { DeliveryRow, DeliveryRowKey } from './util/delivery-health'
 
 const NBSP = ' '
 
@@ -83,7 +84,9 @@ export const alarmsCopy = {
   testLocalButton: 'Ring on this phone only',
   testNote: 'The test goes through the Exit server, like a real alarm. Lock the phone to hear it on the lock screen.',
   testNoteLocal: 'The test rings this phone without the internet. It is labelled as a test.',
-  testNoteMore: 'Checks for battery saving and Do Not Disturb come in a later version.',
+  deliveryToFix: (count: number) =>
+    `${count} ${count === 1 ? 'setting stops' : 'settings stop'} alarms from ringing fully on this phone.`,
+  deliveryFixInSettings: 'Fix in Settings',
   testSent: 'Test alarm sent',
   testSentDescription: 'It should ring within a few seconds.',
   testFailed: 'The test alarm was not sent',
@@ -96,8 +99,9 @@ export const alarmsCopy = {
   localTestSpeech: 'This is a test alarm from Exit. Nothing happened to your tokens.',
 
   // Android notification channels and actions (ARCHITECTURE.md §7), as named in the phone's settings.
-  channelAlarm: 'Alarms',
-  channelAlarmDescription: 'Loud alarms when liquidity leaves a token you hold.',
+  // The full-screen alarm's own channel is named in `modules/exit-alarm` (Android strings): "Alarms".
+  channelAlarm: 'Alarms (backup)',
+  channelAlarmDescription: 'Used when the full-screen alarm cannot start.',
   channelPush: 'Notifications',
   channelPushDescription: 'Quieter alerts you chose for a token.',
   channelStatus: 'Exit status',
@@ -130,6 +134,14 @@ export const alarmsCopy = {
   ringingTest: 'Test',
   ringingGoneTitle: 'This alarm is no longer available',
   ringingGoneDescription: 'It may have been removed from the history.',
+  ringingUnlockToSell: 'Unlock the phone to sell',
+  ringingUnlockToSellDescription: 'Selling opens your wallet, so the phone must be unlocked first.',
+
+  // Settings → Alarm delivery (ARCHITECTURE.md §7 health check).
+  healthOk: 'OK',
+  healthFix: 'Fix',
+  healthCheck: 'Check',
+  healthUnavailable: 'The delivery check is not in this build',
 
   // The rule editor on the token screen (DESIGN.md §6.4).
   editorTitle: 'Alarm',
@@ -165,4 +177,45 @@ export const alarmsCopy = {
   offerDone: (count: number) => (count === 1 ? 'One alarm armed' : `${count} alarms armed`),
   offerPartial: (armed: number, wanted: number) => `${armed} of ${wanted} alarms armed`,
   offerNoNotifications: 'Alarms are armed, but notifications are off, so they cannot ring this phone yet.',
+}
+
+const healthText = {
+  notifications: {
+    title: 'Notifications',
+    ok: 'Allowed',
+    off: 'Off: no alarm can reach this phone',
+  },
+  channel: {
+    title: 'Alarm channel',
+    ok: 'On, at full importance',
+    quiet: 'Set to silent: alarms make no sound',
+    blocked: 'Turned off: alarms are not shown',
+    missing: 'Not set up yet: open Exit once more',
+  },
+  fullScreen: {
+    title: 'Full-screen alarm',
+    ok: 'Wakes the screen and opens over the lock screen',
+    off: 'Not allowed: only a notification at the top',
+  },
+  dnd: {
+    title: 'Do Not Disturb',
+    bypass: 'Exit may ring through it',
+    alarms: 'Lets alarms ring through it, Exit included',
+    off: 'Blocks alarms: Exit stays silent while it is on',
+  },
+  battery: {
+    title: 'Battery optimisation',
+    ok: 'Exit may run in the background',
+    off: 'Android may hold alarms back to save battery',
+  },
+  autostart: {
+    title: 'Autostart (MIUI)',
+    check: 'Turn on Autostart and set Battery saver to No restrictions',
+  },
+} satisfies Record<DeliveryRowKey, { title: string } & Record<string, string>>
+
+/** The title and the state sentence of one Settings → Alarm delivery row. */
+export function deliveryRowText(row: DeliveryRow): { title: string; description: string } {
+  const text: Record<string, string> = healthText[row.key]
+  return { title: text.title ?? '', description: text[row.reason] ?? '' }
 }

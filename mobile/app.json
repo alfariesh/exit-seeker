@@ -65,7 +65,8 @@
           "sounds": ["./assets/sounds/alarm.wav"]
         }
       ],
-      "./plugins/with-wallet-query"
+      "./plugins/with-wallet-query",
+      "./plugins/with-exit-alarm"
     ],
     "scheme": "exit",
     "slug": "exit",

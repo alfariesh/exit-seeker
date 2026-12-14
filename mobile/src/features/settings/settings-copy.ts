@@ -19,11 +19,8 @@ export const settingsCopy = {
   seekerNote: 'Checked when you sign in, from a later build.',
 
   delivery: 'Alarm delivery',
-  deliveryNotifications: 'Notifications',
-  deliveryBattery: 'Battery optimisation',
-  deliveryFullScreen: 'Full-screen alarms',
-  deliveryNote: 'These checks start with alarms, in a later build.',
-  soundNote: 'Saved now. Alarms start using them in a later build.',
+  deliveryNote: 'Read from the phone settings each time you come back to Exit. Tap a row to fix it.',
+  soundNote: 'Used by the full-screen alarm, also when Exit is closed.',
   displayNote: 'Hidden holdings still count in the totals.',
 
   sound: 'Sound and voice',

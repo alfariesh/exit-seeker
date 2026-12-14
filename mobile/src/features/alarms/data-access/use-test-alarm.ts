@@ -11,6 +11,7 @@ import type { ViewMode } from '@/lib/view-mode'
 import { alarmsCopy } from '../alarms-copy'
 import { requestNotificationPermission, ringLocalTestAlarm } from './alarm-notifications'
 import { registerPushDevice } from './push-device'
+import { showRingingAlarm } from './use-alarm-notifications'
 
 /** The wallet's largest holding from the cached portfolio, so a local test has a token to open. */
 function testToken(address: string): { mint: string; symbol: string } | null {
@@ -58,7 +59,8 @@ export function useTestAlarm(mode: ViewMode) {
   const local = useMutation({
     mutationFn: async () => {
       if (!(await requestNotificationPermission())) return 'no_permission' as const
-      await ringLocalTestAlarm(testToken(mode.address))
+      const rang = await ringLocalTestAlarm(testToken(mode.address))
+      if (rang) showRingingAlarm(rang)
       return 'rung' as const
     },
     onSuccess: (result) => {

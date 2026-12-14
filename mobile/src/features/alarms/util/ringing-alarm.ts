@@ -8,6 +8,9 @@ import type { ViewMode } from '@/lib/view-mode'
 // the push (`api/src/config/constants.ts`). A channel's sound and importance are fixed once Android has created it,
 // so changing them means a new id.
 export const ALARM_CHANNEL_ID = 'exit_alarm_v1'
+// The full-screen alarm's channel (Phase 4.5), created by `modules/exit-alarm`: no sound of its own, the module plays
+// the tone and the speech. `exit_alarm_v1` stays for the baseline alarm.
+export const RING_CHANNEL_ID = 'exit_alarm_ring_v1'
 export const PUSH_CHANNEL_ID = 'exit_push_v1'
 export const STATUS_CHANNEL_ID = 'exit_status_v1'
 export const ALARM_CATEGORY_ID = 'exit_alarm'

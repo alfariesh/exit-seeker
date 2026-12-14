@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications'
 import { router } from 'expo-router'
 import { useEffect } from 'react'
+import { AppState } from 'react-native'
 
 import { queryClient } from '@/lib/query-client'
 import { queryKeys } from '@/lib/query-keys'
@@ -13,11 +14,14 @@ import {
   ensureNotificationSetup,
   presentPushInForeground,
   rememberRingingAlarm,
+  ringPushNatively,
   silenceAlarm,
   useNotificationPermission,
   watchNotificationPermission,
 } from './alarm-notifications'
+import { takeLaunchedAlarm } from './native-alarm'
 import { registerChangedPushToken, registerPushDevice } from './push-device'
+import { refreshDeliveryHealth, watchDeliveryHealth } from './use-delivery-health'
 import { snoozeOnServer } from './snooze-on-server'
 
 // With the app open, an alarm still shows as a notification with its sound (the alarm screen opens on top).
@@ -64,6 +68,14 @@ function isPush(trigger: Notifications.NotificationTrigger | null): boolean {
 
 // The alarm screens opened since start, so an alarm and its foreground copy open it once.
 const opened = new Set<string>()
+// Alarms rung by the module since start; one that fails to ring there falls back to the notification, once.
+const rung = new Set<string>()
+
+/** Keeps an alarm for the alarm screen and opens that screen (once per alarm). */
+export function showRingingAlarm(alarm: RingingAlarm) {
+  rememberRingingAlarm(alarm)
+  openOnce(alarm)
+}
 
 function handleReceived(notification: Notifications.Notification) {
   const alarm = alarmFromNotification(notification)
@@ -71,9 +83,16 @@ function handleReceived(notification: Notifications.Notification) {
   // A real alarm is in the server's history now; the History list should show it without a pull.
   if (alarm.type === 'alarm') void queryClient.invalidateQueries({ queryKey: queryKeys.allAlarmHistory() })
   const { request } = notification
+  // Exit is open, so the push did not ring by itself: ring the full-screen alarm, which plays the tone and speech.
+  const data = request.content.data ?? {}
+  if (isPush(request.trigger) && !rung.has(alarm.eventId) && ringPushNatively(alarm, data)) {
+    rung.add(alarm.eventId)
+    showRingingAlarm(alarm)
+    return
+  }
   if (isPush(request.trigger) && alarm.level !== 'silent') {
     // Not shown by the library while Exit is open; show it, and handle the copy when it arrives.
-    void presentPushInForeground(alarm, request.content.data ?? {}).catch(() => {
+    void presentPushInForeground(alarm, data).catch(() => {
       rememberRingingAlarm(alarm)
       openOnce(alarm)
     })
@@ -90,6 +109,12 @@ function openOnce(alarm: RingingAlarm) {
   openAlarm(alarm, Notifications.DEFAULT_ACTION_IDENTIFIER)
 }
 
+// The full-screen alarm starts (or brings back) the app over the lock screen; it opens the alarm screen from here.
+function openLaunchedAlarm() {
+  const alarm = takeLaunchedAlarm()
+  if (alarm) showRingingAlarm(alarm)
+}
+
 /**
  * Alarm notifications for the whole app (mounted once in the root layout): sets up channels and actions, opens the
  * right screen for a tapped alarm (also when the tap started the app), and keeps this phone registered for the
@@ -97,10 +122,18 @@ function openOnce(alarm: RingingAlarm) {
  */
 export function useAlarmNotifications() {
   useEffect(() => {
-    void ensureNotificationSetup().catch(() => undefined)
+    // The health check reads the channels, so it is read again once they exist.
+    void ensureNotificationSetup()
+      .then(refreshDeliveryHealth)
+      .catch(() => undefined)
     const stopWatching = watchNotificationPermission()
+    const stopWatchingHealth = watchDeliveryHealth()
     const received = Notifications.addNotificationReceivedListener(handleReceived)
     const responded = Notifications.addNotificationResponseReceivedListener(handleResponse)
+    openLaunchedAlarm()
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') openLaunchedAlarm()
+    })
     const last = Notifications.getLastNotificationResponse()
     if (last) {
       handleResponse(last)
@@ -108,6 +141,8 @@ export function useAlarmNotifications() {
     }
     return () => {
       stopWatching()
+      stopWatchingHealth()
+      appState.remove()
       received.remove()
       responded.remove()
     }

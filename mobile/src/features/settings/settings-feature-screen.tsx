@@ -9,6 +9,7 @@ import { CoinGeckoAttribution } from '@/components/coingecko-attribution'
 import { ListDivider } from '@/components/list-divider'
 import { ScreenTitle, SectionLabel, TabScreen } from '@/components/screen-header'
 import { SettingRow } from '@/components/setting-row'
+import { AlarmsUiDeliveryRows } from '@/features/alarms'
 import { signOut } from '@/features/auth'
 import { enterSampleWallet, SamplesUiList } from '@/features/samples'
 import { useStatusBarSpace, useTabBarSpace } from '@/features/shell'
@@ -94,23 +95,7 @@ export function SettingsFeatureScreen() {
 
         <Animated.View entering={enterUp(2)}>
           <SettingsUiSection note={settingsCopy.deliveryNote} title={settingsCopy.delivery}>
-            <SettingRow
-              icon="bell"
-              title={settingsCopy.deliveryNotifications}
-              trailing={{ kind: 'value', text: UNKNOWN }}
-            />
-            <ListDivider inset="icon" />
-            <SettingRow
-              icon="battery"
-              title={settingsCopy.deliveryBattery}
-              trailing={{ kind: 'value', text: UNKNOWN }}
-            />
-            <ListDivider inset="icon" />
-            <SettingRow
-              icon="megaphone"
-              title={settingsCopy.deliveryFullScreen}
-              trailing={{ kind: 'value', text: UNKNOWN }}
-            />
+            <AlarmsUiDeliveryRows />
           </SettingsUiSection>
         </Animated.View>
 

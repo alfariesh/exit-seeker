@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="exit_alarm_ring_channel_name">Alarms</string>
+  <string name="exit_alarm_ring_channel_description">Full-screen alarm with sound and a spoken sentence when liquidity leaves a token you hold.</string>
+</resources>

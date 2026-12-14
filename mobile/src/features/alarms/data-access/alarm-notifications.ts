@@ -11,8 +11,10 @@ import { AppState, Linking } from 'react-native'
 import { z } from 'zod'
 
 import type { PushBody } from '@/lib/api/contract'
+import { pushBodySchema } from '@/lib/api/contract'
 import { persistentAtom } from '@/lib/storage'
 import { alarmsCopy } from '../alarms-copy'
+import { ringNatively, setUpNativeAlarm, stopNativeAlarm } from './native-alarm'
 import type { RingingAlarm } from '../util/ringing-alarm'
 import {
   ALARM_ACTION,
@@ -26,9 +28,10 @@ import {
   ringingAlarmSchema,
 } from '../util/ringing-alarm'
 
-// The notification side of alarms on this phone (ARCHITECTURE.md §7, baseline stage). A push is shown by
-// expo-notifications' own Android service from its data, with no JavaScript running; this file sets up what that
-// service needs (channels, the action buttons) and keeps the alarms that arrived for the alarm screen.
+// The notification side of alarms on this phone (ARCHITECTURE.md §7). With the app closed an alarm-level push rings
+// the full-screen alarm of `modules/exit-alarm` (stage 2); any other push, and an alarm that cannot start it, is shown
+// by expo-notifications' Android service from its data (the baseline, stage 1). Neither needs JavaScript. This file
+// sets up what both need (channels, the action buttons) and keeps the alarms that arrived for the alarm screen.
 
 const ALARM_VIBRATION = [0, 700, 300, 700, 300, 700]
 
@@ -78,6 +81,7 @@ async function createChannelsAndCategory() {
     importance: AndroidImportance.LOW,
     sound: null,
   })
+  setUpNativeAlarm()
   await Notifications.setNotificationCategoryAsync(ALARM_CATEGORY_ID, [
     {
       identifier: ALARM_ACTION.exitNow,
@@ -169,16 +173,19 @@ export function alarmFromNotification(notification: Notifications.Notification):
   })
 }
 
-/** Takes the alarm's notification out of the tray, which also stops its sound. */
+/** Stops the alarm's sound and speech and takes its notification out of the tray (full-screen or baseline). */
 export async function silenceAlarm(alarm: Pick<RingingAlarm, 'notificationId'>) {
+  stopNativeAlarm()
   if (alarm.notificationId) await Notifications.dismissNotificationAsync(alarm.notificationId).catch(() => undefined)
 }
 
 /**
- * Rings this phone at once on the alarm channel, without the server (ARCHITECTURE.md §7 "Test alarm"). Works
- * offline and in every mode. With a token it names it, so "Exit now" has somewhere to go.
+ * Rings this phone at once, without the server (ARCHITECTURE.md §7 "Test alarm"): the full-screen alarm, or the
+ * baseline notification when it cannot start. Works offline and in every mode. With a token it names it, so "Exit
+ * now" has somewhere to go. Returns the alarm when the full-screen alarm rang, so the caller opens its screen (the
+ * baseline notification opens it when it arrives).
  */
-export async function ringLocalTestAlarm(token: { mint: string; symbol: string } | null) {
+export async function ringLocalTestAlarm(token: { mint: string; symbol: string } | null): Promise<RingingAlarm | null> {
   await ensureNotificationSetup()
   const body: PushBody = {
     type: 'test',
@@ -193,9 +200,14 @@ export async function ringLocalTestAlarm(token: { mint: string; symbol: string }
     firedAt: new Date().toISOString(),
     simulated: false,
   }
+  const title = alarmsCopy.localTestTitle(body.symbol)
+  const identifier = `local-${body.eventId}`
+  if (ringNatively({ identifier, title, message: alarmsCopy.localTestMessage, body })) {
+    return ringingAlarmFrom({ identifier, title, body: alarmsCopy.localTestMessage, data: body })
+  }
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: alarmsCopy.localTestTitle(body.symbol),
+      title,
       body: alarmsCopy.localTestMessage,
       data: body,
       categoryIdentifier: ALARM_CATEGORY_ID,
@@ -204,6 +216,7 @@ export async function ringLocalTestAlarm(token: { mint: string; symbol: string }
     },
     trigger: { channelId: ALARM_CHANNEL_ID },
   })
+  return null
 }
 
 /**
@@ -224,5 +237,20 @@ export async function presentPushInForeground(alarm: RingingAlarm, data: Record<
       priority: Notifications.AndroidNotificationPriority.MAX,
     },
     trigger: { channelId: alarm.level === 'alarm' ? ALARM_CHANNEL_ID : PUSH_CHANNEL_ID },
+  })
+}
+
+/**
+ * Rings the full-screen alarm for an alarm-level push that arrived while Exit is open (with Exit closed the module
+ * rings it by itself). Returns false when it could not; the caller then shows it as before.
+ */
+export function ringPushNatively(alarm: RingingAlarm, data: Record<string, unknown>): boolean {
+  const body = pushBodySchema.safeParse(data)
+  if (!body.success || alarm.level !== 'alarm' || !alarm.notificationId) return false
+  return ringNatively({
+    identifier: alarm.notificationId,
+    title: alarm.headline,
+    message: alarm.message,
+    body: body.data,
   })
 }
