@@ -321,6 +321,7 @@ Sign-In-With-Solana sequence:
 ```
 app  → POST /v1/auth/siws/nonce                       server builds payload {domain, uri, statement, nonce, issuedAt, expirationTime, version, chainId}
 app  → wallet: signIn(payload)                        (connects if needed; user approves in the wallet)
+app: wait until Exit is on screen again (Android 15+ cuts the network of a covered app, D-059)
 app  → POST /v1/auth/siws/verify {address, signedMessage, signature, nonce}
 server: check the message fields match the issued payload (nonce known, unused, unexpired) →
         verify Ed25519 signature over signedMessage (WebCrypto) → consume nonce atomically (D-030) → upsert wallet →
@@ -354,6 +355,7 @@ api → app: ExitQuote (decimal amounts, paper vs receive, gap, impact as a posi
            the transaction unchanged, expiresAt = min(now + 20 s, expireAt))
 app shows the exact quote (You receive, impact, minimum, route, fees incl. Jupiter's)
 app → wallet: signTransactions(getTransactionDecoder().decode(base64 bytes))   (wallet-ui; the message is never touched)
+app: wait until Exit is on screen again (D-059)
 app → POST /v1/exits/submit {requestId, signedTransaction}      api: session wallet must have signed → POST /execute
 app ← { signature, status: confirmed | failed (+ reason) | pending }
       on pending (Jupiter slower than 45 s) the app polls GET /v1/exits/:signature until confirmed/failed (`err` first)

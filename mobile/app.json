@@ -14,7 +14,7 @@
       ],
       "package": "com.exitapp.mobile",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 1,
+      "versionCode": 2,
       "backgroundColor": "#070f21",
       "googleServicesFile": "./google-services.json"
     },
@@ -117,7 +117,7 @@
       "favicon": "./assets/images/favicon.png",
       "output": "static"
     },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "backgroundColor": "#070f21"
   }
 }

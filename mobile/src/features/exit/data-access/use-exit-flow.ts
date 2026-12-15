@@ -1,8 +1,10 @@
 import type { Transaction } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useEffect, useState } from 'react'
+import { AppState } from 'react-native'
 
 import type { ExitFailure, ExitOutput, ExitPercent, ExitQuote, ExitStatusValue } from '@/lib/api/contract'
+import { waitForForeground } from '@/lib/foreground'
 import { queryClient } from '@/lib/query-client'
 import { queryKeys } from '@/lib/query-keys'
 import { useNow } from '@/lib/use-now'
@@ -136,6 +138,7 @@ export function useExitFlow({ mint, wallet }: { mint: string; wallet: string }) 
     const signedAt = Date.now()
     const localId = transactionIdOf(signed)
     setSale({ step: 'sending', quoted })
+    await waitForForeground(AppState)
     try {
       const result = await submit.mutateAsync({
         requestId: quoted.quote.requestId,

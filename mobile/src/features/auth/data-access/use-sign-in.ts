@@ -1,8 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
 import { type SignInPayload, useMobileWallet } from '@wallet-ui/react-native-kit'
+import { AppState } from 'react-native'
 
 import { apiClient } from '@/lib/api/client'
 import type { SessionResponse } from '@/lib/api/contract'
+import { waitForForeground } from '@/lib/foreground'
 import { queryClient } from '@/lib/query-client'
 import { queryKeys } from '@/lib/query-keys'
 import { saveSession } from '@/lib/session'
@@ -41,6 +43,7 @@ export function useSignIn() {
   async function attempt(): Promise<SessionResponse> {
     const { payload } = await apiClient.createSiwsNonce()
     const signed = await walletSignIn(payload)
+    await waitForForeground(AppState)
     return apiClient.verifySiws(toVerifyRequest(signed, payload.nonce))
   }
 

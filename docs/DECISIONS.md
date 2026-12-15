@@ -1476,3 +1476,22 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   of the zooms had no such frame, against up to 12 each before. Tried and rejected, the blink stayed: one render
   tab, other GL renderers, no Skia Graphite, `OffthreadVideo`, flat 2D zooms, the spotlight on its own layer. One
   frame of the phone's wallpaper, shown as the screen woke for the alarm, was also cut from `04-alarm.mp4`.
+
+## D-059 — Wait until Exit is on screen before the request that follows a wallet (Phase 6.5)
+
+- **Date:** 2026-12-15 · **Status:** accepted
+- **Found by** the final check of the published 1.0.0 APK on the S23+ (Android 17): sign-in failed with "Could not
+  reach the Exit server" every time the wallet was on screen for longer than about 5 seconds (0 of 10), and worked
+  every time it was faster (5 of 5).
+- **Cause:** since Android 15 an app that is not on screen may not use the network ("Background network access
+  restrictions", Android 15 behaviour changes). The system cuts Exit off 5 seconds after the wallet covers it. The
+  wallet hands over its answer slightly before Exit is on top again, and Exit posted the signed message in that gap.
+  Evidence: `docs/evidence/phase-6.5-sign-in-after-wallet.txt`.
+- **Decision:** `waitForForeground` (`mobile/src/lib/foreground.ts`) waits for `AppState` to be `active`, plus 300 ms,
+  at most 10 s, and is called between the wallet's answer and the next request: the sign-in check and the sending of a
+  signed sale. The sale had the same gap; there a failed request led to looking the signature up on chain, so it never
+  claimed a false result, but the sale would not have been sent.
+- **Not chosen:** retrying the request. A signed sale is sent once on purpose (D-036), and a second try inside the gap
+  fails the same way.
+- **Version** 1.0.1, `versionCode` 2, same signing key, so it installs over 1.0.0.
+- **Checked:** 19 of 19 sign-ins on 1.0.1, with 1.5 to 30 s in the wallet. A real sale on 1.0.1 has not been run.

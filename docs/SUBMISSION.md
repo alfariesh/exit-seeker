@@ -103,19 +103,19 @@ fabricated results · one project in several tracks.
 
 ### Results
 
-"Published APK" is `exit-1.0.0.apk` from the GitHub Release (`12cc8988…0311`, built in 6.2). Phase 6.1 ran on two
-earlier signed builds; 6.2 changed the icons and brand mark.
+All on the S23+, 2026-12-15. "1.0.0" is the published `exit-1.0.0.apk` (`12cc8988…0311`), downloaded from the release
+and installed after removing Exit from the phone. "1.0.1" is the fix of D-059 (`f9339b18…1980`), installed over it;
+**not published yet**. Phase 6.1 ran the same script on an earlier signed build.
 
-| Step | Published APK | Earlier signed build (6.1, S23+) |
+| Step | 1.0.0 (published) | 1.0.1 (the fix) |
 |---|---|---|
-| 1 Fresh install | **not run**: file verified, never installed on a clean phone | ✅ `phase-6.1-first-launch.png` |
-| 2 No wallet app | **not run** | ✅ `phase-6.1-no-wallet.png` |
-| 3 Connect, sign in, decline | ✅ Solflare and Phantom (6.4 recordings); Fake Wallet and decline **not run** | ✅ Fake Wallet and Phantom, decline without a crash |
-| 4 Sample wallet, token detail | ✅ Sample wallet B, VJRA (6.4 recordings) | ✅ `phase-6.1-sample-token.png` |
-| 5 Test alarm, locked phone | ✅ a simulated alarm over the lock screen (6.4); the *Send test alarm* button **not run** | ✅ `phase-6.1-alarm-check.txt` |
-| 6 Real sale | ✅ Phantom, finalized (`phase-6.4-real-exit-explorer.png`) | ✅ `phase-6.1-real-exit-success.png` |
-| 7 Airplane mode | **not run** | not run in 6.1; ✅ in 5.3 on a release variant (`phase-5.3-*offline*`) |
-| 8 Secrets in the APK | ✅ 2026-12-15 | ✅ |
-| 9 Secrets in the repository | ✅ 2026-12-15, full history | ✅ |
-
-The steps marked "not run" need a phone on USB; none was connected on 2026-12-15 when 6.5 started.
+| 1 Fresh install | ✅ `phase-6.5-first-launch.png` | installed as an update, opens |
+| 2 No wallet app (wallets switched off) | ✅ `phase-6.5-no-wallet.png` | not repeated |
+| 3 Connect, decline | ✅ `phase-6.5-connect-declined.png`; a declined connect is asked twice | ✅ connect |
+| 3 Sign in | ❌ **fails after more than ~5 s in the wallet** (D-059) | ✅ 19 of 19, `phase-6.5-sign-in-after-wallet.txt` |
+| 4 Sample wallet, token detail | ✅ `phase-6.5-sample-token.png` | not repeated |
+| 5 *Send test alarm*, locked phone | not run; a simulated alarm rang (6.4) | ✅ rang after ~1 s, spoke, `phase-6.5-alarm-lock-screen.png` |
+| 6 Real sale | ✅ Phantom, finalized (`phase-6.4-real-exit-explorer.png`) | **not run** |
+| 7 Airplane mode | ✅ `phase-6.5-offline-portfolio.png`, `phase-6.5-offline-token.png` | not repeated |
+| 8 Secrets in the APK | ✅ | ✅ |
+| 9 Secrets in the repository | ✅ full history | ✅ |
