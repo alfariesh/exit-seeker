@@ -77,7 +77,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
 | 6.4 | Demo video | ✅ | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, six real S23+ recordings cut in (real Phantom sale `pTo3KasN…Czsf8R`, `docs/evidence/phase-6.4-real-exit-explorer.png`), music bed with ducking, blinking fixed (Chrome paint flags), final render `video/out/exit-demo.mp4`; uploaded Unlisted: https://youtu.be/48ZTtkyfpqI (opens without login), linked in the README |
-| 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; **open:** phone test of the published APK, push of the local commits (the public README has no video link yet), X handle and post, the owner's submit |
+| 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; **open:** phone test of the published APK, X handle and post, the owner's submit |
 
 ## Phase 5.3 audit checklist
 
@@ -574,7 +574,7 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   (answers in `SUBMISSION_TEXT.md`) and is marked for human submitters only. Indonesia is not an excluded country.
 - Published APK downloaded from the release: same SHA-256 as the tested file, `CN=Exit`, no secrets. Repository
   history (73 commits) clean. Backend healthy. `npm run check` green: api 375 tests, mobile 321.
-- README corrected (not pushed): the sample wallets no longer show every grade (today Liquid, Thin, Tight, No exit;
+- README corrected (pushed 2026-12-15 with the video link, on the owner's yes): the sample wallets no longer show every grade (today Liquid, Thin, Tight, No exit;
   Sample wallet B moved from Trapped to Tight, 17 %), and Solflare's block of the sale was missing from Known limits.
 - Attribution wording checked and kept: the organisers' Long Tail Builder Kit asks for "Data by Coingecko API". The
   general attribution guide lists other phrases, so Claude first proposed "Powered by Coingecko API"; withdrawn, no
