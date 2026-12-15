@@ -35,8 +35,8 @@ never loads the root component on this Mac.
 | 2:27–2:35 | Outro (code only) | — | Data by Coingecko API · Built for Solana Seeker · github.com/alfariesh/exit-seeker |
 
 Chapter lengths and the moment each line of text appears are in `src/scenes/chapters.tsx` (`frames`, `at`).
-After the recordings are in, set each shot's `trimBefore` (seconds to skip) and, for slow waits only,
-`playbackRate` ≤ 1.5 in `src/shots.ts`, so the screen matches the text.
+The recordings in `public/recordings/` are already cut to their chapters (see "Recordings" below), so
+`trimBefore` and `playbackRate` in `src/shots.ts` stay at their defaults.
 
 ## Narration
 
@@ -46,59 +46,28 @@ Eight clips, one per part, in a calm US male voice ("Wade", HeyGen Voice text to
 voice reaches it (times found from the pauses in the audio). `VOICE_SECONDS` holds the measured lengths; the
 video refuses to build if a chapter is shortened below its clip. Changing a line means making that clip again.
 
-## Shot list — recording on the Galaxy S23+
+## Recordings (made 2026-12-15 on the Galaxy S23+)
 
-Each shot is one `adb shell screenrecord` file, a little longer than its chapter (the extra is trimmed).
-Recordings have no sound; the narration and the chapter text carry the words. Claude starts and stops each recording and does
-the taps inside Exit; **the owner unlocks the phone and approves in the wallet apps** (Claude never taps
-"approve" in a real wallet, D-013).
+Each take is one `adb -s RRCW3043Z7L shell screenrecord --bit-rate 12000000` file (no sound), pulled as
+`public/recordings/raw-NN.mp4`. Claude did the taps inside Exit; **the owner unlocked the phone and approved in
+the wallet apps** (D-013). The chapter files are cut from the raw takes with ffmpeg (`fps=30`, then `trim` and
+`concat`; H.264 CRF 18). Both kinds of file are git-ignored.
 
-Before the first shot: phone on USB, unlocked, screen timeout 10 min, Do Not Disturb off, notifications cleared,
-battery above 50 %, media volume up (the alarm speaks), the release APK 1.0.0 installed, a clean status bar.
+| File | From | Kept (seconds of the raw take) | What it shows |
+|---|---|---|---|
+| `01-connect-sign.mp4` | `raw-01` | 0–2.6 · 6.3–12.3 · 38.8–56 (waiting for the owner removed; the wallet's sign-in sheet shown at half speed) | Connect → Solflare → Sign in screen → Solflare "Sign in" message → Portfolio of `DVLt…WVuy` |
+| `02-portfolio.mp4` | `raw-02` | 0–24 | Sample wallet B: exit $1,200, paper $1,464, VJRA Tight, SOL Liquid |
+| `03-token.mp4` | `raw-23` | 10.5–17 · 23–39 | VJRA token, the four Why signals, the "Why the exit looks like this" sheet |
+| `04-alarm.mp4` | `raw-04` | 2–29.5 | Phone locked → simulated Bonk alarm (`scripts/simulate-alarm.sh`) over the lock screen |
+| `05-exit.mp4` | `raw-05` | 0.8–6.3 · 11.2–16 · 66–68 · 73.5–81 · 87–93 | Phantom wallet: SOL → Exit position → 25 % → Jupiter quote → Confirm in wallet → Phantom confirm → Sold → explorer "Success, Finalized" |
+| `06-widget-seeker.mp4` | `raw-06` | 2.5–23.3 | Settings → Seeker section (Genesis Token, `.skr` name, alarm slots) |
 
-```bash
-# start (max 180 s per file), then stop with Ctrl+C, then pull
-adb -s RRCW3043Z7L shell screenrecord --bit-rate 12000000 /sdcard/exit-01.mp4
-adb -s RRCW3043Z7L pull /sdcard/exit-01.mp4 video/public/recordings/01-connect-sign.mp4
-```
-
-### 1 · Connect and sign in — `01-connect-sign.mp4` (record ~40 s)
-Start state: Exit signed out, on Welcome.
-1. Tap **Connect wallet** → the chooser → **Phantom** (owner: **Connect**).
-2. Exit asks to sign → Phantom shows the message (owner: **Sign**). Hold 2 s on the message so it can be read.
-3. Exit lands on Portfolio with the owner's wallet. Hold 3 s.
-
-### 2 · Portfolio — `02-portfolio.mp4` (record ~30 s)
-Start state: signed out again → Welcome → **Sample wallet B** (VJRA Trapped + SOL Liquid; the biggest gap).
-1. Let the exit value roll in and the meter grow. Hold 5 s on the header.
-2. Scroll slowly to the holdings and back up. Hold on the gap line.
-
-### 3 · Token — `03-token.mp4` (record ~32 s)
-Start state: Sample wallet B portfolio.
-1. Tap the **VJRA** row (shared-element move into the arc).
-2. Hold 4 s on the hero, scroll slowly through **Why** (all four signals), stop on the chart. Tap one ⓘ, hold 3 s,
-   close.
-
-### 4 · Simulated alarm — `04-alarm.mp4` (record ~32 s)
-Start state: signed in with **Solflare `DVLt…WVuy`** (holds Bonk, Bonk liquidity rule armed). Screen **locked**
-(the owner unlocks only after the alarm has shown).
-1. Start recording, lock the phone.
-2. Claude runs `scripts/simulate-alarm.sh <wallet> <bonk mint> 60` (labelled **Simulated** end to end).
-3. The full-screen alarm rises over the lock screen and speaks. Hold 8 s. Owner taps **Snooze 15 min** or keeps it
-   for shot 5 (**Exit now**).
-
-### 5 · Exit — `05-exit.mp4` (record ~40 s) — a real sale, the owner's decision
-Start state: the Solflare wallet, Bonk token screen (or from the alarm's **Exit now**).
-1. **Exit position** → choose a small percent → the exact Jupiter quote. Hold 4 s on "You receive".
-2. **Confirm in wallet** → Solflare opens (owner: **Approve**).
-3. "Sold" → tap **View on explorer**, hold 3 s.
-This sells part of the owner's Bonk for USDC on mainnet and costs a network fee. If the owner prefers not to
-sell, record up to the wallet request and cancel; the badge "Real sale on mainnet" is then removed and the
-exit narration clip is made again without "the sale settles on Solana mainnet".
-
-### 6 · Widget and Seeker — `06-widget-seeker.mp4` (record ~18 s)
-1. Home screen page 4 with the wide Exit widget. Hold 3 s, tap the widget → Exit opens.
-2. Settings → **Seeker** section (`.skr` name lookup, Genesis Token explanation). Hold 3 s.
+Shot 5 is a **real sale** the owner approved: 0.01201 SOL → 0.6668 USDC on mainnet, transaction
+`pTo3KasNoM2pJmPVZFhejwkmQgzygfzzBoyUeid15KeMZxMB1KEPfYYYySa2YFh6umAL1aSqemZFSAjRLCzsf8R`
+(`docs/evidence/phase-6.4-real-exit-explorer.png`). The first try in that take was declined in the wallet and is
+cut out; the kept part shows Exit's "The quote changed" notice from the retry. Solflare blocks Exit's
+transactions ("Scam site detected", known since 3.4), so the sale was made with Phantom. The widget chapter shows
+the real widget screenshot beside the phone rather than a recording of the home screen.
 
 ## Upload and link
 

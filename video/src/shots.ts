@@ -1,10 +1,11 @@
 // What plays on the phone screen in each chapter.
 //
 // `recording` is a screen recording from the Galaxy S23+ (`adb shell screenrecord`, 1080 × 2340), placed in
-// public/recordings/. `trimBefore` skips seconds at its start; `playbackRate` speeds up waiting (never above 1.5,
-// so taps stay readable). `audio` keeps the recording's sound (only the alarm shot, and only if it was recorded
-// with sound — `adb shell screenrecord` records none). Until a recording exists, the chapter shows `stills` instead: real screenshots taken on
-// the phone in earlier phases, cross-faded in order, with a small "still frames" note beside the phone.
+// public/recordings/. The files there are already cut for length from the raw takes (README → Recordings), so
+// `trimBefore` (seconds skipped at the start) and `playbackRate` stay at their defaults unless a take is re-cut.
+// `adb shell screenrecord` records no sound, so `audio` stays false. Until a recording exists, the chapter shows
+// `stills` instead: real screenshots taken on the phone in earlier phases, cross-faded in order, with a small
+// "still frames" note beside the phone.
 export type Shot = {
   recording: string
   trimBefore: number
@@ -41,7 +42,7 @@ export const SHOTS: Record<ShotId, Shot> = {
     recording: 'recordings/04-alarm.mp4',
     trimBefore: 0,
     playbackRate: 1,
-    audio: true,
+    audio: false,
     stills: ['stills/phase-4.5-alarm-over-lock-screen.png', 'stills/03-alarm.png'],
   },
   exit: {

@@ -175,7 +175,7 @@ const PhoneStage: React.FC<{ frame: number }> = ({ frame }) => {
           })}
           <Spotlight state={zoom} />
         </Phone>
-        {chapter.id === 'widget' ? <WidgetCard frame={frame - starts[current]} /> : null}
+        {chapter.id === 'widget' ? <WidgetCard frame={frame - starts[current]} hidden={z} /> : null}
       </div>
       <div
         style={{
@@ -192,7 +192,7 @@ const PhoneStage: React.FC<{ frame: number }> = ({ frame }) => {
         }}
       >
         {recorded
-          ? 'Screen recording · Galaxy S23+ · Solana mainnet'
+          ? 'Screen recording, cut for length · Galaxy S23+ · Solana mainnet'
           : 'Still frames from a Galaxy S23+ · screen recording to come'}
       </div>
     </AbsoluteFill>
@@ -205,8 +205,9 @@ const ScreenFade: React.FC<{ frames: number; children: React.ReactNode }> = ({ f
   return <AbsoluteFill style={{ opacity }}>{children}</AbsoluteFill>
 }
 
-// The real home-screen widget (docs/screenshots/06-widget.png) lifts off the phone.
-const WidgetCard: React.FC<{ frame: number }> = ({ frame }) => {
+// The real home-screen widget (docs/screenshots/06-widget.png) lifts off the phone. It steps aside while the camera
+// zooms onto the screen, so it never covers what the zoom points at.
+const WidgetCard: React.FC<{ frame: number; hidden: number }> = ({ frame, hidden }) => {
   const pop = interpolate(frame, [20, 50], [0, 1], { ...clamp, easing: Easing.spring({ damping: 15 }) })
   return (
     <div
@@ -215,7 +216,7 @@ const WidgetCard: React.FC<{ frame: number }> = ({ frame }) => {
         left: -70,
         top: 590,
         width: 500,
-        opacity: interpolate(pop, [0, 0.25], [0, 1], clamp),
+        opacity: interpolate(pop, [0, 0.25], [0, 1], clamp) * (1 - hidden),
         transform: `translateZ(${120 * pop}px) translateY(${(1 - pop) * 60}px) rotateZ(${-3 * pop}deg)`,
         borderRadius: 34,
         overflow: 'hidden',

@@ -119,7 +119,7 @@ const Numbers: React.FC = () => {
             opacity: interpolate(frame, [236, 256], [0, 1], clamp),
           }}
         >
-          Sample wallet B · live CoinGecko on-chain data · estimated from pool liquidity
+          Sample wallet B on 14 Dec 2026 · CoinGecko on-chain data · estimated from pool liquidity
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

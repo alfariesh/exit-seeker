@@ -64,7 +64,10 @@ export type Chapter = {
 export const CHAPTERS: Chapter[] = [
   {
     id: 'connect',
-    zooms: [{ at: 5.6, hold: 3.6, rect: { x: 24, y: 780, w: 1032, h: 1400 }, scale: 1.35 }],
+    zooms: [
+      { at: 7.4, hold: 3.6, rect: { x: 24, y: 180, w: 1032, h: 1250 }, scale: 1.4 },
+      { at: 17.6, hold: 2.9, rect: { x: 24, y: 1260, w: 1032, h: 1060 }, scale: 1.3 },
+    ],
     frames: 780,
     index: '01',
     title: 'Connect and sign in',
@@ -72,8 +75,8 @@ export const CHAPTERS: Chapter[] = [
     coinGecko: false,
     points: [
       { at: 1.1, text: <>Connect opens your own wallet app through {strong('Mobile Wallet Adapter')}</> },
-      { at: 5.8, text: <>Sign in with Solana: {strong('one message')}, never a transaction</> },
-      { at: 10.2, text: <>Exit never holds a key. {muted('Phantom, Solflare or any MWA wallet.')}</> },
+      { at: 7.6, text: <>Sign in with Solana: {strong('one message')}, never a transaction</> },
+      { at: 11.2, text: <>Exit never holds a key. {muted('Phantom, Solflare or any MWA wallet.')}</> },
     ],
   },
   {
@@ -95,7 +98,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'token',
-    zooms: [{ at: 4.2, hold: 9.6, rect: { x: 40, y: 1360, w: 1000, h: 690 }, scale: 1.6 }],
+    zooms: [{ at: 4.2, hold: 6.4, rect: { x: 40, y: 1360, w: 1000, h: 690 }, scale: 1.6 }],
     frames: 660,
     index: '03',
     title: 'Why the door is closing',
@@ -110,7 +113,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'alarm',
-    zooms: [{ at: 6.5, hold: 4.6, rect: { x: 60, y: 620, w: 960, h: 980 }, scale: 1.45 }],
+    zooms: [{ at: 7.8, hold: 4.6, rect: { x: 60, y: 620, w: 960, h: 980 }, scale: 1.45 }],
     frames: 720,
     index: '04',
     title: 'An alarm you cannot miss',
@@ -120,7 +123,7 @@ export const CHAPTERS: Chapter[] = [
     points: [
       { at: 3, text: <>Our server checks your tokens' pools {strong('every minute')}</> },
       {
-        at: 6.7,
+        at: 7.6,
         text: (
           <>
             When liquidity leaves, the phone {strong('rings over the lock screen', color.danger)} and reads the alert
@@ -133,7 +136,11 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'exit',
-    zooms: [{ at: 2.5, hold: 4, rect: { x: 40, y: 1780, w: 1000, h: 560 }, scale: 1.7 }],
+    zooms: [
+      { at: 5.6, hold: 3.2, rect: { x: 40, y: 1780, w: 1000, h: 560 }, scale: 1.7 },
+      { at: 13.2, hold: 2.5, rect: { x: 24, y: 520, w: 1032, h: 1500 }, scale: 1.3 },
+      { at: 21, hold: 3.2, rect: { x: 24, y: 880, w: 1032, h: 560 }, scale: 1.6 },
+    ],
     frames: 780,
     index: '05',
     title: 'Exit in one flow',
@@ -141,13 +148,14 @@ export const CHAPTERS: Chapter[] = [
     coinGecko: true,
     badge: { label: 'Real sale on mainnet', tone: 'accent' },
     points: [
-      { at: 2.7, text: <>An exact {strong('Jupiter')} quote: what you receive, impact, route, fees</> },
-      { at: 9, text: <>Your wallet signs. {muted('Exit adds no fee.')}</> },
-      { at: 11.3, text: <>Sold, confirmed on chain, with the explorer link</> },
+      { at: 5.2, text: <>An exact {strong('Jupiter')} quote: what you receive, impact, route, fees</> },
+      { at: 12.4, text: <>Your wallet signs. {muted('Exit adds no fee.')}</> },
+      { at: 17.5, text: <>Sold, confirmed on chain, with the explorer link</> },
     ],
   },
   {
     id: 'widget',
+    zooms: [{ at: 5, hold: 4.2, rect: { x: 24, y: 950, w: 1032, h: 880 }, scale: 1.5 }],
     frames: 390,
     index: '06',
     title: 'Made for Seeker',

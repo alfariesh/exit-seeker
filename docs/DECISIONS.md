@@ -1457,3 +1457,11 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   approved the script and the credit use; eight clips, each made once). Words in `video/src/voiceover.ts`, files in
   `video/public/voiceover/` (committed, 1.7 MB). The narration states only what the app does and labels the alarm
   as simulated. Chapters were shortened to fit voice plus footage: the video is now 2 min 35 s.
+- **Recordings (same day, phone connected):** six takes on the S23+, the owner approving in the wallets. Each
+  chapter file is cut from its raw take for length (waits removed; the wallet's sign-in sheet at half speed so it
+  can be read); the caption says "Screen recording, cut for length · Galaxy S23+ · Solana mainnet". Cuts and source
+  times are listed in `video/README.md`. Changes from the plan: the connect shot uses Solflare (the wallet with the
+  armed Bonk alarm), but the **real sale uses Phantom** because Solflare still blocks Exit's transactions ("Scam
+  site detected", 3.4/3.5); the owner chose a 25 % SOL → USDC sale (0.01201 SOL → 0.6668 USDC, finalized,
+  `pTo3KasN…Czsf8R`). A first attempt in that take was declined in the wallet and is cut out. The hook caption now
+  dates its numbers ("Sample wallet B on 14 Dec 2026"), because the live figures have moved since.
