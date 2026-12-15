@@ -1,8 +1,9 @@
 import { Audio } from '@remotion/media'
 import { AbsoluteFill, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion'
 import { Background } from './components/background'
-import { Phone } from './components/phone'
+import { Phone, phoneGeometry } from './components/phone'
 import { ScreenContent, hasRecording } from './components/screen-content'
+import { Spotlight, zoomAt } from './components/zoom'
 import { CHAPTERS, ChapterText } from './scenes/chapters'
 import { HOOK_FRAMES, Hook } from './scenes/hook'
 import { OUTRO_FRAMES, Outro } from './scenes/outro'
@@ -22,6 +23,8 @@ export const TOTAL_FRAMES = OUTRO_START + OUTRO_FRAMES
 const PHONE_H = 940
 const PHONE_CX = 1410
 const SCREEN_FADE = 10
+// Where a zoomed region's centre lands: the middle of the phone's column, at mid-height.
+const FOCUS = { x: PHONE_CX, y: 540 }
 // "This is Exit" lands as the mark appears (hook frame 308).
 const HOOK_VOICE_DELAY = 20
 const VOICE_DELAY = 24
@@ -120,15 +123,36 @@ const PhoneStage: React.FC<{ frame: number }> = ({ frame }) => {
   const chapter = CHAPTERS[current]
   const recorded = hasRecording(chapter.id)
 
+  // Camera move: scale around the region's centre and slide that centre to FOCUS, flattening the 3D turn.
+  const zoom = zoomAt(chapter.zooms, frame - starts[current], FPS)
+  const geo = phoneGeometry(PHONE_H)
+  const left = PHONE_CX - geo.width / 2
+  const top = (1080 - PHONE_H) / 2 - 10
+  const rect = zoom.zoom?.rect
+  const originX = rect ? geo.screenLeft + (rect.x + rect.w / 2) * geo.scale : geo.width / 2
+  const originY = rect ? geo.screenTop + (rect.y + rect.h / 2) * geo.scale : PHONE_H / 2
+  const z = zoom.amount
+  const zoomScale = 1 + ((zoom.zoom?.scale ?? 1) - 1) * z
+  const fullScale = zoom.zoom?.scale ?? 1
+  let targetY = FOCUS.y - (top + originY)
+  // Keep the grown phone filling the frame: its edges never come inside the top or bottom margin.
+  const bottomAfter = top + originY + (PHONE_H - originY) * fullScale + targetY
+  if (bottomAfter < 1080 - 30) targetY += 1080 - 30 - bottomAfter
+  const topAfter = top + originY - originY * fullScale + targetY
+  if (topAfter > 30) targetY -= topAfter - 30
+  const shiftX = (FOCUS.x - (left + originX)) * z
+  const shiftY = targetY * z
+
   return (
     <AbsoluteFill style={{ perspective: 2600 }}>
       <div
         style={{
           position: 'absolute',
-          left: PHONE_CX - PHONE_H / (146.9 / 70.5) / 2,
-          top: (1080 - PHONE_H) / 2 - 10,
+          left,
+          top,
           opacity: interpolate(enter, [0, 0.3], [0, 1], clamp) * (1 - leave),
-          transform: `translateY(${(1 - enter) * 620 + leave * 380 + float}px) rotateY(${-9 + turn - (1 - enter) * 30}deg) rotateX(${3 + (1 - enter) * 10}deg) rotateZ(${(1 - enter) * 6}deg)`,
+          transformOrigin: `${originX}px ${originY}px`,
+          transform: `translate(${shiftX}px, ${(1 - enter) * 620 + leave * 380 + float * (1 - z) + shiftY}px) rotateY(${(-9 + turn) * (1 - z) - (1 - enter) * 30}deg) rotateX(${3 * (1 - z) + (1 - enter) * 10}deg) rotateZ(${(1 - enter) * 6}deg) scale(${zoomScale})`,
           transformStyle: 'preserve-3d',
         }}
       >
@@ -149,6 +173,7 @@ const PhoneStage: React.FC<{ frame: number }> = ({ frame }) => {
               </Sequence>
             )
           })}
+          <Spotlight state={zoom} />
         </Phone>
         {chapter.id === 'widget' ? <WidgetCard frame={frame - starts[current]} /> : null}
       </div>
@@ -163,7 +188,7 @@ const PhoneStage: React.FC<{ frame: number }> = ({ frame }) => {
           fontFamily: font.text,
           fontSize: 22,
           color: color.muted,
-          opacity: interpolate(enter, [0.6, 1], [0, 0.85], clamp) * (1 - leave),
+          opacity: interpolate(enter, [0.6, 1], [0, 0.85], clamp) * (1 - leave) * (1 - z),
         }}
       >
         {recorded

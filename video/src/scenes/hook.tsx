@@ -13,7 +13,21 @@ const EXIT_SHARE = 1154 / 1468
 
 export const HOOK_FRAMES = 420
 
-export const Hook: React.FC = () => (
+export const Hook: React.FC = () => <HookCamera />
+
+// A slow push-in over the whole hook, with a short punch when the exit value lands.
+const HookCamera: React.FC = () => {
+  const frame = useCurrentFrame()
+  const push = interpolate(frame, [0, 300], [1, 1.07], { ...clamp, easing: Easing.inOut(Easing.quad) })
+  const punch = interpolate(frame, [156, 166, 196], [0, 0.035, 0], { ...clamp, easing: ease })
+  return (
+    <AbsoluteFill style={{ scale: String(frame < 300 ? push + punch : 1) }}>
+      <HookScenes />
+    </AbsoluteFill>
+  )
+}
+
+const HookScenes: React.FC = () => (
   <AbsoluteFill>
     <Sequence durationInFrames={322}>
       <Numbers />

@@ -7,18 +7,23 @@ export const SCREEN_W = 1080
 export const SCREEN_H = 2340
 const BODY_RATIO = 146.9 / 70.5
 
+export const phoneGeometry = (height: number) => {
+  const width = height / BODY_RATIO
+  const rail = height * 0.0042
+  const bezel = height * 0.0125
+  const screenW = width - 2 * (rail + bezel)
+  return { width, rail, bezel, screenLeft: rail + bezel, screenTop: rail + bezel, scale: screenW / SCREEN_W }
+}
+
 export const Phone: React.FC<{
   height: number
   children: React.ReactNode
 }> = ({ height, children }) => {
-  const width = height / BODY_RATIO
-  const rail = height * 0.0042
-  const bezel = height * 0.0125
+  const { width, rail, bezel, scale } = phoneGeometry(height)
   const outerRadius = width * 0.135
   const screenW = width - 2 * (rail + bezel)
   const screenH = height - 2 * (rail + bezel)
   const screenRadius = outerRadius - rail - bezel * 0.7
-  const scale = screenW / SCREEN_W
   const punch = height * 0.0125
 
   return (

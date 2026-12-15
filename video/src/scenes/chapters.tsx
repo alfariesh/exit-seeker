@@ -1,4 +1,5 @@
 import { ChapterPanel, type Badge, type Point } from '../components/chapter-panel'
+import type { Zoom } from '../components/zoom'
 import type { ShotId } from '../shots'
 import { color } from '../theme'
 
@@ -56,11 +57,14 @@ export type Chapter = {
   danger: number
   /** Whether the screen shows CoinGecko data (adds the attribution line). */
   coinGecko: boolean
+  /** Camera moves onto the phone screen, timed to the narration. Re-check the rects against the recordings. */
+  zooms?: Zoom[]
 }
 
 export const CHAPTERS: Chapter[] = [
   {
     id: 'connect',
+    zooms: [{ at: 5.6, hold: 3.6, rect: { x: 24, y: 780, w: 1032, h: 1400 }, scale: 1.35 }],
     frames: 780,
     index: '01',
     title: 'Connect and sign in',
@@ -74,6 +78,10 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'portfolio',
+    zooms: [
+      { at: 7.2, hold: 4.2, rect: { x: 24, y: 500, w: 1032, h: 640 }, scale: 1.75 },
+      { at: 13.4, hold: 4, rect: { x: 40, y: 1270, w: 1000, h: 420 }, scale: 1.7 },
+    ],
     frames: 660,
     index: '02',
     title: 'Two numbers, one gap',
@@ -87,6 +95,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'token',
+    zooms: [{ at: 4.2, hold: 9.6, rect: { x: 40, y: 1360, w: 1000, h: 690 }, scale: 1.6 }],
     frames: 660,
     index: '03',
     title: 'Why the door is closing',
@@ -101,6 +110,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'alarm',
+    zooms: [{ at: 6.5, hold: 4.6, rect: { x: 60, y: 620, w: 960, h: 980 }, scale: 1.45 }],
     frames: 720,
     index: '04',
     title: 'An alarm you cannot miss',
@@ -123,6 +133,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: 'exit',
+    zooms: [{ at: 2.5, hold: 4, rect: { x: 40, y: 1780, w: 1000, h: 560 }, scale: 1.7 }],
     frames: 780,
     index: '05',
     title: 'Exit in one flow',
