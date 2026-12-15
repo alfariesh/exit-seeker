@@ -17,8 +17,8 @@ Data by [CoinGecko API](https://www.coingecko.com/en/api/?utm_source=exit&utm_me
 | | |
 |---|---|
 | **Demo video** | [youtu.be/48ZTtkyfpqI](https://youtu.be/48ZTtkyfpqI) (2 min 35 s, real screen recordings from a Galaxy S23+ on mainnet) |
-| **Download** | [exit-1.0.0.apk](https://github.com/alfariesh/exit-seeker/releases/download/v1.0.0/exit-1.0.0.apk) (Android 7+, arm64, 52 MB) — [release page](https://github.com/alfariesh/exit-seeker/releases/tag/v1.0.0) |
-| **APK SHA-256** | `12cc8988713379270d66f6e547724c962201ffb2800c4d7b56f8064ba9b90311` |
+| **Download** | [exit-1.0.1.apk](https://github.com/alfariesh/exit-seeker/releases/download/v1.0.1/exit-1.0.1.apk) (Android 7+, arm64, 52 MB) — [release page](https://github.com/alfariesh/exit-seeker/releases/tag/v1.0.1) |
+| **APK SHA-256** | `f9339b182a4fa5e38b93a0b1c4019b249d89eb48f8b8761d9249139b016a1980` |
 | **Backend** | `https://exit-api.alfarieshsalman.workers.dev` (Cloudflare Worker, Solana mainnet) |
 | **Licence** | Apache 2.0 |
 

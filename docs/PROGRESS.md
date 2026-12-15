@@ -8,9 +8,8 @@
 - **Next phase:** 6.5 (submission). 6.4 is done (D-058, 2026-12-15): the demo video (2 min 35 s, real S23+
   recordings, narration and music) is on YouTube as Unlisted, https://youtu.be/48ZTtkyfpqI, and linked in the README.
   6.3 is done (D-057, 2026-12-15): the repository is **public** at
-  https://github.com/alfariesh/exit-seeker (Apache 2.0, owner approved), with the full README; Release v1.0.0
-  carries `exit-1.0.0.apk`, and the README's download link gives the tested file byte for byte (SHA-256
-  `12cc8988…0311`). A fresh clone set up by the README alone passed every check and built an APK;
+  https://github.com/alfariesh/exit-seeker (Apache 2.0, owner approved), with the full README. The current release is
+  **v1.0.1** (`exit-1.0.1.apk`, SHA-256 `f9339b18…1980`, D-059); the README's link gives that file byte for byte. A fresh clone set up by the README alone passed every check and built an APK;
   `check-secrets.sh --history` is clean on all commits.
   6.2 (D-056): the owner's mark in every icon; six real S23+ screenshots and captioned versions in
   `docs/screenshots/`, banner and feature graphic in `docs/brand/`.
@@ -79,7 +78,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
 | 6.4 | Demo video | ✅ | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, six real S23+ recordings cut in (real Phantom sale `pTo3KasN…Czsf8R`, `docs/evidence/phase-6.4-real-exit-explorer.png`), music bed with ducking, blinking fixed (Chrome paint flags), final render `video/out/exit-demo.mp4`; uploaded Unlisted: https://youtu.be/48ZTtkyfpqI (opens without login), linked in the README |
-| 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; phone test done: 1.0.0 fails to sign in after ~5 s in the wallet, fixed in 1.0.1 (D-059); **open:** publish 1.0.1, a real sale on it, X handle and post, the owner's submit |
+| 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; phone test done: 1.0.0 fails to sign in after ~5 s in the wallet, fixed in 1.0.1 (D-059); 1.0.1 published as Release v1.0.1 (owner's yes), README and form link to it; **open:** a real sale on it, X handle and post, the owner's submit |
 
 ## Phase 5.3 audit checklist
 

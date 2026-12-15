@@ -44,7 +44,7 @@
 
 - [x] Public GitHub repository. https://github.com/alfariesh/exit-seeker (HTTP 200 without sign-in).
 - [x] Installable **APK**, linked from the README (a GitHub Release works).
-      Downloaded from the README's link on 2026-12-15: SHA-256 `12cc8988…0311`, signed `CN=Exit`, same as the tested file.
+      Downloaded from the README's link on 2026-12-15: `exit-1.0.1.apk`, SHA-256 `f9339b18…1980`, signed `CN=Exit`, same as the tested file.
 - [x] **Demo video ≤ 3 minutes** (YouTube, Loom or X), viewable by anyone with the link, showing the wallet
       flow on a Seeker, an Android device, or an emulator with the Fake Wallet.
       https://youtu.be/48ZTtkyfpqI (YouTube, Unlisted), linked from the README. 2 min 35 s, recorded on a Galaxy S23+;
@@ -103,11 +103,11 @@ fabricated results · one project in several tracks.
 
 ### Results
 
-All on the S23+, 2026-12-15. "1.0.0" is the published `exit-1.0.0.apk` (`12cc8988…0311`), downloaded from the release
-and installed after removing Exit from the phone. "1.0.1" is the fix of D-059 (`f9339b18…1980`), installed over it;
-**not published yet**. Phase 6.1 ran the same script on an earlier signed build.
+All on the S23+, 2026-12-15. "1.0.0" is the first published `exit-1.0.0.apk` (`12cc8988…0311`), downloaded from the release
+and installed after removing Exit from the phone. "1.0.1" is the fix of D-059 (`f9339b18…1980`), installed over it and
+published the same day as Release v1.0.1, which the README links to. Phase 6.1 ran the same script on an earlier signed build.
 
-| Step | 1.0.0 (published) | 1.0.1 (the fix) |
+| Step | 1.0.0 | 1.0.1 (the linked APK) |
 |---|---|---|
 | 1 Fresh install | ✅ `phase-6.5-first-launch.png` | installed as an update, opens |
 | 2 No wallet app (wallets switched off) | ✅ `phase-6.5-no-wallet.png` | not repeated |

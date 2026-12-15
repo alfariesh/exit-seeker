@@ -13,7 +13,7 @@ https://github.com/alfariesh/exit-seeker
 ## 2. Link to your installable APK
 
 ```
-https://github.com/alfariesh/exit-seeker/releases/download/v1.0.0/exit-1.0.0.apk
+https://github.com/alfariesh/exit-seeker/releases/download/v1.0.1/exit-1.0.1.apk
 ```
 
 ## 3. Demo video
