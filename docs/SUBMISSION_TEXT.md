@@ -18,7 +18,9 @@ https://github.com/alfariesh/exit-seeker/releases/download/v1.0.0/exit-1.0.0.apk
 
 ## 3. Demo video
 
-**Open (6.4):** the video link. It must open in a private browser window without signing in.
+```
+https://youtu.be/48ZTtkyfpqI
+```
 
 ## 4. Project name and one-line pitch
 

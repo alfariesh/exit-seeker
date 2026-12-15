@@ -45,9 +45,10 @@
 - [x] Public GitHub repository. https://github.com/alfariesh/exit-seeker (HTTP 200 without sign-in).
 - [x] Installable **APK**, linked from the README (a GitHub Release works).
       Downloaded from the README's link on 2026-12-15: SHA-256 `12cc8988…0311`, signed `CN=Exit`, same as the tested file.
-- [ ] **Demo video ≤ 3 minutes** (YouTube, Loom or X), viewable by anyone with the link, showing the wallet
+- [x] **Demo video ≤ 3 minutes** (YouTube, Loom or X), viewable by anyone with the link, showing the wallet
       flow on a Seeker, an Android device, or an emulator with the Fake Wallet.
-      Rendered, 2 min 35 s. **Open (6.4):** the upload and its link in the README.
+      https://youtu.be/48ZTtkyfpqI (YouTube, Unlisted), linked from the README. 2 min 35 s, recorded on a Galaxy S23+;
+      plays for a visitor who is not signed in (checked 2026-12-15).
 - [x] **README** containing:
   - [x] setup steps (followed in a fresh clone, `phase-6.3-checks.txt`)
   - [x] `.env.example` (no real keys): `mobile/.env.example`, `api/.dev.vars.example`
