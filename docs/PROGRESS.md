@@ -5,8 +5,9 @@
 
 ## Current state
 
-- **Next phase:** 6.4 continues (D-058): the video is final with real S23+ recordings (`video/out/exit-demo.mp4`,
-  2 min 35 s, narration and music, not committed); open: the owner's YouTube upload and the README link. 6.3 is done (D-057, 2026-12-15): the repository is **public** at
+- **Next phase:** 6.5 (submission). 6.4 is done (D-058, 2026-12-15): the demo video (2 min 35 s, real S23+
+  recordings, narration and music) is on YouTube as Unlisted, https://youtu.be/48ZTtkyfpqI, and linked in the README.
+  6.3 is done (D-057, 2026-12-15): the repository is **public** at
   https://github.com/alfariesh/exit-seeker (Apache 2.0, owner approved), with the full README; Release v1.0.0
   carries `exit-1.0.0.apk`, and the README's download link gives the tested file byte for byte (SHA-256
   `12cc8988…0311`). A fresh clone set up by the README alone passed every check and built an APK;
@@ -75,7 +76,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6.1 | Signed release APK | ✅ | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1–6 ✓ on the S23+ (Fake Wallet + Phantom, real sale finalized); "Nothing to swap" dead end fixed; backend `afcac614`; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
-| 6.4 | Demo video | 🟨 | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, six real S23+ recordings cut in (real Phantom sale `pTo3KasN…Czsf8R`, `docs/evidence/phase-6.4-real-exit-explorer.png`), music bed with ducking, blinking fixed (Chrome paint flags), final render `video/out/exit-demo.mp4`; **open:** owner's upload, README link |
+| 6.4 | Demo video | ✅ | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, six real S23+ recordings cut in (real Phantom sale `pTo3KasN…Czsf8R`, `docs/evidence/phase-6.4-real-exit-explorer.png`), music bed with ducking, blinking fixed (Chrome paint flags), final render `video/out/exit-demo.mp4`; uploaded Unlisted: https://youtu.be/48ZTtkyfpqI (opens without login), linked in the README |
 | 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; **open:** phone test of the published APK, video link, X handle and post, the owner's submit |
 
 ## Phase 5.3 audit checklist
@@ -121,7 +122,7 @@ screen; token symbols, names and pool labels cleaned of bidi controls and HTML e
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | done 2026-12-13 (secret listed on the Worker; key file `~/keys/exit-admin-token`, mode 600) |
 | 11 | Release keystore password and backup | 6.1 | done 2026-12-14 — key made by the owner (`scripts/create-release-key.sh`); backing up `~/keys/exit-release.jks` + password is the owner's (permanent: every update needs it) |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | done 2026-12-15 — public with docs and history |
-| 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open — 6.4: upload `video/out/exit-demo.mp4` to YouTube as Unlisted and send Claude the link (recordings done 2026-12-15) |
+| 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open — video uploaded 2026-12-15 (6.4 done); submit the form (6.5) |
 | 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | done 2026-12-13 |
 | 16 | On the Redmi: turn **off** Developer options → "Verify apps over USB" again — MIUI switched it back on (Play Protect rejects our install again) | 1.1 | done 2026-12-13 — the owner let Claude run `settings put global verifier_verify_adb_installs 0` |
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
@@ -592,6 +593,9 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
 - Then, at the owner's request: one Suno track downloaded (one download credit, approved) and laid under the voice,
   ducked during narration; the blinking traced to frames captured before
   Chrome had painted every layer and fixed with paint flags in `video/scripts/chrome.sh` (D-058).
+- Uploaded through the owner's Chrome (the owner dropped the file in; title, description and "not made for kids"
+  filled in by Claude) as Unlisted: https://youtu.be/48ZTtkyfpqI. YouTube's copyright check found no issue; the page plays for a
+  visitor who is not signed in. README link added — every 6.4 check passes, 6.4 ✅.
 
 ### 2026-12-15 — Phase 6.4 started: demo video in Remotion (D-058)
 

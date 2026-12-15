@@ -82,7 +82,7 @@ before a frame is captured; without those flags the zooms blink. A full render t
 
 ## Upload and link
 
-The owner uploads `out/exit-demo.mp4` to YouTube as **Unlisted** (anyone with the link can view), then the link
-goes in the README's "Demo video" line.
+Uploaded on 2026-12-15 to the owner's YouTube channel as **Unlisted** (anyone with the link can view):
+https://youtu.be/48ZTtkyfpqI. The same link is in the main README.
 
 Fonts: Inter and Zen Dots, SIL Open Font License (`public/fonts/*-OFL.txt`).
