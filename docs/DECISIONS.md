@@ -1452,3 +1452,8 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   Headless Shell 158 never loads the root component here, even for an empty composition.
 - **Opening numbers** are Sample wallet B's real figures from the 6.2 screenshot (paper $1,468, exit $1,154, $313.52
   / 21.4 % left behind), labelled "Sample wallet B · live CoinGecko on-chain data · estimated from pool liquidity".
+- **Narration (added the same day, the owner's request):** an English voiceover made with HeyGen Voice text to
+  speech through the HeyGen connector, on the owner's HeyGen Pro account (the owner chose the voice "Wade" and
+  approved the script and the credit use; eight clips, each made once). Words in `video/src/voiceover.ts`, files in
+  `video/public/voiceover/` (committed, 1.7 MB). The narration states only what the app does and labels the alarm
+  as simulated. Chapters were shortened to fit voice plus footage: the video is now 2 min 35 s.

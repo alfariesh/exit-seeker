@@ -76,7 +76,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6.1 | Signed release APK | ✅ | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1–6 ✓ on the S23+ (Fake Wallet + Phantom, real sale finalized); "Nothing to swap" dead end fixed; backend `afcac614`; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
-| 6.4 | Demo video | 🟨 | 2026-12-15 | D-058; Remotion project `video/` (2 min 53 s, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, preview rendered from real stills; **open:** the six screen recordings (phone on USB, owner unlocks and approves in wallets), final render, owner's upload, README link |
+| 6.4 | Demo video | 🟨 | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, preview rendered from real stills; **open:** the six screen recordings (phone on USB, owner unlocks and approves in wallets), final render, owner's upload, README link |
 | 6.5 | Final check and submission | ⬜ | | |
 
 ## Phase 5.3 audit checklist
@@ -580,6 +580,9 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   `video/out/exit-demo-preview.mp4` (not committed).
 - Not done: the recordings (the S23+ was not connected; the owner will connect it later), the final render, the
   upload and the README link — so 6.4 stays 🟨.
+- Narration added at the owner's request: 8 English clips from HeyGen Voice ("Wade", owner chose it and approved the
+  script), each line of chapter text timed to the voice; chapters shortened, video now **2 min 35 s**. Preview
+  re-rendered with the audio track (speech at 0:00.7–0:10.8, 0:15–0:28, … checked with silence detection).
 
 ### 2026-12-15 — Phase 6.3 done: README and public repository (D-057)
 

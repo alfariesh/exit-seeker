@@ -1,3 +1,4 @@
+import { Audio } from '@remotion/media'
 import { AbsoluteFill, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion'
 import { Background } from './components/background'
 import { Phone } from './components/phone'
@@ -5,7 +6,8 @@ import { ScreenContent, hasRecording } from './components/screen-content'
 import { CHAPTERS, ChapterText } from './scenes/chapters'
 import { HOOK_FRAMES, Hook } from './scenes/hook'
 import { OUTRO_FRAMES, Outro } from './scenes/outro'
-import { color, font } from './theme'
+import { FPS, color, font } from './theme'
+import { VOICE_SECONDS } from './voiceover'
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
 const ease = Easing.bezier(0.16, 1, 0.3, 1)
@@ -20,6 +22,16 @@ export const TOTAL_FRAMES = OUTRO_START + OUTRO_FRAMES
 const PHONE_H = 940
 const PHONE_CX = 1410
 const SCREEN_FADE = 10
+// "This is Exit" lands as the mark appears (hook frame 308).
+const HOOK_VOICE_DELAY = 20
+const VOICE_DELAY = 24
+const OUTRO_VOICE_DELAY = 10
+
+for (const chapter of CHAPTERS) {
+  if (VOICE_DELAY + VOICE_SECONDS[chapter.id] * FPS > chapter.frames - 10) {
+    throw new Error(`Chapter ${chapter.index} is shorter than its narration`)
+  }
+}
 
 const chapterAt = (frame: number) => {
   let index = 0
@@ -48,6 +60,19 @@ export const ExitDemo: React.FC = () => {
 
       <Sequence durationInFrames={HOOK_FRAMES}>
         <Hook />
+      </Sequence>
+
+      {/* Narration (src/voiceover.ts): each clip starts a moment after its chapter, so the picture leads. */}
+      <Sequence from={HOOK_VOICE_DELAY} name="Voice hook" layout="none">
+        <Audio src={staticFile('voiceover/hook.mp3')} />
+      </Sequence>
+      {CHAPTERS.map((chapter, i) => (
+        <Sequence key={chapter.id} from={starts[i] + VOICE_DELAY} name={`Voice ${chapter.index}`} layout="none">
+          <Audio src={staticFile(`voiceover/${chapter.id}.mp3`)} />
+        </Sequence>
+      ))}
+      <Sequence from={OUTRO_START + OUTRO_VOICE_DELAY} name="Voice outro" layout="none">
+        <Audio src={staticFile('voiceover/outro.mp3')} />
       </Sequence>
 
       {CHAPTERS.map((chapter, i) => (

@@ -1,7 +1,7 @@
 # Exit — demo video (Phase 6.4)
 
-A Remotion project that renders the submission's demo video, 1920 × 1080, 30 fps, **2 min 53 s** (the listing
-allows 3 minutes). Everything around the phone is drawn in code: the opening numbers, the chapter text, the
+A Remotion project that renders the submission's demo video, 1920 × 1080, 30 fps, **2 min 35 s** (the listing
+allows 3 minutes), with an English voiceover. Everything around the phone is drawn in code: the opening numbers, the chapter text, the
 Galaxy S25 frame (146.9 × 70.5 mm body, 1080 × 2340 panel, punch-hole camera), the room, the outro. What plays
 **on the phone's screen is real**: screen recordings from the owner's Galaxy S23+, which has the same 1080 × 2340
 panel, so a recording fills the S25 screen exactly. This keeps the video clear of the listing's "mock-ups or
@@ -26,22 +26,30 @@ never loads the root component on this Mac.
 | Time | Chapter | Screen | Text beside the phone |
 |---|---|---|---|
 | 0:00–0:14 | Hook (code only) | — | "Your wallet says $1,468" → "Exit value $1,154", the meter, "You would leave $313.52 (21.4 %) behind", then the Exit mark |
-| 0:14–0:43 | 01 Connect and sign in | `01-connect-sign.mp4` | Mobile Wallet Adapter · one message, never a transaction · Exit never holds a key |
-| 0:43–1:08 | 02 Two numbers, one gap | `02-portfolio.mp4` | paper vs exit · the five grades |
-| 1:08–1:36 | 03 Why the door is closing | `03-token.mp4` | liquidity · sells vs buys · top 10 holders · trust score |
-| 1:36–2:03 | 04 An alarm you cannot miss | `04-alarm.mp4` | every minute · rings over the lock screen · "Simulated alarm" badge |
-| 2:03–2:31 | 05 Exit in one flow | `05-exit.mp4` | Jupiter quote · wallet signs · explorer link · "Real sale on mainnet" badge |
-| 2:31–2:45 | 06 Made for Seeker | `06-widget-seeker.mp4` | widget · `.skr` names and Genesis Token check |
-| 2:45–2:53 | Outro (code only) | — | Data by Coingecko API · Built for Solana Seeker · github.com/alfariesh/exit-seeker |
+| 0:14–0:40 | 01 Connect and sign in | `01-connect-sign.mp4` | Mobile Wallet Adapter · one message, never a transaction · Exit never holds a key |
+| 0:40–1:02 | 02 Two numbers, one gap | `02-portfolio.mp4` | paper vs exit · the five grades |
+| 1:02–1:24 | 03 Why the door is closing | `03-token.mp4` | liquidity · sells vs buys · top 10 holders · trust score |
+| 1:24–1:48 | 04 An alarm you cannot miss | `04-alarm.mp4` | every minute · rings over the lock screen · "Simulated alarm" badge |
+| 1:48–2:14 | 05 Exit in one flow | `05-exit.mp4` | Jupiter quote · wallet signs · explorer link · "Real sale on mainnet" badge |
+| 2:14–2:27 | 06 Made for Seeker | `06-widget-seeker.mp4` | widget · `.skr` names and Genesis Token check |
+| 2:27–2:35 | Outro (code only) | — | Data by Coingecko API · Built for Solana Seeker · github.com/alfariesh/exit-seeker |
 
 Chapter lengths and the moment each line of text appears are in `src/scenes/chapters.tsx` (`frames`, `at`).
 After the recordings are in, set each shot's `trimBefore` (seconds to skip) and, for slow waits only,
 `playbackRate` ≤ 1.5 in `src/shots.ts`, so the screen matches the text.
 
+## Narration
+
+Eight clips, one per part, in a calm US male voice ("Wade", HeyGen Voice text to speech, made once on
+2026-12-15 with the owner's HeyGen account): the words are in `src/voiceover.ts`, the files in
+`public/voiceover/`. Each clip starts 0.8 s into its chapter, and each line of chapter text appears when the
+voice reaches it (times found from the pauses in the audio). `VOICE_SECONDS` holds the measured lengths; the
+video refuses to build if a chapter is shortened below its clip. Changing a line means making that clip again.
+
 ## Shot list — recording on the Galaxy S23+
 
 Each shot is one `adb shell screenrecord` file, a little longer than its chapter (the extra is trimmed).
-Recordings have no sound; the chapter text carries the words. Claude starts and stops each recording and does
+Recordings have no sound; the narration and the chapter text carry the words. Claude starts and stops each recording and does
 the taps inside Exit; **the owner unlocks the phone and approves in the wallet apps** (Claude never taps
 "approve" in a real wallet, D-013).
 
@@ -85,7 +93,8 @@ Start state: the Solflare wallet, Bonk token screen (or from the alarm's **Exit 
 2. **Confirm in wallet** → Solflare opens (owner: **Approve**).
 3. "Sold" → tap **View on explorer**, hold 3 s.
 This sells part of the owner's Bonk for USDC on mainnet and costs a network fee. If the owner prefers not to
-sell, record up to the wallet request and cancel; the badge "Real sale on mainnet" is then removed.
+sell, record up to the wallet request and cancel; the badge "Real sale on mainnet" is then removed and the
+exit narration clip is made again without "the sale settles on Solana mainnet".
 
 ### 6 · Widget and Seeker — `06-widget-seeker.mp4` (record ~18 s)
 1. Home screen page 4 with the wide Exit widget. Hold 3 s, tap the widget → Exit opens.
