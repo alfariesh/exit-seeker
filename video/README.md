@@ -58,7 +58,7 @@ the wallet apps** (D-013). The chapter files are cut from the raw takes with ffm
 | `01-connect-sign.mp4` | `raw-01` | 0–2.6 · 6.3–12.3 · 38.8–56 (waiting for the owner removed; the wallet's sign-in sheet shown at half speed) | Connect → Solflare → Sign in screen → Solflare "Sign in" message → Portfolio of `DVLt…WVuy` |
 | `02-portfolio.mp4` | `raw-02` | 0–24 | Sample wallet B: exit $1,200, paper $1,464, VJRA Tight, SOL Liquid |
 | `03-token.mp4` | `raw-23` | 10.5–17 · 23–39 | VJRA token, the four Why signals, the "Why the exit looks like this" sheet |
-| `04-alarm.mp4` | `raw-04` | 2–29.5 | Phone locked → simulated Bonk alarm (`scripts/simulate-alarm.sh`) over the lock screen |
+| `04-alarm.mp4` | `raw-04` | 2–29.5, minus one frame of the wallpaper as the screen woke | Phone locked → simulated Bonk alarm (`scripts/simulate-alarm.sh`) over the lock screen |
 | `05-exit.mp4` | `raw-05` | 0.8–6.3 · 11.2–16 · 66–68 · 73.5–81 · 87–93 | Phantom wallet: SOL → Exit position → 25 % → Jupiter quote → Confirm in wallet → Phantom confirm → Sold → explorer "Success, Finalized" |
 | `06-widget-seeker.mp4` | `raw-06` | 2.5–23.3 | Settings → Seeker section (Genesis Token, `.skr` name, alarm slots) |
 
@@ -68,6 +68,17 @@ Shot 5 is a **real sale** the owner approved: 0.01201 SOL → 0.6668 USDC on mai
 cut out; the kept part shows Exit's "The quote changed" notice from the retry. Solflare blocks Exit's
 transactions ("Scam site detected", known since 3.4), so the sale was made with Phantom. The widget chapter shows
 the real widget screenshot beside the phone rather than a recording of the home screen.
+
+## Music
+
+`public/music/demo-bed.mp3`: one Suno instrumental ("Exit — demo bed", 77.9 s) from the owner's Suno Pro plan,
+which allows commercial use. It plays twice with a cross-fade and drops under the narration
+(`src/components/music.tsx`).
+
+## Rendering
+
+`npm run render` starts the installed Google Chrome through `scripts/chrome.sh`, which makes it paint every layer
+before a frame is captured; without those flags the zooms blink. A full render takes about 9 minutes.
 
 ## Upload and link
 

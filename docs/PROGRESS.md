@@ -6,8 +6,7 @@
 ## Current state
 
 - **Next phase:** 6.4 continues (D-058): the video is final with real S23+ recordings (`video/out/exit-demo.mp4`,
-  2 min 35 s, narration, not committed); open: background music (on hold, owner's word), the owner's YouTube
-  upload and the README link. 6.3 is done (D-057, 2026-12-15): the repository is **public** at
+  2 min 35 s, narration and music, not committed); open: the owner's YouTube upload and the README link. 6.3 is done (D-057, 2026-12-15): the repository is **public** at
   https://github.com/alfariesh/exit-seeker (Apache 2.0, owner approved), with the full README; Release v1.0.0
   carries `exit-1.0.0.apk`, and the README's download link gives the tested file byte for byte (SHA-256
   `12cc8988…0311`). A fresh clone set up by the README alone passed every check and built an APK;
@@ -76,7 +75,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6.1 | Signed release APK | ✅ | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1–6 ✓ on the S23+ (Fake Wallet + Phantom, real sale finalized); "Nothing to swap" dead end fixed; backend `afcac614`; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
-| 6.4 | Demo video | 🟨 | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, six real S23+ recordings cut in (real Phantom sale `pTo3KasN…Czsf8R`, `docs/evidence/phase-6.4-real-exit-explorer.png`), final render `video/out/exit-demo.mp4`; **open:** music (on hold), owner's upload, README link |
+| 6.4 | Demo video | 🟨 | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, six real S23+ recordings cut in (real Phantom sale `pTo3KasN…Czsf8R`, `docs/evidence/phase-6.4-real-exit-explorer.png`), music bed with ducking, blinking fixed (Chrome paint flags), final render `video/out/exit-demo.mp4`; **open:** owner's upload, README link |
 | 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; **open:** phone test of the published APK, video link, X handle and post, the owner's submit |
 
 ## Phase 5.3 audit checklist
@@ -589,7 +588,10 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   with Phantom: 25 % of SOL → 0.6668 USDC, finalized on mainnet (`pTo3KasN…Czsf8R`, evidence screenshot kept).
 - Chapter files cut from the raw takes for length (table in `video/README.md`); zooms and text re-timed to the
   footage and checked on rendered stills; the widget card steps aside during the Seeker zoom; the hook caption
-  dates its numbers. Final render `video/out/exit-demo.mp4`. Music on hold at the owner's request.
+  dates its numbers. Final render `video/out/exit-demo.mp4`.
+- Then, at the owner's request: one Suno track downloaded (one download credit, approved) and laid under the voice,
+  ducked during narration; the blinking traced to frames captured before
+  Chrome had painted every layer and fixed with paint flags in `video/scripts/chrome.sh` (D-058).
 
 ### 2026-12-15 — Phase 6.4 started: demo video in Remotion (D-058)
 

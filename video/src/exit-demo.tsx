@@ -1,6 +1,7 @@
 import { Audio } from '@remotion/media'
 import { AbsoluteFill, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion'
 import { Background } from './components/background'
+import { Music, type Span } from './components/music'
 import { Phone, phoneGeometry } from './components/phone'
 import { ScreenContent, hasRecording } from './components/screen-content'
 import { Spotlight, zoomAt } from './components/zoom'
@@ -29,6 +30,13 @@ const FOCUS = { x: PHONE_CX, y: 540 }
 const HOOK_VOICE_DELAY = 20
 const VOICE_DELAY = 24
 const OUTRO_VOICE_DELAY = 10
+
+// When the narration speaks, in frames of the whole video; the music ducks under these.
+const VOICE_SPANS: Span[] = [
+  [HOOK_VOICE_DELAY, HOOK_VOICE_DELAY + VOICE_SECONDS.hook * FPS],
+  ...CHAPTERS.map((c, i): Span => [starts[i] + VOICE_DELAY, starts[i] + VOICE_DELAY + VOICE_SECONDS[c.id] * FPS]),
+  [OUTRO_START + OUTRO_VOICE_DELAY, OUTRO_START + OUTRO_VOICE_DELAY + VOICE_SECONDS.outro * FPS],
+]
 
 for (const chapter of CHAPTERS) {
   if (VOICE_DELAY + VOICE_SECONDS[chapter.id] * FPS > chapter.frames - 10) {
@@ -64,6 +72,8 @@ export const ExitDemo: React.FC = () => {
       <Sequence durationInFrames={HOOK_FRAMES}>
         <Hook />
       </Sequence>
+
+      <Music total={TOTAL_FRAMES} fps={FPS} voice={VOICE_SPANS} />
 
       {/* Narration (src/voiceover.ts): each clip starts a moment after its chapter, so the picture leads. */}
       <Sequence from={HOOK_VOICE_DELAY} name="Voice hook" layout="none">

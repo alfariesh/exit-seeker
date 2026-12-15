@@ -1465,3 +1465,14 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   site detected", 3.4/3.5); the owner chose a 25 % SOL → USDC sale (0.01201 SOL → 0.6668 USDC, finalized,
   `pTo3KasN…Czsf8R`). A first attempt in that take was declined in the wallet and is cut out. The hook caption now
   dates its numbers ("Sample wallet B on 14 Dec 2026"), because the live figures have moved since.
+- **Music and the blinking fix (same day, the owner's request):** one Suno instrumental ("Exit — demo bed",
+  77.9 s), made earlier on the owner's Suno Pro plan (commercial use allowed); the owner approved spending one
+  download credit for it. It plays twice with a cross-fade (the second copy ends with the video) and drops from
+  0.26 to 0.085 under the narration (`video/src/components/music.tsx`; file `video/public/music/demo-bed.mp3`,
+  committed). The owner saw the video blink. Cause: during
+  zooms Chrome sometimes captured a frame before every layer of the phone was painted (spotlight or phone frame
+  missing for one frame; found by scanning each frame's brightness). Renders now start Chrome through
+  `video/scripts/chrome.sh` with `--run-all-compositor-stages-before-draw` and two related flags: 14 stress renders
+  of the zooms had no such frame, against up to 12 each before. Tried and rejected, the blink stayed: one render
+  tab, other GL renderers, no Skia Graphite, `OffthreadVideo`, flat 2D zooms, the spotlight on its own layer. One
+  frame of the phone's wallpaper, shown as the screen woke for the alarm, was also cut from `04-alarm.mp4`.
