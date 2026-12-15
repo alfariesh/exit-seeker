@@ -3,6 +3,10 @@
 > Source: https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data
 > Snapshot taken 2026-12-12. If the listing and this file disagree, the listing wins — re-read it in the
 > submission phase.
+>
+> Re-read on 2026-12-15 (Phase 6.5): requirements, dates and prizes unchanged. The form's fields and our answers are
+> in `SUBMISSION_TEXT.md`. Indonesia is not on CoinGecko's excluded-countries list. A ticked box was checked in 6.5
+> or has the evidence named next to it; an open box says what is missing.
 
 ## Dates
 
@@ -15,31 +19,43 @@
 
 ## Hard requirements (an entry failing any of these is not considered)
 
-- [ ] **Scaffolded from an official template** with `npx solana-mobile@latest create` (templates.solanamobile.com).
-- [ ] **Native Android app** in Expo / React Native / Kotlin. No wrapped web app, PWA, Bubblewrap or webshell.
-- [ ] **Working wallet flow**: connect **and sign** through Mobile Wallet Adapter or Seeker Connect.
+- [x] **Scaffolded from an official template** with `npx solana-mobile@latest create` (templates.solanamobile.com).
+      `expo-kit-wallet`, CLI 0.7.0 (D-004, D-020; commit `23909df`).
+- [x] **Native Android app** in Expo / React Native / Kotlin. No wrapped web app, PWA, Bubblewrap or webshell.
+      React Native 0.88 plus a Kotlin module, `mobile/modules/exit-alarm`.
+- [x] **Working wallet flow**: connect **and sign** through Mobile Wallet Adapter or Seeker Connect.
       Judges install the APK and run it themselves.
+      Published APK: connect + sign in with Solflare and a real sale with Phantom, recorded in 6.4. Fake Wallet:
+      on the 6.1 build (`phase-6.1-signed-in-fakewallet.png`), not yet repeated on the published one.
+      Solflare blocks the sale itself (README, Known limits).
 - [ ] **CoinGecko API at the core**, and **attributed wherever its data is shown** (attribution guide).
-- [ ] **No API key in the APK or in the repo.** CoinGecko is called through a proxy/backend we control.
+      Core: yes, and the README's endpoints match the code. Attribution with a link is on every data screen, and as
+      text on the widget. **Open:** our wording, "Data by Coingecko API", is not one of the guide's phrases; the one
+      that covers both price and on-chain data is "Powered by Coingecko API" (the owner decides, needs a new APK).
+- [x] **No API key in the APK or in the repo.** CoinGecko is called through a proxy/backend we control.
       A leaked key disqualifies the entry.
-- [ ] **Deployed**: works against devnet or mainnet. (Exit uses mainnet.)
-- [ ] Built during the hackathon. More than "a template with a new skin".
-- [ ] One project, one track (this app is entered in the Seeker track only).
+      `check-secrets.sh` clean on the repository, 73 commits of history and the APK downloaded from the release.
+- [x] **Deployed**: works against devnet or mainnet. (Exit uses mainnet.)
+      `GET /v1/health` ok, the poller ran in the same minute.
+- [x] Built during the hackathon. More than "a template with a new skin". First commit 2026-12-13.
+- [x] One project, one track (this app is entered in the Seeker track only). The owner confirms by submitting once.
 
 ## What to submit
 
-- [ ] Public GitHub repository.
-- [ ] Installable **APK**, linked from the README (a GitHub Release works).
+- [x] Public GitHub repository. https://github.com/alfariesh/exit-seeker (HTTP 200 without sign-in).
+- [x] Installable **APK**, linked from the README (a GitHub Release works).
+      Downloaded from the README's link on 2026-12-15: SHA-256 `12cc8988…0311`, signed `CN=Exit`, same as the tested file.
 - [ ] **Demo video ≤ 3 minutes** (YouTube, Loom or X), viewable by anyone with the link, showing the wallet
       flow on a Seeker, an Android device, or an emulator with the Fake Wallet.
-- [ ] **README** containing:
-  - [ ] setup steps
-  - [ ] `.env.example` (no real keys)
-  - [ ] a short **"How CoinGecko API is used"** section
-  - [ ] a short **"How Solana Mobile is used"** section
-  - [ ] two to four screenshots or GIFs
-- [ ] CoinGecko attribution visible in the app wherever its data appears.
-- [ ] Submission form on the listing page filled in by the owner.
+      Rendered, 2 min 35 s. **Open (6.4):** the upload and its link in the README.
+- [x] **README** containing:
+  - [x] setup steps (followed in a fresh clone, `phase-6.3-checks.txt`)
+  - [x] `.env.example` (no real keys): `mobile/.env.example`, `api/.dev.vars.example`
+  - [x] a short **"How CoinGecko API is used"** section
+  - [x] a short **"How Solana Mobile is used"** section
+  - [x] two to four screenshots or GIFs (four)
+- [x] CoinGecko attribution visible in the app wherever its data appears (the wording is the open point above).
+- [ ] Submission form on the listing page filled in by the owner. Text ready in `SUBMISSION_TEXT.md`.
 
 ## Judging criteria
 
@@ -81,3 +97,22 @@ fabricated results · one project in several tracks.
 7. Airplane mode: screens show cached data or a clear offline state, never a blank screen or a crash.
 8. Search the APK for secrets: `strings` / unzip + grep for the CoinGecko key prefix and any `KEY=`/`SECRET` values → none.
 9. Repository: `git log -p` grep for keys → none. `.env.example` has placeholders only.
+
+### Results
+
+"Published APK" is `exit-1.0.0.apk` from the GitHub Release (`12cc8988…0311`, built in 6.2). Phase 6.1 ran on two
+earlier signed builds; 6.2 changed the icons and brand mark.
+
+| Step | Published APK | Earlier signed build (6.1, S23+) |
+|---|---|---|
+| 1 Fresh install | **not run**: file verified, never installed on a clean phone | ✅ `phase-6.1-first-launch.png` |
+| 2 No wallet app | **not run** | ✅ `phase-6.1-no-wallet.png` |
+| 3 Connect, sign in, decline | ✅ Solflare and Phantom (6.4 recordings); Fake Wallet and decline **not run** | ✅ Fake Wallet and Phantom, decline without a crash |
+| 4 Sample wallet, token detail | ✅ Sample wallet B, VJRA (6.4 recordings) | ✅ `phase-6.1-sample-token.png` |
+| 5 Test alarm, locked phone | ✅ a simulated alarm over the lock screen (6.4); the *Send test alarm* button **not run** | ✅ `phase-6.1-alarm-check.txt` |
+| 6 Real sale | ✅ Phantom, finalized (`phase-6.4-real-exit-explorer.png`) | ✅ `phase-6.1-real-exit-success.png` |
+| 7 Airplane mode | **not run** | not run in 6.1; ✅ in 5.3 on a release variant (`phase-5.3-*offline*`) |
+| 8 Secrets in the APK | ✅ 2026-12-15 | ✅ |
+| 9 Secrets in the repository | ✅ 2026-12-15, full history | ✅ |
+
+The steps marked "not run" need a phone on USB; none was connected on 2026-12-15 when 6.5 started.

@@ -45,7 +45,7 @@ tab, in [`docs/screenshots/`](docs/screenshots/).
 
 1. Install the APK above and open it. It needs no account and no dev server.
 2. **No funds needed:** tap *Explore a sample wallet* on the Welcome screen. Three public mainnet wallets that hold
-   long-tail tokens open with live data, every grade included.
+   long-tail tokens open with live data, from liquid positions to tokens with no exit at all.
 3. **Wallet flow:** tap *Connect wallet*, approve in your wallet (Phantom, Solflare, or the
    Fake Wallet — `npx solana-mobile@latest device install fakewallet`), then
    approve the sign-in message. An empty wallet works: it shows an empty portfolio and the sample wallets stay
@@ -116,7 +116,8 @@ state (loading, error, offline included), linked to CoinGecko.
   wallet signs it, the backend checks the signature and starts a session. Selling uses MWA to have the wallet sign
   the Jupiter transaction; the backend hands the signed transaction to Jupiter and the app follows it until it is
   confirmed on chain. Declined and cancelled requests are
-  handled without a crash. Tested with Phantom, Solflare and the Fake Wallet.
+  handled without a crash. Connect and sign-in are tested with Phantom, Solflare and the Fake Wallet; real sales with
+  Phantom (Solflare blocks them, see Known limits).
 - **App identity.** The wallet sees Exit's name and icon, and `/.well-known/assetlinks.json` on the backend ties
   the domain to the release signing key.
 - **Seeker Genesis Token.** At sign-in the backend checks whether the wallet holds a Seeker Genesis Token
@@ -276,6 +277,9 @@ Exit's numbers are estimates and its alarms depend on the phone; we would rather
   again; some manufacturer skins (MIUI, for example) need Autostart and unrestricted battery — the delivery check in
   Settings shows each of these. Firebase delivery on a real Seeker is assumed from its Google services and was not
   tested.
+- **Solflare blocks the sale.** Connecting and signing in work with Solflare, but it stops Exit's sale transaction with
+  a "Scam site detected" warning (seen on every try, nothing is sold). Phantom signs the same kind of transaction,
+  and our real sales were made with it.
 - **Seeker:** the positive Genesis Token check through a real sign-in is untested (no Seeker phone, see above).
 - **Signing out while offline** cannot tell the server, so the phone stays registered for that wallet's alarms until
   it is online again (an alarm that still arrives stops itself).
