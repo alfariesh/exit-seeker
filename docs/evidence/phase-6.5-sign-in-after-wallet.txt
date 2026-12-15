@@ -6,7 +6,7 @@ before pressing SIGN IN, after about 3 s for opening the wallet from the chooser
   wait 3 s               4 of 4 signed in   (a first try at 2 s signed in too)
   wait 8, 12 or 20 s     0 of 10 signed in: "Could not reach the Exit server"
 1.0.1 (versionCode 2, SHA-256 f9339b18…1980)
-  wait 1.5 to 30 s       19 of 19 signed in (13 of them at 5 s or more)
+  wait 1.5 to 30 s       19 of 19 signed in (12 of them at 5 s or more)
 
 Android's own log for the first failure (dumpsys netpolicy, uid 10582 = Exit):
   15:59:11.288  Exit leaves the screen (the wallet opens)
