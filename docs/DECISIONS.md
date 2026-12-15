@@ -1428,3 +1428,27 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
   `git rev-list --all`) and fails on any committed `.env`, `.dev.vars`, `google-services.json`, keystore, APK/AAB or
   the generated Hugeicons file. A secret removed later is still public in history, so this runs before going public.
   Proven on a scratch clone with a fake key added and removed in two commits.
+
+## D-058 — Demo video built with Remotion around real screen recordings (Phase 6.4)
+
+- **Date:** 2026-12-15 · **Status:** accepted
+- **The owner asked** for the video to be made with Remotion, "impressive", with the phone in the ratio of a current
+  Samsung such as the S25, drawn in code rather than taken from screenshots.
+- **Conflict found and settled with the owner:** the listing does not consider "slides, mock-ups or concept
+  videos" and wants the wallet flow shown on a Seeker, an Android device or an emulator (`SUBMISSION.md`). A video
+  whose app screens are rebuilt in code would read as a mock-up. The owner chose the mixed approach: **everything
+  around the phone is code** (the opening numbers, chapter text, the room, the outro and the phone itself — a
+  Galaxy S25 body, 146.9 × 70.5 mm, 1080 × 2340 panel, punch hole, right-rail keys) and **the screen shows real
+  recordings** from the Galaxy S23+, whose panel is also 1080 × 2340, so nothing is cropped or stretched.
+  The caption under the phone says what the footage is ("Screen recording · Galaxy S23+ · Solana mainnet"); the
+  alarm chapter carries a "Simulated alarm" badge.
+- **Where:** a new top-level `video/` project (Remotion 4.0.550, its own `package.json`, Apache 2.0, not part of the
+  app or the APK). Recordings and the rendered file are git-ignored (large media); the stills it falls back to are
+  real phone screenshots already in `docs/`. Fonts are the app's Inter and Zen Dots (OFL, licences copied).
+  Remotion's licence is free for individuals and teams of up to three.
+- **Until the recordings exist** each chapter shows those real stills and the caption says "Still frames … screen
+  recording to come", so a preview can never pass for the final cut.
+- **Rendering on this Mac** uses the installed Google Chrome (`remotion.config.ts`): Remotion's bundled Chrome
+  Headless Shell 158 never loads the root component here, even for an empty composition.
+- **Opening numbers** are Sample wallet B's real figures from the 6.2 screenshot (paper $1,468, exit $1,154, $313.52
+  / 21.4 % left behind), labelled "Sample wallet B · live CoinGecko on-chain data · estimated from pool liquidity".

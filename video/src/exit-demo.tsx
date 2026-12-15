@@ -1,0 +1,178 @@
+import { AbsoluteFill, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion'
+import { Background } from './components/background'
+import { Phone } from './components/phone'
+import { ScreenContent, hasRecording } from './components/screen-content'
+import { CHAPTERS, ChapterText } from './scenes/chapters'
+import { HOOK_FRAMES, Hook } from './scenes/hook'
+import { OUTRO_FRAMES, Outro } from './scenes/outro'
+import { color, font } from './theme'
+
+const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const
+const ease = Easing.bezier(0.16, 1, 0.3, 1)
+
+const starts = CHAPTERS.reduce<number[]>(
+  (acc, chapter, i) => [...acc, i === 0 ? HOOK_FRAMES : acc[i - 1] + CHAPTERS[i - 1].frames],
+  [],
+)
+const OUTRO_START = starts[starts.length - 1] + CHAPTERS[CHAPTERS.length - 1].frames
+export const TOTAL_FRAMES = OUTRO_START + OUTRO_FRAMES
+
+const PHONE_H = 940
+const PHONE_CX = 1410
+const SCREEN_FADE = 10
+
+const chapterAt = (frame: number) => {
+  let index = 0
+  starts.forEach((start, i) => {
+    if (frame >= start) index = i
+  })
+  return index
+}
+
+export const ExitDemo: React.FC = () => {
+  const frame = useCurrentFrame()
+  const current = chapterAt(frame)
+  const inChapters = frame >= HOOK_FRAMES && frame < OUTRO_START
+
+  // The room warms towards red while the chapter is about the door closing.
+  const danger = interpolate(
+    frame,
+    starts.flatMap((s, i) => [s, s + CHAPTERS[i].frames - 1]),
+    CHAPTERS.flatMap((c) => [c.danger, c.danger]),
+    clamp,
+  )
+
+  return (
+    <AbsoluteFill style={{ background: color.backgroundDeep }}>
+      <Background danger={inChapters ? danger : 0} />
+
+      <Sequence durationInFrames={HOOK_FRAMES}>
+        <Hook />
+      </Sequence>
+
+      {CHAPTERS.map((chapter, i) => (
+        <Sequence key={chapter.id} from={starts[i]} durationInFrames={chapter.frames} name={`Text ${chapter.index}`}>
+          <ChapterText chapter={chapter} />
+        </Sequence>
+      ))}
+
+      <PhoneStage frame={frame} />
+
+      {/* CoinGecko attribution whenever the screen shows its data (DESIGN §9). */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 150,
+          bottom: 56,
+          fontFamily: font.text,
+          fontSize: 26,
+          color: color.muted,
+          opacity: inChapters && CHAPTERS[current].coinGecko ? 1 : 0,
+        }}
+      >
+        Data by Coingecko API
+      </div>
+
+      <Sequence from={OUTRO_START} durationInFrames={OUTRO_FRAMES}>
+        <Outro />
+      </Sequence>
+    </AbsoluteFill>
+  )
+}
+
+const PhoneStage: React.FC<{ frame: number }> = ({ frame }) => {
+  const enterStart = HOOK_FRAMES - 10
+  const enter = interpolate(frame, [enterStart, enterStart + 50], [0, 1], {
+    ...clamp,
+    easing: Easing.spring({ damping: 18 }),
+  })
+  const leave = interpolate(frame, [OUTRO_START - 6, OUTRO_START + 24], [0, 1], { ...clamp, easing: ease })
+  if (frame < enterStart || leave >= 1) return null
+
+  const float = Math.sin(frame / 45) * 8
+  const turn = Math.sin(frame / 160) * 2.5
+  const current = chapterAt(frame)
+  const chapter = CHAPTERS[current]
+  const recorded = hasRecording(chapter.id)
+
+  return (
+    <AbsoluteFill style={{ perspective: 2600 }}>
+      <div
+        style={{
+          position: 'absolute',
+          left: PHONE_CX - PHONE_H / (146.9 / 70.5) / 2,
+          top: (1080 - PHONE_H) / 2 - 10,
+          opacity: interpolate(enter, [0, 0.3], [0, 1], clamp) * (1 - leave),
+          transform: `translateY(${(1 - enter) * 620 + leave * 380 + float}px) rotateY(${-9 + turn - (1 - enter) * 30}deg) rotateX(${3 + (1 - enter) * 10}deg) rotateZ(${(1 - enter) * 6}deg)`,
+          transformStyle: 'preserve-3d',
+        }}
+      >
+        <Phone height={PHONE_H}>
+          {CHAPTERS.map((c, i) => {
+            const start = starts[i]
+            return (
+              <Sequence
+                key={c.id}
+                from={start - SCREEN_FADE / 2 + (i === 0 ? -20 : 0)}
+                durationInFrames={c.frames + SCREEN_FADE + (i === 0 ? 20 : 0)}
+                name={`Screen ${c.index}`}
+                layout="absolute-fill"
+              >
+                <ScreenFade frames={c.frames + SCREEN_FADE + (i === 0 ? 20 : 0)}>
+                  <ScreenContent id={c.id} />
+                </ScreenFade>
+              </Sequence>
+            )
+          })}
+        </Phone>
+        {chapter.id === 'widget' ? <WidgetCard frame={frame - starts[current]} /> : null}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          left: PHONE_CX - 450,
+          width: 900,
+          bottom: 24,
+          whiteSpace: 'nowrap',
+          textAlign: 'center',
+          fontFamily: font.text,
+          fontSize: 22,
+          color: color.muted,
+          opacity: interpolate(enter, [0.6, 1], [0, 0.85], clamp) * (1 - leave),
+        }}
+      >
+        {recorded
+          ? 'Screen recording · Galaxy S23+ · Solana mainnet'
+          : 'Still frames from a Galaxy S23+ · screen recording to come'}
+      </div>
+    </AbsoluteFill>
+  )
+}
+
+const ScreenFade: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames, children }) => {
+  const frame = useCurrentFrame()
+  const opacity = interpolate(frame, [0, SCREEN_FADE, frames - SCREEN_FADE, frames], [0, 1, 1, 0], clamp)
+  return <AbsoluteFill style={{ opacity }}>{children}</AbsoluteFill>
+}
+
+// The real home-screen widget (docs/screenshots/06-widget.png) lifts off the phone.
+const WidgetCard: React.FC<{ frame: number }> = ({ frame }) => {
+  const pop = interpolate(frame, [20, 50], [0, 1], { ...clamp, easing: Easing.spring({ damping: 15 }) })
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: -70,
+        top: 590,
+        width: 500,
+        opacity: interpolate(pop, [0, 0.25], [0, 1], clamp),
+        transform: `translateZ(${120 * pop}px) translateY(${(1 - pop) * 60}px) rotateZ(${-3 * pop}deg)`,
+        borderRadius: 34,
+        overflow: 'hidden',
+        boxShadow: '0 40px 80px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.06)',
+      }}
+    >
+      <Img src={staticFile('stills/06-widget.png')} style={{ width: 500, display: 'block' }} />
+    </div>
+  )
+}

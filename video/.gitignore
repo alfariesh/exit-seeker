@@ -1,0 +1,8 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Rendered video and the phone recordings (large media, kept out of git)
+out
+public/recordings/*.mp4

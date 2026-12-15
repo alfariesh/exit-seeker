@@ -5,7 +5,9 @@
 
 ## Current state
 
-- **Next phase:** 6.4 (demo video). 6.3 is done (D-057, 2026-12-15): the repository is **public** at
+- **Next phase:** 6.4 continues (D-058): the video is built in `video/` and renders a preview from real stills;
+  it waits for the six screen recordings on the S23+ (shot list in `video/README.md`), then the final render, the
+  owner's YouTube upload and the README link. 6.3 is done (D-057, 2026-12-15): the repository is **public** at
   https://github.com/alfariesh/exit-seeker (Apache 2.0, owner approved), with the full README; Release v1.0.0
   carries `exit-1.0.0.apk`, and the README's download link gives the tested file byte for byte (SHA-256
   `12cc8988…0311`). A fresh clone set up by the README alone passed every check and built an APK;
@@ -74,7 +76,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6.1 | Signed release APK | ✅ | 2026-12-14 | D-055; signed `CN=Exit`, release check ✓, secrets scan ✓, test steps 1–6 ✓ on the S23+ (Fake Wallet + Phantom, real sale finalized); "Nothing to swap" dead end fixed; backend `afcac614`; `docs/evidence/phase-6.1-*` |
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
-| 6.4 | Demo video | ⬜ | | |
+| 6.4 | Demo video | 🟨 | 2026-12-15 | D-058; Remotion project `video/` (2 min 53 s, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, preview rendered from real stills; **open:** the six screen recordings (phone on USB, owner unlocks and approves in wallets), final render, owner's upload, README link |
 | 6.5 | Final check and submission | ⬜ | | |
 
 ## Phase 5.3 audit checklist
@@ -120,12 +122,16 @@ screen; token symbols, names and pool labels cleaned of bidi controls and HTML e
 | 10 | Run the command that creates `ADMIN_TOKEN` | 4.3 | done 2026-12-13 (secret listed on the Worker; key file `~/keys/exit-admin-token`, mode 600) |
 | 11 | Release keystore password and backup | 6.1 | done 2026-12-14 — key made by the owner (`scripts/create-release-key.sh`); backing up `~/keys/exit-release.jks` + password is the owner's (permanent: every update needs it) |
 | 12 | Approve public GitHub repository and README (GitHub login already works) | 6.3 | done 2026-12-15 — public with docs and history |
-| 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open |
+| 13 | Record and upload the demo video; submit the form | 6.4–6.5 | open — 6.4: connect the S23+ by USB and unlock it for the recordings (Claude records and taps inside Exit; the owner approves in Phantom/Solflare), decide whether shot 5 is a real small Bonk sale, then upload `video/out/exit-demo.mp4` to YouTube as Unlisted |
 | 14 | On the Redmi: turn off Developer options → "Verify apps over USB" (Play Protect blocks every USB install of our debug app) — or choose the manual-install route | 0.2 | done 2026-12-13 |
 | 16 | On the Redmi: turn **off** Developer options → "Verify apps over USB" again — MIUI switched it back on (Play Protect rejects our install again) | 1.1 | done 2026-12-13 — the owner let Claude run `settings put global verifier_verify_adb_installs 0` |
 | 15 | On the Redmi: turn **on** Developer options → "USB debugging (Security settings)" again (it was on in 0.1, off after item 14), so Claude can tap the Fake Wallet | 0.3 | done 2026-12-13 |
 
 ## Facts discovered during the build
+
+- (6.4) Remotion 4.0.550's bundled Chrome Headless Shell 158 never loads the root component on this Mac (macOS 27),
+  even for an empty composition; the installed Google Chrome renders fine (`video/remotion.config.ts`).
+- (6.4) The Galaxy S25 and the S23+ share the 1080 × 2340 panel (19.5:9), so S23+ recordings fill an S25 frame exactly.
 
 - (6.3) `build-icons.mjs` finds the owner's Hugeicons folder at its default path even in a fresh clone on this Mac;
   a true stranger's setup is only reproduced with `HUGEICONS_SVG_DIR` pointing at a missing folder.
@@ -561,6 +567,19 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   `signIn()` always sending the cached auth token, which Phantom treats as a silent re-authorization (D-031, D-035).
 
 ## Session log
+
+### 2026-12-15 — Phase 6.4 started: demo video in Remotion (D-058)
+
+- The owner asked for Remotion, an impressive design and a code-drawn current Samsung (S25). Because the listing
+  rejects mock-ups and wants the wallet flow on a real device, the owner chose: code around the phone, real
+  recordings on its screen (D-058).
+- Built `video/`: the hook (rolling paper → exit numbers, meter, gap, the mark), six chapters with timed text, a
+  Galaxy S25 drawn in code that floats in 3D, a room that warms red in the alarm chapter, CoinGecko attribution on
+  data chapters, the outro with the repository; 2 min 53 s at 1920 × 1080, 30 fps. `npm run check` passes.
+- Without recordings each chapter shows real phone stills and says so under the phone. Preview rendered to
+  `video/out/exit-demo-preview.mp4` (not committed).
+- Not done: the recordings (the S23+ was not connected; the owner will connect it later), the final render, the
+  upload and the README link — so 6.4 stays 🟨.
 
 ### 2026-12-15 — Phase 6.3 done: README and public repository (D-057)
 

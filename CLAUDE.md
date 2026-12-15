@@ -122,6 +122,7 @@ api/      src/index.ts        wiring only
           src/routes/  src/domain/ (pure, no I/O)  src/services/ (I/O)  src/poller/  src/db/  src/lib/  src/config/
           src/contract.ts     zod schemas — the API contract (source of truth)
           migrations/  test/
+video/    Remotion demo video (D-058): src/ (code-drawn S25 frame, chapters) · public/recordings/ (git-ignored)
 ```
 
 Dependency direction: `app → features → components → lib` and `routes|poller → services|db → domain`.
