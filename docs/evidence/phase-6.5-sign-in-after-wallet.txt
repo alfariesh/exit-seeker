@@ -14,3 +14,8 @@ Android's own log for the first failure (dumpsys netpolicy, uid 10582 = Exit):
   15:59:16.390  Exit is on top again, firewall rule "background" changes to allow
 The signed message was posted between the last two lines. With Phantom on screen the same block appears
 (blocked=APP_BACKGROUND, effective=APP_BACKGROUND); the request was closed without connecting.
+
+1.0.1 with Phantom, the owner approving (2026-12-15, WIB)
+  sign in    16:34:16 Phantom opens · 16:34:21.141 network cut · 16:34:25.514 network back · signed in
+  real sale  16:34:57 Phantom opens · 16:35:02.571 network cut · 16:35:04.074 network back · "Sold, 0.5008 USDC"
+             signature 2ycEUZvn…XLKyFpm, finalized on mainnet (phase-6.5-real-sale-sold.png)

@@ -21,7 +21,7 @@
   (D-019, the owner's decision).
 - **Cloudflare plan:** Workers Paid — confirmed at the first deploy on 2026-12-13 (`cpu_ms` limit accepted, D-022).
 - **App on the phone:** Galaxy S23+ — since 2026-12-15 16:13 WIB the signed **1.0.1 (2)** (D-059, SHA-256 `f9339b18…1980`),
-  after a clean reinstall (owner's yes): signed in with the Fake Wallet, notifications on, battery not yet unrestricted,
+  after a clean reinstall (owner's yes): signed in with Phantom (`DFTG…cdV1`), notifications on, battery not yet unrestricted,
   the home-screen widget gone. Before that: the **signed release APK** 1.0.0 (1) with the new icons (6.2, SHA-256
   `12cc8988…0311`, installed over the 6.1 build at 22:41 WIB, data kept), now **signed out**, showing Sample
   wallet B (Solflare `DVLt…WVuy` holds Bonk + SOL with the Bonk liquidity rule armed on the server); a wide Exit widget sits on the owner's home page 4.
@@ -78,7 +78,7 @@ Legend: ⬜ not started · 🟨 in progress · ✅ done (all "Done when" checks 
 | 6.2 | Brand assets and screenshots | ✅ | 2026-12-14 | D-056; owner's mark everywhere (launcher, adaptive + themed, splash, status bar, widget, Welcome/Intro, wallet favicon `f0dedf1e`), `scripts/build-brand.mjs`; 6 S23+ screenshots + Play-style captioned set, banner 1200×600, feature graphic; APK rebuilt `12cc8988…`; `docs/evidence/phase-6.2-*` |
 | 6.3 | README and public repository | ✅ | 2026-12-15 | D-057; public repo `alfariesh/exit-seeker` (Apache 2.0), README per SUBMISSION, Release v1.0.0 with the tested APK (download = same SHA-256), fresh-clone setup passed, `check-secrets.sh --history` clean; `docs/evidence/phase-6.3-checks.txt` |
 | 6.4 | Demo video | ✅ | 2026-12-15 | D-058; Remotion project `video/` (2 min 35 s, English narration, code-drawn Galaxy S25 around real S23+ footage), shot list in `video/README.md`, six real S23+ recordings cut in (real Phantom sale `pTo3KasN…Czsf8R`, `docs/evidence/phase-6.4-real-exit-explorer.png`), music bed with ducking, blinking fixed (Chrome paint flags), final render `video/out/exit-demo.mp4`; uploaded Unlisted: https://youtu.be/48ZTtkyfpqI (opens without login), linked in the README |
-| 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; phone test done: 1.0.0 fails to sign in after ~5 s in the wallet, fixed in 1.0.1 (D-059); 1.0.1 published as Release v1.0.1 (owner's yes), README and form link to it; **open:** a real sale on it, X handle and post, the owner's submit |
+| 6.5 | Final check and submission | 🟨 | 2026-12-15 | Form text in `docs/SUBMISSION_TEXT.md`, checklist with evidence in `docs/SUBMISSION.md`; listing, published APK, secrets and both `npm run check` verified; phone test done: 1.0.0 fails to sign in after ~5 s in the wallet, fixed in 1.0.1 (D-059); 1.0.1 published as Release v1.0.1 (owner's yes), README and form link to it; real sale on it ✅ (Phantom, 0.5008 USDC, finalized); **open:** X handle and post, the owner's submit |
 
 ## Phase 5.3 audit checklist
 
@@ -582,7 +582,7 @@ uninstalled first with the owner's yes; `ANDROID_CERT_FINGERPRINTS` changed and 
   code changed.
 - Phone connected in the afternoon: the test script ran on the published APK. Every step passed except sign-in, which
   fails when the wallet is open for more than ~5 s (Android 15+ cuts the network of a covered app). Fixed in 1.0.1
-  (D-059), 19 of 19 sign-ins; test alarm on the locked phone ✅. 324 mobile tests. Results in `SUBMISSION.md`.
+  (D-059), 19 of 19 sign-ins; test alarm on the locked phone ✅; real sale with Phantom ✅ (`2ycEUZvn…XLKyFpm`). 324 mobile tests. Results in `SUBMISSION.md`.
 - The wallets on the S23+ still show the old blue icon for Exit: cached for a day, the server sends the owner's mark.
 
 ### 2026-12-15 — Phase 6.4: recordings cut in, final render (D-058)

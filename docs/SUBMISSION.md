@@ -112,10 +112,10 @@ published the same day as Release v1.0.1, which the README links to. Phase 6.1 r
 | 1 Fresh install | ✅ `phase-6.5-first-launch.png` | installed as an update, opens |
 | 2 No wallet app (wallets switched off) | ✅ `phase-6.5-no-wallet.png` | not repeated |
 | 3 Connect, decline | ✅ `phase-6.5-connect-declined.png`; a declined connect is asked twice | ✅ connect |
-| 3 Sign in | ❌ **fails after more than ~5 s in the wallet** (D-059) | ✅ 19 of 19, `phase-6.5-sign-in-after-wallet.txt` |
+| 3 Sign in | ❌ **fails after more than ~5 s in the wallet** (D-059) | ✅ Fake Wallet 19 of 19, Phantom once, `phase-6.5-sign-in-after-wallet.txt` |
 | 4 Sample wallet, token detail | ✅ `phase-6.5-sample-token.png` | not repeated |
 | 5 *Send test alarm*, locked phone | not run; a simulated alarm rang (6.4) | ✅ rang after ~1 s, spoke, `phase-6.5-alarm-lock-screen.png` |
-| 6 Real sale | ✅ Phantom, finalized (`phase-6.4-real-exit-explorer.png`) | **not run** |
+| 6 Real sale | ✅ Phantom, finalized (`phase-6.4-real-exit-explorer.png`) | ✅ Phantom, network cut while signing, finalized (`phase-6.5-real-sale-sold.png`) |
 | 7 Airplane mode | ✅ `phase-6.5-offline-portfolio.png`, `phase-6.5-offline-token.png` | not repeated |
 | 8 Secrets in the APK | ✅ | ✅ |
 | 9 Secrets in the repository | ✅ full history | ✅ |

@@ -1494,4 +1494,6 @@ the icon that would have stayed visible in the title bar); the pattern's colour 
 - **Not chosen:** retrying the request. A signed sale is sent once on purpose (D-036), and a second try inside the gap
   fails the same way.
 - **Version** 1.0.1, `versionCode` 2, same signing key, so it installs over 1.0.0.
-- **Checked:** 19 of 19 sign-ins on 1.0.1, with 1.5 to 30 s in the wallet. A real sale on 1.0.1 has not been run.
+- **Checked:** 19 of 19 sign-ins on 1.0.1, with 1.5 to 30 s in the Fake Wallet; then, with Phantom and the
+  owner approving, a sign-in and a real sale (25 % of SOL → 0.5008 USDC, finalized), both with the network cut while
+  the wallet was open.
