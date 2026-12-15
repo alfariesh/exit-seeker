@@ -309,4 +309,4 @@ neutrally ("Sample wallet A") and never name or describe the owner.
 
 Every response that carries CoinGecko data is rendered with "Data by Coingecko API" (see `DESIGN.md` §9).
 On-chain pool data may alternatively read "On-chain data provided by GeckoTerminal"; we use the single
-hackathon wording everywhere for consistency.
+hackathon wording everywhere, as the organisers' Long Tail Builder Kit asks ("Credit the data", checked 2026-12-15).

@@ -28,10 +28,10 @@
       Published APK: connect + sign in with Solflare and a real sale with Phantom, recorded in 6.4. Fake Wallet:
       on the 6.1 build (`phase-6.1-signed-in-fakewallet.png`), not yet repeated on the published one.
       Solflare blocks the sale itself (README, Known limits).
-- [ ] **CoinGecko API at the core**, and **attributed wherever its data is shown** (attribution guide).
+- [x] **CoinGecko API at the core**, and **attributed wherever its data is shown** (attribution guide).
       Core: yes, and the README's endpoints match the code. Attribution with a link is on every data screen, and as
-      text on the widget. **Open:** our wording, "Data by Coingecko API", is not one of the guide's phrases; the one
-      that covers both price and on-chain data is "Powered by Coingecko API" (the owner decides, needs a new APK).
+      text on the widget. The wording, "Data by Coingecko API", is the one the organisers' Long Tail Builder Kit
+      asks for (linked from the listing: "Credit the data"). The general attribution guide lists other phrases.
 - [x] **No API key in the APK or in the repo.** CoinGecko is called through a proxy/backend we control.
       A leaked key disqualifies the entry.
       `check-secrets.sh` clean on the repository, 73 commits of history and the APK downloaded from the release.
@@ -54,7 +54,9 @@
   - [x] a short **"How CoinGecko API is used"** section
   - [x] a short **"How Solana Mobile is used"** section
   - [x] two to four screenshots or GIFs (four)
-- [x] CoinGecko attribution visible in the app wherever its data appears (the wording is the open point above).
+- [x] CoinGecko attribution visible in the app wherever its data appears.
+- [ ] A post about the project on X tagging @coingecko_api and @superteam (and @solanamobile for this track).
+      On the Builder Kit's "Before you submit" list; the listing has it as "Build in public". The owner posts.
 - [ ] Submission form on the listing page filled in by the owner. Text ready in `SUBMISSION_TEXT.md`.
 
 ## Judging criteria
